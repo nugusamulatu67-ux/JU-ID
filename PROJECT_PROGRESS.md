@@ -38,7 +38,9 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 - `npm run test:health` — 8/8 PASS: GET → 200 `{ok:true, app:"JU-SmartID", phase:1, timestamp}`, `Cache-Control: no-store`; POST → 405 with `Allow: GET`.
 - `npm run dev` + HTTP checks — `/` 200, `/css/main.css` 200, `/js/app.js` 200, `/favicon.svg` 200, `POST /api/health` 405. Health JSON correctly reports all integrations unconfigured (no credentials set yet).
 
-**Status:** ✅ Complete — awaiting review before Phase 2.
+**Status:** ✅ Complete — pushed to GitHub before Phase 2.
+- Git: standalone repo inside `JU-ID/` (the parent `Desktop` folder is a separate git repo and was NOT pushed). `origin` = https://github.com/nugusamulatu67-ux/JU-ID.git, branch `main`, initial commit `b3b030c` "Phase 1: JU-SmartID foundation for Jimma University" (19 files; `node_modules/` and `.env` excluded by `.gitignore`).
+- Dev-server fix (localhost): server verified working from the `JU-ID` folder (`npm run dev` → http://localhost:3000 → 200). Hardened `scripts/dev-server.ts` with a friendly port-in-use message, added double-click `start-dev.cmd`, and documented troubleshooting in `README.md` (run from the JU-ID folder, keep terminal open, `127.0.0.1` fallback, `$env:PORT` override).
 
 ---
 
