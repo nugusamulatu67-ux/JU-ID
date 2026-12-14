@@ -89,6 +89,15 @@ replacement request / digital ID per student). See
 - Demo logins: see `DEMO_CREDENTIALS.local.md` (local only) and
   `npm run db:verify` for student IDs/emails. Tests: `npm run test:auth`.
 
+## Student dashboard (Phase 4)
+
+- `GET /api/student/dashboard` (student session required): profile, latest
+  identity-verification state, request counters, pending payments, active
+  digital ID summary, pending notifications — all from the database.
+- `GET/PATCH /api/student/profile`: view profile; update only `fullName`
+  and `profilePhotoUrl` (https). Registrar-controlled fields stay locked.
+- Page: `/dashboard.html`. Tests: `npm run test:dashboard`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:

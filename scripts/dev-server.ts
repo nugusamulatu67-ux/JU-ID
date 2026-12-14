@@ -14,6 +14,8 @@ import health from "../api/health.js";
 import login from "../api/auth/login.js";
 import logout from "../api/auth/logout.js";
 import me from "../api/auth/me.js";
+import studentProfile from "../api/student/profile.js";
+import studentDashboard from "../api/student/dashboard.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -34,6 +36,8 @@ const ROUTES: Record<string, Handler> = {
   "/api/auth/login": login as Handler,
   "/api/auth/logout": logout as Handler,
   "/api/auth/me": me as Handler,
+  "/api/student/profile": studentProfile as Handler,
+  "/api/student/dashboard": studentDashboard as Handler,
 };
 
 async function readBody(req: import("node:http").IncomingMessage): Promise<unknown> {

@@ -22,26 +22,80 @@
   </header>
 
   <main class="container" data-required-role="student">
-    <section class="card" aria-labelledby="profile-title">
-      <h1 id="profile-title" style="color:var(--ju-deep-blue); margin-top:0">My profile</h1>
-      <p id="profile-loading">Loading your signed-in profile…</p>
-      <div id="profile-body" hidden>
-        <img class="avatar" id="p-photo" alt="Student profile photo" hidden>
-        <dl class="profile-grid">
-          <dt>Full name</dt><dd id="p-name"></dd>
-          <dt>Student ID</dt><dd id="p-student-id"></dd>
-          <dt>Email</dt><dd id="p-email"></dd>
-          <dt>Department</dt><dd id="p-department"></dd>
-          <dt>Academic year</dt><dd id="p-year"></dd>
-          <dt>Account status</dt><dd><span class="badge done" id="p-status"></span></dd>
-        </dl>
-      </div>
-      <div class="alert info">
-        You are securely signed in (server-side session, HttpOnly cookie). Identity verification (Phase 5),
-        replacement requests &amp; payments (Phase 6), request tracking, and your digital ID (Phase 8)
-        build on this dashboard next.
-      </div>
-    </section>
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Welcome, <span id="greet-name">Student</span></h1>
+    <p id="dash-loading">Loading your dashboard…</p>
+    <div class="alert error" id="dash-alert" role="alert" hidden></div>
+
+    <div id="dash-body" hidden>
+      <section aria-labelledby="stats-title">
+        <h2 class="section-title" id="stats-title" style="margin-top:0.5rem">Overview</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Replacement requests</h3>
+            <p style="font-size:1.8rem; margin:0.2rem 0; color:var(--ju-deep-blue); font-weight:800" id="stat-requests-total">–</p>
+            <p id="stat-requests-active">–</p>
+          </article>
+          <article class="card">
+            <h3>Identity verification</h3>
+            <p id="stat-identity">–</p>
+            <p id="stat-identity-note" style="font-size:0.9rem"></p>
+          </article>
+          <article class="card">
+            <h3>Digital ID</h3>
+            <p id="stat-digital">–</p>
+            <p id="stat-digital-note" style="font-size:0.9rem"></p>
+          </article>
+          <article class="card">
+            <h3>Payments &amp; notifications</h3>
+            <p id="stat-payments">–</p>
+            <p id="stat-notifications">–</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="profile-title">
+        <h2 id="profile-title" style="color:var(--ju-deep-blue); margin-top:0">My profile</h2>
+        <div style="display:flex; gap:1.25rem; flex-wrap:wrap; align-items:flex-start">
+          <img class="avatar" id="p-photo" alt="Student profile photo" hidden>
+          <div>
+            <dl class="profile-grid" style="margin-top:0">
+              <dt>Full name</dt><dd id="p-name"></dd>
+              <dt>Student ID</dt><dd id="p-student-id"></dd>
+              <dt>Email</dt><dd id="p-email"></dd>
+              <dt>Department</dt><dd id="p-department"></dd>
+              <dt>Academic year</dt><dd id="p-year"></dd>
+              <dt>Account status</dt><dd><span class="badge done" id="p-status"></span></dd>
+            </dl>
+            <p style="color:var(--text-muted); font-size:0.88rem">Student ID, email, department, and academic year are registrar-controlled and cannot be changed here.</p>
+          </div>
+        </div>
+
+        <h3 style="color:var(--ju-deep-blue)">Edit profile</h3>
+        <div class="alert error" id="edit-alert" role="alert" hidden></div>
+        <div class="alert info" id="edit-success" role="status" hidden>Profile saved.</div>
+        <form id="edit-form">
+          <div class="field">
+            <label for="f-fullname">Full name</label>
+            <input id="f-fullname" type="text" minlength="2" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="f-photo">Profile photo URL (https, leave empty to remove)</label>
+            <input id="f-photo" type="url" placeholder="https://…">
+          </div>
+          <button class="btn" id="edit-submit" type="submit">Save changes</button>
+        </form>
+      </section>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="next-title">
+        <h2 id="next-title" style="color:var(--ju-deep-blue); margin-top:0">Next steps in your replacement journey</h2>
+        <ol style="color:var(--text-muted); padding-left:1.3rem; margin:0.5rem 0">
+          <li>Verify your identity with an email OTP and simulated liveness check. <span class="badge">Phase 5</span></li>
+          <li>Submit a replacement request (lost / stolen / damaged) and upload your payment receipt. <span class="badge">Phase 6</span></li>
+          <li>Track each status change with email notifications. <span class="badge">Phases 6–7, 9</span></li>
+          <li>Access your digital ID and present its QR code for verification. <span class="badge">Phase 8</span></li>
+        </ol>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -51,25 +105,6 @@
     </div>
   </footer>
   <script src="/js/auth.js"></script>
-  <script>
-    (async function () {
-      var actor = await window.JUSmartIDAuth.loadActor();
-      if (!actor) return;
-      document.getElementById("who-name").textContent = actor.fullName;
-      document.getElementById("profile-loading").hidden = true;
-      document.getElementById("profile-body").hidden = false;
-      document.getElementById("p-name").textContent = actor.fullName;
-      document.getElementById("p-student-id").textContent = actor.studentId;
-      document.getElementById("p-email").textContent = actor.email;
-      document.getElementById("p-department").textContent = actor.department;
-      document.getElementById("p-year").textContent = actor.academicYear;
-      document.getElementById("p-status").textContent = actor.status;
-      if (actor.profilePhotoUrl) {
-        var img = document.getElementById("p-photo");
-        img.src = actor.profilePhotoUrl; img.hidden = false;
-      }
-      document.getElementById("logout-btn").addEventListener("click", window.JUSmartIDAuth.logout);
-    })();
-  </script>
+  <script src="/js/dashboard.js"></script>
 </body>
 </html>

@@ -15,7 +15,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:verify": "tsx scripts/verify-db.ts",
-    "test:auth": "npm run build && node scripts/test-auth.mjs"
+    "test:auth": "npm run build && node scripts/test-auth.mjs",
+    "test:dashboard": "npm run build && node scripts/test-dashboard.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

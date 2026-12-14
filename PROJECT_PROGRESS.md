@@ -94,13 +94,35 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 4 — Student dashboard and profile
+
+**Objective:** Real student dashboard (not a shell): profile display/edit and DB-backed overview counters (identity verification, requests, payments, digital ID, notifications) behind `requireStudent`.
+
+**Dependencies:** Phase 3 sessions/RBAC + Phase 2 tables. No new packages.
+
+**Files created/modified:**
+- `api/_lib/student.ts` — shared `getStudentProfile` read-model.
+- `api/student/dashboard.ts` — `GET /api/student/dashboard`: profile + latest `identity_verifications` row (or null) + request total/active counts + pending payments + active digital ID summary (public fields only) + pending notifications. All values queried from Turso in parallel; empty states are honest nulls/zeros until Phases 5–8 write records.
+- `api/student/profile.ts` — `GET` full profile; `PATCH` allow-listed edits only (`fullName` 2–100 chars, `profilePhotoUrl` https-only or clear). Registrar-controlled fields (student ID, email, department, academic year, status) are rejected; unsupported methods 405.
+- `public/dashboard.html` — rewritten: greeting, overview stat cards, profile card (photo/details), edit form with success/error alerts, next-steps list with phase badges (informational, no dead buttons). `public/js/dashboard.js` — loads via `/api/student/dashboard`, renders, submits PATCH then re-renders.
+- `scripts/dev-server.ts` — routes `/api/student/profile|dashboard` added (PATCH body parsing already supported).
+- `scripts/test-dashboard.mjs` + `test:dashboard` script — 18 checks. Health bumped to 0.4.0/phase 4; landing hero/roadmap updated.
+
+**Verification (all passed):** typecheck clean (one `unknown[]` args typing error found + fixed) · `test:dashboard` 18/18 against remote Turso: no-session 401 ×2, admin-session RBAC 403 ×2, dashboard aggregates match seed, PATCH validation (non-https photo 400, registrar-field 400, short name 400, DELETE 405), valid PATCH round-trip persisted then seeded name restored · regressions `test:health` 9/9 and `test:auth` 17/17 · live HTTP: dashboard page 200, login 200, dashboard API returns Selam Tesfaye Mekonnen / Software Engineering with total=0, identity=null, digitalId=null; no-cookie → 401.
+
+**Manual action required from you:** None. Open http://localhost:3000 → Student login → dashboard shows your profile and live counters; try editing your full name/photo URL (registrar fields stay locked).
+
+**Status:** ✅ Complete — awaiting review before Phase 5.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
 |---|---|---|
 | 2 | Turso schema, SQL migrations, seed (10+ fictional students, 1 admin) | ✅ Complete |
 | 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | ✅ Complete |
-| 4 | Student dashboard & profile | Not started |
+| 4 | Student dashboard & profile | ✅ Complete |
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | Not started |
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | Not started |
 | 7 | Admin dashboard, payment/request approval workflow | Not started |
