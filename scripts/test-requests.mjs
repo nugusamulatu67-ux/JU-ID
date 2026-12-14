@@ -60,6 +60,7 @@ async function cleanup() {
       }
     }
   }
+  await db.execute({ sql: "DELETE FROM digital_ids WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM replacement_requests WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM identity_verifications WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM otp_verifications WHERE student_ref = ?", args: [selamId] });

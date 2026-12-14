@@ -42,7 +42,7 @@
 
     if (!data.activeDigitalId) {
       text("stat-digital", "No active digital ID");
-      text("stat-digital-note", "Issued after an approved replacement (Phase 8).");
+      text("stat-digital-note", "Issued automatically when a replacement completes.");
     } else {
       text("stat-digital", data.activeDigitalId.publicId);
       text("stat-digital-note", "Status: " + data.activeDigitalId.status);

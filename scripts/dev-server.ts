@@ -30,6 +30,10 @@ import adminRequests from "../api/admin/requests.js";
 import adminRequestDetail from "../api/admin/requests/[id].js";
 import adminPaymentReview from "../api/admin/requests/[id]/payment-review.js";
 import adminTransition from "../api/admin/requests/[id]/transition.js";
+import adminIssueDigitalId from "../api/admin/requests/[id]/issue-digital-id.js";
+import adminDeactivateDigitalId from "../api/admin/digital-ids/[id]/deactivate.js";
+import studentDigitalId from "../api/student/digital-id.js";
+import verifyDigitalId from "../api/verify/[publicId].js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -64,14 +68,18 @@ const ROUTES: Record<string, Handler> = {
   "/api/admin/dashboard": adminDashboard as Handler,
   "/api/admin/students": adminStudents as Handler,
   "/api/admin/requests": adminRequests as Handler,
+  "/api/student/digital-id": studentDigitalId as Handler,
 };
 
 // Dynamic routes (Vercel populates req.query.id from the [id] segment).
 const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
   { pattern: /^\/api\/admin\/requests\/(\d+)\/payment-review$/, handler: adminPaymentReview as Handler },
   { pattern: /^\/api\/admin\/requests\/(\d+)\/transition$/, handler: adminTransition as Handler },
+  { pattern: /^\/api\/admin\/requests\/(\d+)\/issue-digital-id$/, handler: adminIssueDigitalId as Handler },
+  { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler },
   { pattern: /^\/api\/admin\/requests\/(\d+)$/, handler: adminRequestDetail as Handler },
   { pattern: /^\/api\/admin\/students\/(\d+)$/, handler: adminStudentDetail as Handler },
+  { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler },
   { pattern: /^\/api\/requests\/(\d+)$/, handler: requestDetail as Handler },
   { pattern: /^\/api\/requests\/(\d+)\/payment$/, handler: requestPayment as Handler },
 ];

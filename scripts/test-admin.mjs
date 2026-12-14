@@ -65,11 +65,12 @@ async function cleanup() {
       if (url.startsWith("/uploads/")) localFiles.push(url.slice("/uploads/".length));
     }
   }
+  await db.execute({ sql: "DELETE FROM digital_ids WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM replacement_requests WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM identity_verifications WHERE student_ref = ?", args: [selamId] });
   await db.execute({ sql: "DELETE FROM otp_verifications WHERE student_ref = ?", args: [selamId] });
   await db.execute({
-    sql: "DELETE FROM notifications WHERE student_ref = ? AND type IN ('otp_sent','identity_verified','request_submitted','status_changed','payment_reviewed')",
+    sql: "DELETE FROM notifications WHERE student_ref = ? AND type IN ('otp_sent','identity_verified','request_submitted','status_changed','payment_reviewed','id_ready')",
     args: [selamId],
   });
   // Always restore the account this test suspends.

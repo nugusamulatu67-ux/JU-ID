@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { requireAdmin } from "../../_lib/auth.js";
 import { getDb } from "../../_lib/db.js";
+import { getDigitalIdByRequest, qrPayloadFor, toDigitalIdSummary } from "../../_lib/digital-id.js";
 import { getLatestIdentityVerification } from "../../_lib/identity.js";
 import { internalError, methodNotAllowed, sendJson } from "../../_lib/http.js";
 import { getStudentProfile } from "../../_lib/student.js";
@@ -38,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const r = found.rows[0];
     const studentRef = Number(r.student_ref);
 
-    const [student, identity, history, payments] = await Promise.all([
+    const [student, identity, history, payments, digitalIdRecord] = await Promise.all([
       getStudentProfile(db, studentRef),
       getLatestIdentityVerification(db, studentRef),
       db.execute({
@@ -52,6 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
               FROM payment_records WHERE request_ref = ? ORDER BY id DESC`,
         args: [requestId],
       }),
+      getDigitalIdByRequest(db, requestId),
     ]);
 
     sendJson(res, 200, {
@@ -72,6 +74,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       },
       student,
       identityVerification: identity,
+      digitalId: digitalIdRecord
+        ? { ...toDigitalIdSummary(digitalIdRecord), qrPayload: qrPayloadFor(digitalIdRecord) }
+        : null,
       history: history.rows.map((h) => ({
         fromStatus: h.from_status ? String(h.from_status) : null,
         toStatus: String(h.to_status),

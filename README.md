@@ -152,6 +152,30 @@ replacement request / digital ID per student). See
   history + a queued notification.
 - Tests: `npm run test:admin`.
 
+## Digital ID & QR verification (Phase 8)
+
+- Completing a replacement (admin transition to `completed`) automatically
+  issues the student's digital ID in the same transaction; the previous
+  active ID becomes `replaced`. IDs look like `JU-ID-2026-000001` and are
+  valid for 4 years.
+- Student card: `/digital-id.html` (`GET /api/student/digital-id`, student
+  session required) — branded card with a server-generated QR code. The QR
+  encodes `<APP_URL>/verify-id.html?id=<publicId>&t=<token>`. Tokens are
+  HMAC-derived server-side; the database stores only SHA-256(token), so a DB
+  leak cannot mint valid QR codes. Rotating `SESSION_SECRET` invalidates
+  outstanding codes.
+- Public verification: `/verify-id.html` (+ `GET /api/verify/:publicId?t=…`,
+  no sign-in) checks the code against the live database and reports
+  `valid` (name, student ID, department, year — never email/phone) or a
+  reason: `not_found`, `invalid_token`, `deactivated`, `expired`,
+  `replaced`, or `student_inactive`. The page also offers manual entry and
+  optional camera scanning (jsQR); opening the QR link directly always works.
+- Admin controls: `POST /api/admin/requests/:id/issue-digital-id` (idempotent
+  issue/retry for completed requests) and
+  `POST /api/admin/digital-ids/:id/deactivate` (immediate invalidation +
+  student notification), both on the request review page.
+- Tests: `npm run test:digital-id`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:

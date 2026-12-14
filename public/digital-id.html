@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Digital ID — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Jimma Institute of Technology</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <a class="btn secondary" href="/dashboard.html">Dashboard</a>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">My digital ID</h1>
+    <p id="loading">Loading your digital ID…</p>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+
+    <div id="card-view" hidden>
+      <section class="id-card" id="id-card" aria-labelledby="card-title">
+        <img class="id-photo" id="c-photo" alt="Student profile photo" hidden>
+        <div class="id-initials" id="c-initials" aria-hidden="true">?</div>
+        <div class="id-head">
+          <span class="eyebrow" id="card-title">Jimma University — JiT</span>
+          <p class="id-name" id="c-name">—</p>
+          <p class="id-meta" id="c-student-id">—</p>
+          <p class="id-meta" id="c-department">—</p>
+          <p class="id-meta" id="c-year">—</p>
+          <p style="margin:0.8rem 0 0">
+            <span class="badge done" id="c-status">active</span>
+          </p>
+          <p class="id-meta mono" id="c-public-id" style="margin-top:0.6rem">—</p>
+          <p class="id-meta" id="c-dates" style="font-size:0.88rem">—</p>
+        </div>
+        <div class="id-qr-box" id="qr-box">
+          <img id="c-qr" alt="QR code linking to the public verification page" hidden>
+          <p class="qr-caption" id="qr-caption">Present this QR code for verification.</p>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="verify-link-title">
+        <h2 id="verify-link-title" style="color:var(--ju-deep-blue); margin-top:0">Public verification link</h2>
+        <p style="color:var(--text-muted)">Anyone scanning your QR code lands on this public page, which checks the code against the live database. Try it:</p>
+        <p class="mono"><a id="c-verify-link" href="#" target="_blank" rel="noopener">—</a></p>
+        <p style="color:var(--text-muted); font-size:0.9rem">Keep this QR code private like a physical ID. If your card is lost or your account is deactivated, the code immediately stops verifying.</p>
+      </section>
+    </div>
+
+    <div id="empty-view" hidden>
+      <section class="card">
+        <h2 style="color:var(--ju-deep-blue); margin-top:0">No digital ID yet</h2>
+        <p style="color:var(--text-muted)">Your digital ID is issued automatically when an administrator completes an approved replacement request.</p>
+        <p><a class="btn" href="/request.html">Request a replacement ID</a> <a class="btn secondary" href="/track.html">Track my requests</a></p>
+      </section>
+    </div>
+
+    <div id="inactive-view" hidden>
+      <section class="card">
+        <h2 style="color:var(--ju-deep-blue); margin-top:0">Your latest digital ID is <span id="inactive-status">—</span></h2>
+        <p style="color:var(--text-muted)" id="inactive-text">This QR code no longer verifies.</p>
+        <p><a class="btn" href="/request.html">Request a new replacement</a> <a class="btn secondary" href="/track.html">Track my requests</a></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/digital-id.js"></script>
+</body>
+</html>

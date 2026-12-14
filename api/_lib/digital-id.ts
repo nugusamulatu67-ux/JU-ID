@@ -1,0 +1,292 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import type { Client } from "@libsql/client";
+import { getEnv } from "./env.js";
+import { isoSeconds } from "./session.js";
+
+/**
+ * Digital-ID issuance + QR verification tokens (Phase 8).
+ *
+ * The QR payload is a public verify URL carrying the human-readable
+ * public_id plus a secret token. Tokens are DERIVED deterministically:
+ *   token = base64url(HMAC-SHA256(serverKey, "digital-id:" + publicId))[0..32]
+ * so the server can re-render the owner's QR code on every page load,
+ * while the database stores ONLY SHA-256(token). A leaked DB therefore
+ * cannot mint valid QR codes (it would still need the server key), and
+ * verification compares hashes in constant time. Rotating SESSION_SECRET
+ * invalidates outstanding QR codes — acceptable for this demo and
+ * documented in PROJECT_PROGRESS.md.
+ */
+
+export type DigitalIdStatus = "active" | "deactivated" | "expired" | "replaced";
+
+export interface DigitalIdRecord {
+  id: number;
+  studentRef: number;
+  requestRef: number | null;
+  publicId: string;
+  status: DigitalIdStatus;
+  issuedAt: string;
+  expiresAt: string | null;
+  deactivatedAt: string | null;
+  deactivatedBy: number | null;
+}
+
+const COLUMNS =
+  "id, student_ref, request_ref, public_id, status, issued_at, expires_at, deactivated_at, deactivated_by";
+
+type Executor = Pick<Client, "execute">;
+
+function toRecord(row: Record<string, unknown>): DigitalIdRecord {
+  return {
+    id: Number(row.id),
+    studentRef: Number(row.student_ref),
+    requestRef: row.request_ref ? Number(row.request_ref) : null,
+    publicId: String(row.public_id),
+    status: String(row.status) as DigitalIdStatus,
+    issuedAt: String(row.issued_at),
+    expiresAt: row.expires_at ? String(row.expires_at) : null,
+    deactivatedAt: row.deactivated_at ? String(row.deactivated_at) : null,
+    deactivatedBy: row.deactivated_by ? Number(row.deactivated_by) : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Token derivation / hashing / verify URL
+// ---------------------------------------------------------------------------
+
+export function deriveVerificationToken(publicId: string): string {
+  const key = getEnv().sessionSecret || "ju-smartid-local-demo-signing-key";
+  return createHmac("sha256", key).update(`digital-id:${publicId}`).digest("base64url").slice(0, 32);
+}
+
+export function hashVerificationToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export function tokenMatchesHash(token: string, expectedHashHex: string): boolean {
+  const actual = Buffer.from(hashVerificationToken(token), "hex");
+  const expected = Buffer.from(expectedHashHex, "hex");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+export function buildVerifyUrl(publicId: string, token: string): string {
+  return `${getEnv().appUrl}/verify-id.html?id=${encodeURIComponent(publicId)}&t=${encodeURIComponent(token)}`;
+}
+
+export function qrPayloadFor(record: DigitalIdRecord): string {
+  return buildVerifyUrl(record.publicId, deriveVerificationToken(record.publicId));
+}
+
+/** 4-year validity from issuance (typical JiT programme length). */
+export function digitalIdExpiry(from: Date): string {
+  const d = new Date(from);
+  d.setUTCFullYear(d.getUTCFullYear() + 4);
+  return isoSeconds(d);
+}
+
+export function isExpired(record: DigitalIdRecord, now = new Date()): boolean {
+  return Boolean(record.expiresAt) && String(record.expiresAt) <= isoSeconds(now);
+}
+
+// ---------------------------------------------------------------------------
+// Queries
+// ---------------------------------------------------------------------------
+
+export async function getActiveDigitalId(db: Client, studentRef: number): Promise<DigitalIdRecord | null> {
+  const r = await db.execute({
+    sql: `SELECT ${COLUMNS} FROM digital_ids WHERE student_ref = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
+    args: [studentRef],
+  });
+  return r.rows.length ? toRecord(r.rows[0] as Record<string, unknown>) : null;
+}
+
+export async function getLatestDigitalId(db: Client, studentRef: number): Promise<DigitalIdRecord | null> {
+  const r = await db.execute({
+    sql: `SELECT ${COLUMNS} FROM digital_ids WHERE student_ref = ? ORDER BY id DESC LIMIT 1`,
+    args: [studentRef],
+  });
+  return r.rows.length ? toRecord(r.rows[0] as Record<string, unknown>) : null;
+}
+
+export async function getDigitalIdByRequest(db: Client, requestRef: number): Promise<DigitalIdRecord | null> {
+  const r = await db.execute({
+    sql: `SELECT ${COLUMNS} FROM digital_ids WHERE request_ref = ? ORDER BY id DESC LIMIT 1`,
+    args: [requestRef],
+  });
+  return r.rows.length ? toRecord(r.rows[0] as Record<string, unknown>) : null;
+}
+
+export async function getDigitalIdByPublicId(db: Client, publicId: string): Promise<DigitalIdRecord | null> {
+  const r = await db.execute({
+    sql: `SELECT ${COLUMNS}, verification_token_hash FROM digital_ids WHERE public_id = ?`,
+    args: [publicId],
+  });
+  if (!r.rows.length) return null;
+  const row = r.rows[0] as Record<string, unknown>;
+  return { ...toRecord(row), verificationTokenHash: String(row.verification_token_hash) } as DigitalIdRecord & {
+    verificationTokenHash: string;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Issuance
+// ---------------------------------------------------------------------------
+
+async function nextPublicId(exec: Executor, year: number): Promise<string> {
+  const prefix = `JU-ID-${year}-`;
+  const counted = await exec.execute({ sql: "SELECT COUNT(*) AS c FROM digital_ids", args: [] });
+  let n = Number(counted.rows[0].c) + 1;
+  for (;;) {
+    const candidate = `${prefix}${String(n).padStart(6, "0")}`;
+    const exists = await exec.execute({
+      sql: "SELECT id FROM digital_ids WHERE public_id = ?",
+      args: [candidate],
+    });
+    if (exists.rows.length === 0) return candidate;
+    n += 1;
+  }
+}
+
+/**
+ * Issue a new active digital ID inside the caller's executor/transaction:
+ * any previous active ID for the student becomes 'replaced' first (the
+ * partial unique index allows only one active). Returns the new record.
+ * Caller handles commit/rollback and notifications.
+ */
+export async function issueDigitalId(
+  exec: Executor,
+  input: { studentRef: number; requestRef: number | null },
+): Promise<DigitalIdRecord> {
+  const now = new Date();
+  const nowIso = isoSeconds(now);
+  await exec.execute({
+    sql: "UPDATE digital_ids SET status = 'replaced' WHERE student_ref = ? AND status = 'active'",
+    args: [input.studentRef],
+  });
+  const publicId = await nextPublicId(exec, now.getUTCFullYear());
+  const token = deriveVerificationToken(publicId);
+  const inserted = await exec.execute({
+    sql: `INSERT INTO digital_ids (student_ref, request_ref, public_id, verification_token_hash, status, issued_at, expires_at, created_at)
+          VALUES (?, ?, ?, ?, 'active', ?, ?, ?)
+          RETURNING ${COLUMNS}`,
+    args: [input.studentRef, input.requestRef, publicId, hashVerificationToken(token), nowIso, digitalIdExpiry(now), nowIso],
+  });
+  return toRecord(inserted.rows[0] as Record<string, unknown>);
+}
+
+export interface IssueForRequestResult {
+  record: DigitalIdRecord;
+  alreadyIssued: boolean;
+}
+
+/**
+ * Standalone (own-transaction) issuance for a completed request.
+ * Idempotent: if the request already has an ACTIVE digital ID, that
+ * record is returned with alreadyIssued=true and nothing is written.
+ * Queues an 'id_ready' notification for newly issued IDs.
+ */
+export async function issueDigitalIdForRequest(
+  db: Client,
+  input: { requestId: number; studentRef: number; trackingNumber?: string },
+): Promise<IssueForRequestResult> {
+  const existing = await getDigitalIdByRequest(db, input.requestId);
+  if (existing && existing.status === "active") {
+    return { record: existing, alreadyIssued: true };
+  }
+  const tx = await db.transaction("write");
+  try {
+    const recheck = await tx.execute({
+      sql: `SELECT ${COLUMNS} FROM digital_ids WHERE request_ref = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
+      args: [input.requestId],
+    });
+    if (recheck.rows.length) {
+      await tx.rollback();
+      return { record: toRecord(recheck.rows[0] as Record<string, unknown>), alreadyIssued: true };
+    }
+    const record = await issueDigitalId(tx, { studentRef: input.studentRef, requestRef: input.requestId });
+    await tx.execute({
+      sql: `INSERT INTO notifications (student_ref, channel, type, title, body, related_request_ref, status)
+            VALUES (?, 'email', 'id_ready', 'Your digital ID is ready', ?, ?, 'pending')`,
+      args: [
+        input.studentRef,
+        `Your replacement digital ID ${record.publicId} is ready. Open your digital ID page to view and download its QR code.`,
+        input.requestId,
+      ],
+    });
+    await tx.commit();
+    return { record, alreadyIssued: false };
+  } catch (err) {
+    await tx.rollback().catch(() => undefined);
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Deactivation
+// ---------------------------------------------------------------------------
+
+export interface DeactivateResult {
+  ok: boolean;
+  errorCode?: "NOT_FOUND" | "NOT_ACTIVE";
+  record?: DigitalIdRecord;
+}
+
+/** Deactivate an active digital ID (own transaction) + notify the student. */
+export async function deactivateDigitalId(
+  db: Client,
+  digitalIdId: number,
+  adminRef: number,
+): Promise<DeactivateResult> {
+  const tx = await db.transaction("write");
+  try {
+    const found = await tx.execute({
+      sql: `SELECT ${COLUMNS} FROM digital_ids WHERE id = ?`,
+      args: [digitalIdId],
+    });
+    if (found.rows.length === 0) {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_FOUND" };
+    }
+    const before = toRecord(found.rows[0] as Record<string, unknown>);
+    if (before.status !== "active") {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_ACTIVE", record: before };
+    }
+    const now = isoSeconds(new Date());
+    const updated = await tx.execute({
+      sql: `UPDATE digital_ids SET status = 'deactivated', deactivated_at = ?, deactivated_by = ?
+            WHERE id = ? AND status = 'active' RETURNING ${COLUMNS}`,
+      args: [now, adminRef, digitalIdId],
+    });
+    if (updated.rows.length === 0) {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_ACTIVE", record: before };
+    }
+    await tx.execute({
+      sql: `INSERT INTO notifications (student_ref, channel, type, title, body, related_request_ref, status)
+            VALUES (?, 'email', 'status_changed', 'Digital ID deactivated', ?, ?, 'pending')`,
+      args: [
+        before.studentRef,
+        `Your digital ID ${before.publicId} was deactivated by an administrator. Its QR code no longer verifies. Contact the registrar if you believe this is an error.`,
+        before.requestRef,
+      ],
+    });
+    await tx.commit();
+    return { ok: true, record: toRecord(updated.rows[0] as Record<string, unknown>) };
+  } catch (err) {
+    await tx.rollback().catch(() => undefined);
+    throw err;
+  }
+}
+
+/** Public summary safe to serialize (never includes token/hash). */
+export function toDigitalIdSummary(record: DigitalIdRecord) {
+  return {
+    id: record.id,
+    publicId: record.publicId,
+    status: record.status,
+    issuedAt: record.issuedAt,
+    expiresAt: record.expiresAt,
+    requestRef: record.requestRef,
+  };
+}

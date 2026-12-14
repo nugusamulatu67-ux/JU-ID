@@ -197,6 +197,36 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 8 — Digital ID card, QR generation, and public verification
+
+**Objective:** Completing a replacement automatically issues a QR-verifiable digital ID; students see their card + QR; anyone can verify a card on a public no-login page against the live database; administrators can re-issue or deactivate IDs with immediate effect.
+
+**Dependencies:** Phase 2 `digital_ids` table (hash-only token storage, one-active partial unique index); Phase 7 completion transition. New npm dep: `qrcode` (+ `@types/qrcode`) for server-side QR PNG generation.
+
+**Token design (important):** the QR payload is `<APP_URL>/verify-id.html?id=<publicId>&t=<token>` (a separate page from the Phase 5 identity-verification `/verify.html`). The token is derived deterministically — `base64url(HMAC-SHA256(SESSION_SECRET, "digital-id:"+publicId))[0..32]` — so the server can re-render the owner's QR on every load, while the DB stores only `SHA-256(token)`. A DB leak alone cannot mint valid QR codes (still needs the server key); verification compares hashes with `timingSafeEqual`. Rotating `SESSION_SECRET` invalidates outstanding QR codes (documented demo trade-off). Public IDs are sequential `JU-ID-<year>-<6 digits>`; validity is 4 years from issuance.
+
+**Files created/modified:**
+- `api/_lib/digital-id.ts` — token derivation/hashing, verify-URL builder, sequential public-ID allocation, transactional `issueDigitalId` (previous active → `replaced`), idempotent `issueDigitalIdForRequest` (queues `id_ready` notification), `deactivateDigitalId` (queues student notification), active/latest/by-request/by-public-ID lookups, expiry helper, leak-safe summary serializer.
+- `api/_lib/admin.ts` — completion now issues the digital ID **inside the same transaction** as the status change/history; the student notification becomes `id_ready` naming the new public ID; transition result carries `digitalId`.
+- `api/student/digital-id.ts` — `GET` owner card: profile + active ID (or latest inactive with honest status) + QR payload + server-generated QR PNG data URL. Token hash never serialized.
+- `api/admin/requests/[id]/issue-digital-id.ts` — `POST` idempotent manual issuance for completed requests (200 `alreadyIssued` if an active ID is already linked; 409 `REQUEST_NOT_COMPLETED` otherwise; 201 on fresh issue).
+- `api/admin/digital-ids/[id]/deactivate.ts` — `POST` immediate deactivation (404 missing / 409 not-active), student notified.
+- `api/verify/[publicId].ts` — **public** `GET ?t=<token>`: always well-formed 200 `{valid, reason}` with reasons `valid|not_found|invalid_token|deactivated|expired|replaced|student_inactive`; valid responses show only name/student ID/department/year/public ID/dates — never email, phone, or hashes; malformed public IDs → 400.
+- `api/admin/requests/[id].ts` — review payload now includes the linked `digitalId` (+ QR payload). `api/admin/dashboard.ts` — stats gain `activeDigitalIds`/`totalDigitalIds`.
+- `public/digital-id.html` + `js/digital-id.js` — branded card (photo/initials, details, status, dates), QR image, public verification link; honest empty and deactivated/replaced/expired states with next-step links.
+- `public/verify-id.html` + `js/verify-id.js` — public verifier (distinct from the Phase 5 `/verify.html` identity page): auto-checks `?id=&t=` from a scanned QR, manual public-ID/token form, and optional camera scanning (jsQR CDN + `getUserMedia`, secure-context/library failures degrade to a clear message — scanning the QR link directly always works).
+- `public/dashboard.html|js`, `public/admin.html|js/admin.js`, `public/admin-request.html|js/admin-request.js`, `public/index.html` — dashboard "Open my digital ID" link + live public ID; admin stats card for active digital IDs; review page Digital ID section (issue/re-issue/deactivate with confirm); landing Phase 8 badge/roadmap.
+- `public/css/main.css` — ID card, QR box, verify-result and scan-box styles.
+- `scripts/dev-server.ts` — Phase 8 routes incl. `/api/verify/<publicId>` pattern. `scripts/test-admin.mjs`/`test-requests.mjs` cleanups now also delete `digital_ids` (auto-issue side effect). `scripts/test-digital-id.mjs` + `test:digital-id` — 50 checks. Health 0.8.0/phase 8.
+
+**Verification (all passed):** typecheck clean · `test:digital-id` 50/50 against remote Turso: RBAC (student 401/403s, admin-on-student-endpoint 403), public verify reachable unauthenticated, completion auto-issues `JU-ID-2026-000001` (4-year expiry), stats delta, QR payload format (verify URL + 32-char token) + PNG data URL, token-hash leak assertions (student + public responses), valid/tampered/missing-token/unknown/malformed verification outcomes, idempotent re-issue vs 409 on incomplete, deactivation → `deactivated` everywhere + double-deactivate 409, re-issue → old stays deactivated/new valid, second completion supersedes → `replaced`, forced expiry → `expired`, suspended student → `student_inactive` then valid after reactivation, `id_ready` notifications ≥3, full cleanup verified · regressions health 9/9, auth 17/17, dashboard 18/18, identity 26/26, requests 29/29, admin 54/54 · live HTTP: digital-id/verify-id pages + JS 200, public verify `not_found` correct, student login → digital-id API honest null after test cleanup. (Pre-commit catch: the public verifier initially reused the Phase 5 `/verify.html` filename — caught by secret-scan/status review before committing; the identity page was restored byte-identical from git, the public verifier moved to `/verify-id.html`, QR payloads updated, and `test:digital-id` + `test:identity` re-run green. Both pages verified live-distinct.)
+
+**Manual action required from you:** None. Try the demo end-to-end: student login → verify identity → request replacement → upload receipt → admin approves payment → processing → ready → completed → student opens "My digital ID" → scan/open the verification link (public page, works logged-out/in-private-window). Demo tip: after issuance, suspend the student in Admin → Students and re-check the link — it must report the account inactive.
+
+**Status:** ✅ Complete — awaiting review before Phase 9.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -207,6 +237,6 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | ✅ Complete |
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | ✅ Complete |
 | 7 | Admin dashboard, payment/request approval workflow | ✅ Complete |
-| 8 | Digital ID card + QR generation & public verification | Not started |
+| 8 | Digital ID card + QR generation & public verification | ✅ Complete |
 | 9 | Email notifications, end-to-end testing, security checks | Not started |
 | 10 | Vercel deployment walkthrough & demo prep | Not started |

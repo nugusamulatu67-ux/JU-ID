@@ -1,0 +1,70 @@
+/* JU-SmartID — student digital ID card (Phase 8). */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function initials(name) {
+    return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "?";
+  }
+
+  var INACTIVE_TEXT = {
+    deactivated: "An administrator deactivated this ID, so its QR code no longer verifies. If you believe this is an error, contact the registrar.",
+    replaced: "This ID was replaced by a newer digital ID. Please use the current card above — older QR codes no longer verify.",
+    expired: "This ID has expired and its QR code no longer verifies. Submit a replacement request to receive a new digital ID."
+  };
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    var actor = await window.JUSmartIDAuth.loadActor();
+    if (!actor) return;
+    $("who-name").textContent = actor.fullName;
+    try {
+      var res = await fetch("/api/student/digital-id", { headers: { Accept: "application/json" } });
+      var data = await res.json().catch(function () { return null; });
+      if (!res.ok || !data || !data.ok) throw new Error(data && data.error ? data.error.message : "Could not load your digital ID.");
+      $("loading").hidden = true;
+
+      if (!data.digitalId) { $("empty-view").hidden = false; return; }
+
+      var p = data.profile || actor;
+      var d = data.digitalId;
+
+      if (!data.active) {
+        $("inactive-view").hidden = false;
+        $("inactive-status").textContent = d.status.replace(/_/g, " ");
+        $("inactive-text").textContent = INACTIVE_TEXT[d.status] || "This QR code no longer verifies.";
+        return;
+      }
+
+      $("card-view").hidden = false;
+      $("c-name").textContent = p.fullName;
+      $("c-student-id").textContent = "Student ID: " + p.studentId;
+      $("c-department").textContent = p.department;
+      $("c-year").textContent = p.academicYear;
+      $("c-status").textContent = d.status;
+      $("c-public-id").textContent = d.publicId;
+      $("c-dates").textContent = "Issued " + d.issuedAt + (d.expiresAt ? " · Expires " + d.expiresAt : "");
+      $("c-initials").textContent = initials(p.fullName);
+
+      var img = $("c-photo");
+      if (p.profilePhotoUrl) {
+        img.src = p.profilePhotoUrl;
+        img.hidden = false;
+        $("c-initials").hidden = true;
+      }
+
+      var qr = $("c-qr");
+      if (d.qrDataUrl) { qr.src = d.qrDataUrl; qr.hidden = false; }
+      else { $("qr-caption").textContent = "QR image unavailable — use the verification link below."; $("qr-box").hidden = false; }
+
+      var link = $("c-verify-link");
+      if (d.qrPayload) { link.href = d.qrPayload; link.textContent = d.qrPayload; }
+      else { link.textContent = "—"; }
+    } catch (err) {
+      $("loading").hidden = true;
+      var b = $("page-alert");
+      b.textContent = err.message;
+      b.hidden = false;
+    }
+  });
+})();

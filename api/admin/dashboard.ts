@@ -23,7 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const db = getDb();
 
     const count = async (sql: string) => Number((await db.execute(sql)).rows[0].c);
-    const [totalStudents, totalRequests, pendingRequests, pendingPayments, approvedRequests, completedRequests, rejectedRequests] =
+    const [totalStudents, totalRequests, pendingRequests, pendingPayments, approvedRequests, completedRequests, rejectedRequests, activeDigitalIds, totalDigitalIds] =
       await Promise.all([
         count("SELECT COUNT(*) AS c FROM students"),
         count("SELECT COUNT(*) AS c FROM replacement_requests"),
@@ -32,6 +32,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         count("SELECT COUNT(*) AS c FROM replacement_requests WHERE status IN ('payment_confirmed','processing','ready_for_collection')"),
         count("SELECT COUNT(*) AS c FROM replacement_requests WHERE status = 'completed'"),
         count("SELECT COUNT(*) AS c FROM replacement_requests WHERE status = 'rejected'"),
+        count("SELECT COUNT(*) AS c FROM digital_ids WHERE status = 'active'"),
+        count("SELECT COUNT(*) AS c FROM digital_ids"),
       ]);
 
     sendJson(res, 200, {
@@ -44,6 +46,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         approvedRequests,
         completedReplacements: completedRequests,
         rejectedRequests,
+        activeDigitalIds,
+        totalDigitalIds,
       },
     });
   } catch {

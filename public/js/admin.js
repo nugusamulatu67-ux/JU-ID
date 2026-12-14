@@ -40,6 +40,8 @@
     $("stat-approved").textContent = s.approvedRequests;
     $("stat-completed").textContent = s.completedReplacements;
     $("stat-rejected").textContent = s.rejectedRequests;
+    if ($("stat-digital-ids")) $("stat-digital-ids").textContent = s.activeDigitalIds != null ? s.activeDigitalIds : "–";
+    if ($("stat-digital-total")) $("stat-digital-total").textContent = s.totalDigitalIds != null ? s.totalDigitalIds : "–";
   }
 
   async function loadRequests() {

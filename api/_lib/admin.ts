@@ -1,4 +1,5 @@
 import type { Client } from "@libsql/client";
+import { issueDigitalId, toDigitalIdSummary, type DigitalIdRecord } from "./digital-id.js";
 import type { RequestStatus } from "./requests.js";
 import { isoSeconds } from "./session.js";
 
@@ -26,6 +27,8 @@ export interface TransitionResult {
   errorCode?: "NOT_FOUND" | "INVALID_TRANSITION";
   message?: string;
   fromStatus?: string;
+  /** Set when completing a request auto-issued a digital ID (Phase 8). */
+  digitalId?: ReturnType<typeof toDigitalIdSummary>;
 }
 
 /**
@@ -43,7 +46,7 @@ export async function transitionRequest(
     changedByRef: number | null;
     note?: string | null;
     adminNote?: string | null; // when set, also stored on the request row
-    notificationType?: "status_changed" | "payment_reviewed";
+    notificationType?: "status_changed" | "payment_reviewed" | "id_ready";
     notificationTitle?: string;
     notificationBody?: string;
   },
@@ -88,19 +91,40 @@ export async function transitionRequest(
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
       args: [input.requestId, fromStatus, input.toStatus, input.changedByType, input.changedByRef, input.note ?? null, now],
     });
+
+    // Phase 8: completing a replacement atomically issues the student's
+    // new digital ID in the same transaction (previous active -> replaced).
+    let issued: DigitalIdRecord | null = null;
+    if (input.toStatus === "completed") {
+      issued = await issueDigitalId(tx, {
+        studentRef: Number(found.rows[0].student_ref),
+        requestRef: input.requestId,
+      });
+    }
+
+    const studentRef = Number(found.rows[0].student_ref);
+    const tracking = String(found.rows[0].tracking_number);
     await tx.execute({
       sql: `INSERT INTO notifications (student_ref, channel, type, title, body, related_request_ref, status)
             VALUES (?, 'email', ?, ?, ?, ?, 'pending')`,
-      args: [
-        Number(found.rows[0].student_ref),
-        input.notificationType || "status_changed",
-        input.notificationTitle || "Request status updated",
-        input.notificationBody || `Your request ${String(found.rows[0].tracking_number)} is now '${input.toStatus.replace(/_/g, " ")}'.`,
-        input.requestId,
-      ],
+      args: issued
+        ? [
+            studentRef,
+            "id_ready",
+            "Your digital ID is ready",
+            `Your replacement request ${tracking} is complete and digital ID ${issued.publicId} has been issued. Open your digital ID page to view its QR code.`,
+            input.requestId,
+          ]
+        : [
+            studentRef,
+            input.notificationType || "status_changed",
+            input.notificationTitle || "Request status updated",
+            input.notificationBody || `Your request ${tracking} is now '${input.toStatus.replace(/_/g, " ")}'.`,
+            input.requestId,
+          ],
     });
     await tx.commit();
-    return { ok: true, fromStatus };
+    return { ok: true, fromStatus, digitalId: issued ? toDigitalIdSummary(issued) : undefined };
   } catch (err) {
     await tx.rollback().catch(() => undefined);
     throw err;

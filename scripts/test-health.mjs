@@ -23,7 +23,7 @@ await handler({ method: "GET", headers: {} }, res1);
 check("GET /api/health -> 200", res1.statusCode === 200);
 check("ok === true", res1.body?.ok === true);
 check("app is JU-SmartID", res1.body?.app === "JU-SmartID");
-check("phase is 7", res1.body?.phase === 7);
+check("phase is 8", res1.body?.phase === 8);
 check("timestamp present", typeof res1.body?.timestamp === "string");
 check("database ping reported", ["connected", "not_configured", "error"].includes(res1.body?.database), String(res1.body?.database));
 check("no-store header", res1.headers["cache-control"] === "no-store");

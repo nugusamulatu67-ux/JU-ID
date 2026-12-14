@@ -69,7 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       });
       return;
     }
-    sendJson(res, 200, { ok: true, requestId, fromStatus: result.fromStatus, toStatus });
+    sendJson(res, 200, { ok: true, requestId, fromStatus: result.fromStatus, toStatus, digitalId: result.digitalId ?? null });
   } catch {
     internalError(res, req);
   }

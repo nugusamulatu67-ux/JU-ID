@@ -19,16 +19,19 @@
     "test:dashboard": "npm run build && node scripts/test-dashboard.mjs",
     "test:identity": "npm run build && node scripts/test-identity.mjs",
     "test:requests": "npm run build && node scripts/test-requests.mjs",
-    "test:admin": "npm run build && node scripts/test-admin.mjs"
+    "test:admin": "npm run build && node scripts/test-admin.mjs",
+    "test:digital-id": "npm run build && node scripts/test-digital-id.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
     "@vercel/node": "^5.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "^2.9.0",
+    "qrcode": "^1.5.4"
   }
 }

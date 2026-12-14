@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Digital ID — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Public ID verification</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn secondary" href="/">JU-SmartID home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Verify a digital ID</h1>
+    <p style="color:var(--text-muted); max-width:65ch">This public page checks a JU-SmartID QR code against the live database. No sign-in is required, and no private student data (email/phone) is ever shown here.</p>
+
+    <section class="card verify-result valid" id="result-box" hidden aria-live="polite">
+      <p class="result-icon" id="result-icon" aria-hidden="true">✓</p>
+      <h2 id="result-title" style="color:var(--ju-deep-blue); margin:0.4rem 0">Valid digital ID</h2>
+      <p id="result-text" style="color:var(--text-muted)"></p>
+      <dl class="profile-grid" id="result-fields" style="text-align:left; max-width:480px; margin:1rem auto 0"></dl>
+    </section>
+
+    <section class="card" style="margin-top:1rem" aria-labelledby="manual-title">
+      <h2 id="manual-title" style="color:var(--ju-deep-blue); margin-top:0">Check a code manually</h2>
+      <p style="color:var(--text-muted)">Scanning a QR code opens this page with the values pre-filled. You can also paste a public ID and token here (from a card or demo data).</p>
+      <form id="manual-form">
+        <div class="field">
+          <label for="m-public-id">Public ID (e.g. JU-ID-2026-000001)</label>
+          <input id="m-public-id" type="text" placeholder="JU-ID-2026-000001" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="m-token">Verification token (from QR code)</label>
+          <input id="m-token" type="text" placeholder="token from the QR link" autocomplete="off" required>
+        </div>
+        <button class="btn" id="manual-submit" type="submit">Verify ID</button>
+      </form>
+
+      <div class="action-box">
+        <h3 style="color:var(--ju-deep-blue)">Or scan with your camera</h3>
+        <div class="scan-box" id="scan-box" hidden>
+          <video id="scan-video" playsinline muted></video>
+        </div>
+        <p id="scan-status" style="color:var(--text-muted)" role="status">Camera scanning is optional — opening the QR link directly works without it.</p>
+        <button class="btn secondary" id="scan-btn" type="button">Start camera scan</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="/js/verify-id.js"></script>
+</body>
+</html>

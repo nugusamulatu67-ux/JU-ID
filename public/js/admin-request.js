@@ -108,6 +108,9 @@
     }
     $("payment-review-box").hidden = !(pendingPayment && r.status === "payment_under_review");
 
+    /* Digital ID (Phase 8) */
+    renderDigitalId(data.digitalId, r.status);
+
     /* Transition select */
     var sel = $("to-status");
     sel.textContent = "";
@@ -136,6 +139,69 @@
       var li = el("li", h.toStatus.replace(/_/g, " ") + " — " + h.createdAt + " (" + h.changedByType + ")" + (h.note ? ": " + h.note : ""));
       ol.appendChild(li);
     });
+  }
+
+  function renderDigitalId(did, requestStatus) {
+    var box = $("digital-id-box");
+    box.textContent = "";
+    if (did && did.status === "active") {
+      box.appendChild(el("p", "Active digital ID issued for this request:"));
+      var dl = el("dl", null, "profile-grid");
+      dl.appendChild(el("dt", "Public ID")); dl.appendChild(el("dd", did.publicId, "mono"));
+      dl.appendChild(el("dt", "Status")); dl.appendChild(el("dd", did.status));
+      dl.appendChild(el("dt", "Issued")); dl.appendChild(el("dd", did.issuedAt));
+      dl.appendChild(el("dt", "Expires")); dl.appendChild(el("dd", did.expiresAt || "—"));
+      box.appendChild(dl);
+      if (did.qrPayload) {
+        var link = el("a", "Open public verification link");
+        link.href = did.qrPayload; link.target = "_blank"; link.rel = "noopener";
+        box.appendChild(link);
+        box.appendChild(document.createElement("br"));
+      }
+      var deBtn = el("button", "Deactivate digital ID", "btn danger small");
+      deBtn.type = "button";
+      deBtn.style.marginTop = "0.6rem";
+      deBtn.addEventListener("click", async function () {
+        if (!window.confirm("Deactivate digital ID " + did.publicId + "? Its QR code will immediately stop verifying.")) return;
+        hide("page-alert");
+        deBtn.disabled = true;
+        try {
+          await api("/api/admin/digital-ids/" + encodeURIComponent(did.id) + "/deactivate", { method: "POST" });
+          success("Digital ID " + did.publicId + " deactivated.");
+          await load();
+        } catch (err) {
+          showError(err.message);
+          deBtn.disabled = false;
+        }
+      });
+      box.appendChild(deBtn);
+      return;
+    }
+    if (did) {
+      box.appendChild(el("p", "Latest digital ID for this request: " + did.publicId + " (" + did.status + "). Its QR code does not verify."));
+    }
+    if (requestStatus === "completed") {
+      box.appendChild(el("p", did ? "Issue a fresh digital ID for this completed request:" : "No digital ID is linked to this completed request yet. Issue one now:"));
+      var issueBtn = el("button", did ? "Issue new digital ID" : "Issue digital ID", "btn small");
+      issueBtn.type = "button";
+      issueBtn.addEventListener("click", async function () {
+        hide("page-alert");
+        issueBtn.disabled = true;
+        try {
+          var data = await api("/api/admin/requests/" + encodeURIComponent(requestId) + "/issue-digital-id", { method: "POST" });
+          success(data.alreadyIssued
+            ? "An active digital ID already existed for this request (" + data.digitalId.publicId + ")."
+            : "Digital ID " + data.digitalId.publicId + " issued.");
+          await load();
+        } catch (err) {
+          showError(err.message);
+          issueBtn.disabled = false;
+        }
+      });
+      box.appendChild(issueBtn);
+    } else {
+      box.appendChild(el("p", "A digital ID is issued automatically when this request is completed.", null));
+    }
   }
 
   async function reviewPayment(decision) {
