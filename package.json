@@ -1,0 +1,22 @@
+{
+  "name": "ju-smartid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JU-SmartID — Smart digital student ID replacement and verification platform for Jimma University (Jimma Institute of Technology). Hackathon demonstration prototype.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev-server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test:health": "npm run build && node scripts/test-health.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vercel/node": "^5.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vercel/
+
+# Environment — never commit secrets
+.env
+.env.local
+.env.production
+!.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Demo credentials (created in later phases, local only)
+DEMO_CREDENTIALS.local.md

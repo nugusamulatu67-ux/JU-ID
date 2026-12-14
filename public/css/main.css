@@ -1,0 +1,124 @@
+/* JU-SmartID — Jimma University brand foundation (Phase 1) */
+:root {
+  --ju-science-blue: #0067b8;
+  --ju-crete-green: #608034;
+  --ju-shakespeare-blue: #52a5d6;
+  --ju-deep-blue: #004a85;
+  --bg: #f5f8fc;
+  --surface: #ffffff;
+  --text: #172b3a;
+  --text-muted: #4a6175;
+  --border: #d6e2ee;
+  --success: #608034;
+  --warning: #9a6b00;
+  --error: #b42318;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0, 74, 133, 0.10);
+  --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: var(--ju-science-blue); }
+:focus-visible { outline: 3px solid var(--ju-shakespeare-blue); outline-offset: 2px; }
+
+.site-header {
+  background: linear-gradient(120deg, var(--ju-deep-blue), var(--ju-science-blue));
+  color: #fff;
+  padding: 1rem 1.25rem;
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+  justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: #fff; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 10px; flex: 0 0 auto;
+  background: #fff; color: var(--ju-deep-blue);
+  display: grid; place-items: center; font-weight: 800; font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.brand-name { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+.brand-sub { font-size: 0.8rem; opacity: 0.88; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+.site-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.site-nav a:hover { text-decoration: underline; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 2rem; margin-bottom: 1.5rem;
+  border-top: 6px solid var(--ju-crete-green);
+}
+.eyebrow {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ju-deep-blue);
+  background: #e8f2fa; border-radius: 999px; padding: 0.25rem 0.7rem; margin-bottom: 0.9rem;
+}
+.hero h1 { margin: 0 0 0.6rem; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; color: var(--ju-deep-blue); }
+.hero p { margin: 0; max-width: 65ch; color: var(--text-muted); font-size: 1.05rem; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem;
+}
+.card h2, .card h3 { margin-top: 0; color: var(--ju-deep-blue); }
+.card p, .card li { color: var(--text-muted); }
+.card ol, .card ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+
+.btn {
+  display: inline-block; border: 0; cursor: pointer; border-radius: 10px;
+  padding: 0.65rem 1.15rem; font: inherit; font-weight: 700; text-decoration: none;
+  background: var(--ju-science-blue); color: #fff;
+}
+.btn:hover { background: var(--ju-deep-blue); }
+.btn.secondary { background: var(--ju-crete-green); }
+.btn.secondary:hover { background: #4d6a2a; }
+.btn[disabled] { opacity: 0.65; cursor: wait; }
+
+.status-box { margin-top: 1rem; }
+.status-line { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #98a6b5; flex: 0 0 auto; }
+.dot.ok { background: var(--ju-crete-green); }
+.dot.err { background: var(--error); }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; word-break: break-word; }
+pre.detail {
+  background: #eef4fa; border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.9rem; overflow: auto; font-size: 0.82rem; margin: 0.8rem 0 0;
+}
+.section-title { color: var(--ju-deep-blue); margin: 2rem 0 0.75rem; }
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700; border-radius: 999px;
+  padding: 0.15rem 0.6rem; background: #e8f2fa; color: var(--ju-deep-blue);
+}
+.badge.done { background: #eef3e4; color: var(--ju-crete-green); }
+.badge.next { background: #fff4d6; color: var(--warning); }
+table { border-collapse: collapse; width: 100%; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+th { background: #e8f2fa; color: var(--ju-deep-blue); }
+
+.site-footer {
+  border-top: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-size: 0.88rem; padding: 1.25rem;
+}
+.footer-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
+
+@media (max-width: 640px) {
+  .hero { padding: 1.4rem; }
+  .brand-name { font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}

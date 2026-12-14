@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JU-SmartID — Smart digital student ID replacement and QR verification platform for Jimma University, Jimma Institute of Technology. Hackathon demonstration prototype.">
+  <title>JU-SmartID — Jimma University Digital Student ID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span>
+          <span class="brand-name">JU-SmartID</span><br>
+          <span class="brand-sub">Jimma University &middot; Jimma Institute of Technology</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#system-status">System status</a>
+        <a href="#roadmap">Build roadmap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Hackathon demonstration prototype</span>
+      <h1 id="page-title">Your student ID, replaced and verified digitally.</h1>
+      <p>
+        JU-SmartID lets Jimma University students request a replacement for a lost, stolen, or damaged
+        physical ID online — verify their identity with a one-time code, upload a payment receipt, track
+        the request step by step, and carry a verifiable digital ID with a QR code. Administrators manage
+        students, payments, and requests from a separate dashboard.
+      </p>
+      <p style="margin-top:1rem">
+        <span class="badge next">Phase 1 of 10 — foundation</span>
+        Student and admin sign-in arrive in Phase 3. This page currently proves the project shell,
+        Jimma University branding, and the live backend connection.
+      </p>
+    </section>
+
+    <section id="how-it-works" aria-labelledby="how-title">
+      <h2 class="section-title" id="how-title">How the replacement journey will work</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>1. Sign in securely</h3>
+          <p>Students and administrators sign in through separate, role-protected interfaces backed by server-side sessions.</p>
+        </article>
+        <article class="card">
+          <h3>2. Verify identity</h3>
+          <p>A one-time email code plus a clearly labelled simulated liveness check confirm the requester before anything is submitted.</p>
+        </article>
+        <article class="card">
+          <h3>3. Request &amp; pay</h3>
+          <p>Submit the replacement reason, receive a tracking number, and upload a payment receipt for administrator review.</p>
+        </article>
+        <article class="card">
+          <h3>4. Track, receive, verify</h3>
+          <p>Follow each status change with email notifications, then access your digital ID and present its QR code for instant verification.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="system-status" aria-labelledby="status-title">
+      <h2 class="section-title" id="status-title">System status</h2>
+      <div class="card">
+        <p style="margin-top:0">
+          This check calls the real TypeScript serverless API at <span class="mono">GET /api/health</span> — no data is faked on this page.
+        </p>
+        <button class="btn" id="check-health" type="button">Re-check API status</button>
+        <div class="status-box" role="status" aria-live="polite">
+          <p class="status-line">
+            <span class="dot" id="health-dot" aria-hidden="true"></span>
+            <span id="health-line">Checking API…</span>
+          </p>
+          <pre class="detail mono" id="health-detail">Waiting for the API response…</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" aria-labelledby="roadmap-title">
+      <h2 class="section-title" id="roadmap-title">Build roadmap</h2>
+      <table>
+        <thead><tr><th>Phase</th><th>Deliverable</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Project initialization &amp; architecture</td><td><span class="badge done">Complete — awaiting review</span></td></tr>
+          <tr><td>2</td><td>Database design, SQL migrations &amp; sample records</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>3</td><td>Authentication &amp; role management</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>4</td><td>Student dashboard &amp; profile</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>5</td><td>OTP &amp; simulated liveness verification</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>6</td><td>Replacement requests &amp; payment receipt upload</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>7</td><td>Admin dashboard &amp; request approval</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>8</td><td>Digital ID generation &amp; QR verification</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>9</td><td>Notifications, integration &amp; complete testing</td><td><span class="badge">Planned</span></td></tr>
+          <tr><td>10</td><td>Vercel deployment &amp; demonstration prep</td><td><span class="badge">Planned</span></td></tr>
+        </tbody>
+      </table>
+      <p style="color:var(--text-muted)">
+        JU-SmartID is a hackathon demonstration prototype with fictional sample records. It is not an
+        officially integrated Jimma University system.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

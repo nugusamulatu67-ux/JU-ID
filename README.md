@@ -1,0 +1,90 @@
+# JU-SmartID
+
+**Smart digital student ID replacement & QR verification platform for Jimma University — Jimma Institute of Technology.**
+
+> Hackathon demonstration prototype with fictional sample records. Not an officially integrated Jimma University system. No real student data is used.
+
+Students request replacement of a lost, stolen, or damaged physical ID online, verify their identity (email OTP + simulated liveness), upload a payment receipt, track the request, receive notifications, and access a QR-verifiable digital ID. Administrators manage students, payments, requests, and digital IDs from a separate dashboard.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript (responsive, no frameworks) |
+| Backend | Node.js + TypeScript, Vercel Serverless Functions, REST API |
+| Database | Turso (libSQL) — SQL migrations + seed script |
+| Deployment | Vercel (frontend + API) |
+| Email | Resend (OTP + status notifications) |
+| Receipt storage | Vercel Blob |
+| QR | QR generation/scanning library (Phase 8) |
+| Liveness demo | Browser face-detection library (Phase 5, simulated only) |
+
+Official Jimma University-inspired identity: Science Blue `#0067B8`, Crete Green `#608034`, Shakespeare Blue `#52A5D6`, Deep Blue `#004A85`, background `#F5F8FC`, text `#172B3A`.
+
+## Project structure
+
+```
+public/                 Static frontend (pages, css/, js/)
+api/
+  health.ts             GET /api/health — Phase 1 liveness check
+  _lib/                 Server-only helpers (http, env) — not routes
+scripts/                Dev server + smoke tests
+database/migrations/    SQL migrations (Phase 2)
+PROJECT_PROGRESS.md     Phase-by-phase progress log
+```
+
+On Vercel, `public/` is served statically and every `api/*.ts` file becomes a serverless function at `/api/<name>`.
+
+## Getting started (Phase 1)
+
+Prerequisites: Node.js ≥ 20.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000  (UI + /api/health)
+```
+
+Verify without a browser:
+
+```bash
+npm run typecheck    # TypeScript, no emit
+npm run test:health  # builds, then smoke-tests GET /api/health handler
+```
+
+Or serve it the Vercel way with the Vercel CLI (`npx vercel dev`).
+
+### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
+
+1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:
+   ```powershell
+   cd C:\Users\Lenovo\Desktop\JU-ID
+   npm install   # first time only
+   npm run dev
+   ```
+   Running `npm run dev` from `Desktop` instead fails with "ENOENT … package.json" — that is the most common cause.
+2. **Keep the terminal open.** The site only loads while `npm run dev` is running in a terminal window. Closing it (or it stopping) makes the browser show "localhost refused to connect". On Windows you can instead double-click **`start-dev.cmd`** in the project folder.
+3. **Port 3000 already in use:** the server prints a clear message. Either open http://localhost:3000 (a server is already running) or use another port:
+   ```powershell
+   $env:PORT = 3001; npm run dev
+   ```
+4. **`localhost` blank but server running:** try http://127.0.0.1:3000, and check http://localhost:3000/api/health returns JSON with `"ok": true`.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill values locally; on Vercel set them in **Settings → Environment Variables**. Never commit secrets.
+
+| Variable | Used from | Purpose |
+|---|---|---|
+| `TURSO_DATABASE_URL` | Phase 2 | Turso database URL |
+| `TURSO_AUTH_TOKEN` | Phase 2 | Database auth token (server only) |
+| `RESEND_API_KEY` | Phase 5 | Email OTP / notifications |
+| `RESEND_FROM_EMAIL` | Phase 5 | Verified sender |
+| `VERCEL_BLOB_READ_WRITE_TOKEN` | Phase 6 | Payment receipt storage |
+| `SESSION_SECRET` | Phase 3 | Session signing secret (≥32 chars) |
+| `APP_URL` | Phase 3+ | Public base URL (QR verification links) |
+
+Provider account setup (Turso, Resend, Vercel Blob, Vercel deploy) is guided step-by-step in **Phase 10** — see `PROJECT_PROGRESS.md` for what is needed and when. Nothing to configure yet in Phase 1; `/api/health` reports which integrations are configured (booleans only, never values).
+
+## Build order
+
+Phase 1 Foundation → 2 Database → 3 Auth → 4 Student dashboard → 5 OTP + liveness → 6 Requests & payments → 7 Admin dashboard → 8 Digital ID & QR → 9 Notifications & full testing → 10 Vercel deployment. Details and status: `PROJECT_PROGRESS.md`.
