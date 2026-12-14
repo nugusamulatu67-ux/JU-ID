@@ -56,8 +56,11 @@
       text("dc-department", p.department);
       text("dc-year", p.academicYear);
       text("dc-status", dc.status);
-      text("dc-public-id", dc.publicId);
-      text("dc-dates", dc.issuedAt + (dc.expiresAt ? " → " + dc.expiresAt : ""));
+      $("dc-pill").classList.toggle("inactive", dc.status !== "active");
+      text("dc-public-id", String(dc.publicId).replace(/^JU-ID-/, ""));
+      $("dc-public-id").title = dc.publicId;
+      text("dc-issued", dc.issuedAt);
+      text("dc-expires", dc.expiresAt);
       var dimg = $("dc-photo");
       if (p.profilePhotoUrl) {
         dimg.src = p.profilePhotoUrl; dimg.hidden = false; $("dc-initials").hidden = true;

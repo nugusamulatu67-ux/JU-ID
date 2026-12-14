@@ -30,23 +30,39 @@
     <div id="card-view" hidden>
       <article class="id-card-v2" id="id-card" aria-labelledby="card-title">
         <div class="idc-band">
-          <img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()">
+          <div class="idc-brandcol">
+            <img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University emblem" onerror="this.remove()">
+            <span class="idc-motto">We are in the Community</span>
+          </div>
+          <span class="idc-vdiv" aria-hidden="true"></span>
           <div>
             <p class="idc-uni" id="card-title">JIMMA UNIVERSITY</p>
             <p class="idc-sub">Digital Student Identification Card</p>
           </div>
-          <span class="badge done" id="c-status">active</span>
         </div>
-        <div class="idc-body">
-          <img class="idc-photo" id="c-photo" alt="Student profile photo" hidden>
-          <div class="idc-initials-v2" id="c-initials" aria-hidden="true">?</div>
+        <div class="idc-main">
+          <svg class="idc-bg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#9db9d9">
+              <rect x="80" y="195" width="640" height="85"/>
+              <rect x="140" y="165" width="520" height="32"/>
+              <rect x="355" y="75" width="90" height="205"/>
+              <polygon points="345,75 455,75 400,32"/>
+            </g>
+            <circle cx="400" cy="112" r="18" fill="#eef5fc" stroke="#7ea6cb" stroke-width="3"/>
+            <g stroke="#cfe1f2" stroke-width="5">
+              <line x1="180" y1="225" x2="210" y2="225"/><line x1="245" y1="225" x2="275" y2="225"/>
+              <line x1="525" y1="225" x2="555" y2="225"/><line x1="590" y1="225" x2="620" y2="225"/>
+            </g>
+          </svg>
+          <div class="idc-photo-col">
+            <img class="idc-photo" id="c-photo" alt="Student profile photo" hidden>
+            <div class="idc-initials-v2" id="c-initials" aria-hidden="true">?</div>
+          </div>
+          <span class="idc-vdiv2" aria-hidden="true"></span>
           <dl class="idc-fields">
-            <div><dt>Full name</dt><dd class="idc-name-val" id="c-name">—</dd></div>
-            <div><dt>Student ID</dt><dd id="c-student-id">—</dd></div>
-            <div><dt>Department</dt><dd id="c-department">—</dd></div>
-            <div><dt>Academic year</dt><dd id="c-year">—</dd></div>
-            <div><dt>Card number</dt><dd class="mono" id="c-public-id">—</dd></div>
-            <div><dt>Issued / Expires</dt><dd id="c-dates">—</dd></div>
+            <div class="idc-field"><dt>Name:</dt><dd id="c-name">—</dd></div>
+            <div class="idc-field"><dt>Program:</dt><dd id="c-department">—</dd><dd class="idc-year-sub" id="c-year">—</dd></div>
+            <div class="idc-field"><dt>ID No:</dt><dd id="c-student-id">—</dd></div>
           </dl>
           <div class="idc-qr" id="qr-box">
             <img id="c-qr" alt="QR code linking to the public verification page" hidden>
@@ -54,8 +70,22 @@
           </div>
         </div>
         <div class="idc-foot">
-          <span>Jimma University &middot; Registrar &amp; Student Services</span>
-          <span>Verify at <span class="mono">ju-smartid.vercel.app/verify-id.html</span></span>
+          <div class="idc-foot-row">
+            <span class="idc-pill" id="c-pill"><span class="idc-check" aria-hidden="true">✓</span><span id="c-status">active</span></span>
+            <div class="idc-meta">
+              <span><strong>JU-ID:</strong> <span class="mono" id="c-public-id">—</span></span>
+              <span class="idc-sep" aria-hidden="true"></span>
+              <span><strong>Issued:</strong> <span id="c-issued">—</span></span>
+              <span class="idc-sep" aria-hidden="true"></span>
+              <span><strong>Expires:</strong> <span id="c-expires">—</span></span>
+            </div>
+          </div>
+          <div class="idc-site">
+            <span class="idc-line" aria-hidden="true"></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+            <strong>www.ju.edu.et</strong>
+            <span class="idc-line" aria-hidden="true"></span>
+          </div>
         </div>
       </article>
 

@@ -241,10 +241,11 @@ replacement request / digital ID per student). See
 - **Home page**: System status section removed; one **Sign in** entry
   point (general login identifies students vs administrators).
 - **Digital ID card** (`/digital-id.html`, and now shown directly on the
-  student dashboard): light physical-ID style — deep-blue `#014083`
-  header band with the JU logo, photo/initials, labelled fields
-  (name, student ID, department, year, card number, issued/expires),
-  QR panel, and a registrar footer strip.
+  student dashboard): 16:9 landscape JU design (Phase 13) — navy header
+  with emblem + motto ribbon and gold curves, faded clock-tower campus
+  backdrop, photo left, Name/Program/ID No center, QR right, navy footer
+  with green active pill, JU-ID/Issued/Expires metadata, and
+  www.ju.edu.et.
 - **Admin filters**: students, replacement requests, and digital IDs can
   all be filtered by **department and academic year** (plus search/status).
 - **Bulk deactivation**: `GET /api/admin/digital-ids` (filterable list) and

@@ -42,8 +42,11 @@
       $("c-department").textContent = p.department;
       $("c-year").textContent = p.academicYear;
       $("c-status").textContent = d.status;
-      $("c-public-id").textContent = d.publicId;
-      $("c-dates").textContent = d.issuedAt + (d.expiresAt ? " → " + d.expiresAt : "");
+      $("c-pill").classList.toggle("inactive", d.status !== "active");
+      $("c-public-id").textContent = String(d.publicId).replace(/^JU-ID-/, "");
+      $("c-public-id").title = d.publicId;
+      $("c-issued").textContent = d.issuedAt;
+      $("c-expires").textContent = d.expiresAt || "—";
       $("c-initials").textContent = initials(p.fullName);
 
       var img = $("c-photo");

@@ -299,42 +299,87 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* --- Digital ID card v2: light physical-ID style, deep-blue band --- */
+/* --- Digital ID card v3: JU landscape card (navy/gold, campus backdrop) --- */
 .id-card-v2 {
-  background: #fff; border: 1px solid #d7e5f2; border-radius: 16px; overflow: hidden;
-  box-shadow: 0 18px 44px rgba(0, 40, 80, 0.28); max-width: 940px;
+  position: relative; display: flex; flex-direction: column;
+  aspect-ratio: 16 / 9; width: 100%; max-width: 980px;
+  background: #eef4fb; border: 2px solid #014083; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0, 32, 66, 0.35);
+  font-family: inherit;
 }
 .idc-band {
-  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.4rem; color: #fff;
-  background: linear-gradient(120deg, #014083, var(--ju-science-blue) 62%, var(--ju-shakespeare-blue));
-  border-bottom: 6px solid var(--ju-crete-green);
+  position: relative; overflow: hidden; flex: 0 0 24%;
+  display: flex; align-items: center; gap: 1.1rem; padding: 0.9rem 1.5rem; color: #fff;
+  background: linear-gradient(115deg, #012a5c, #014083 55%, #0160b4);
 }
-.idc-band .brand-logo { width: 64px; height: 64px; border-radius: 12px; }
-.idc-uni { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.14em; }
-.idc-sub { margin: 0.15rem 0 0; color: #dcecf8; letter-spacing: 0.05em; font-size: 0.92rem; }
-.idc-band .badge { margin-left: auto; text-transform: capitalize; }
-.idc-body { display: flex; gap: 1.4rem; padding: 1.4rem; align-items: flex-start; flex-wrap: wrap; }
-.idc-photo { width: 128px; height: 160px; object-fit: cover; border-radius: 10px; border: 3px solid #014083; flex: 0 0 auto; }
+.idc-band::before {
+  content: ""; position: absolute; right: -70px; top: -110px; width: 320px; height: 220px;
+  border-radius: 50%; background: radial-gradient(closest-side, #2b7cd3, #014083 78%); opacity: 0.9;
+}
+.idc-band::after {
+  content: ""; position: absolute; right: 30px; top: -60px; width: 240px; height: 150px;
+  border-radius: 50%; background: linear-gradient(120deg, #f7c948, #d9a400); opacity: 0.95;
+}
+.idc-band > * { position: relative; z-index: 1; }
+.idc-brandcol { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; }
+.idc-band .brand-logo { width: 62px; height: 62px; border-radius: 12px; background: #fff; }
+.idc-motto {
+  margin-top: 0.3rem; background: #fff; color: #014083; font-size: 0.6rem; font-weight: 700;
+  letter-spacing: 0.02em; padding: 0.12rem 0.5rem; border-radius: 3px; white-space: nowrap;
+}
+.idc-vdiv { width: 2px; align-self: stretch; background: rgba(255, 255, 255, 0.75); flex: 0 0 auto; }
+.idc-uni { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; color: #fff; }
+.idc-sub { margin: 0.2rem 0 0; color: #bcd8f2; letter-spacing: 0.08em; font-size: 0.85rem; text-transform: uppercase; }
+.idc-main {
+  position: relative; flex: 1 1 auto; display: flex; align-items: center; gap: 1.3rem;
+  padding: 1rem 1.5rem; overflow: hidden;
+  background: linear-gradient(180deg, #f4f9fd, #e3eef8);
+}
+.idc-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
+.idc-main > * { position: relative; z-index: 1; }
+.idc-photo-col { flex: 0 0 auto; border-left: none; }
+.idc-photo { width: 118px; height: 148px; object-fit: cover; border-radius: 10px; border: 3px solid #014083; display: block; background: #dbe9f6; }
 .idc-initials-v2 {
-  width: 128px; height: 160px; border-radius: 10px; border: 3px solid #014083; flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; color: #fff;
-  background: linear-gradient(150deg, var(--ju-science-blue), var(--ju-deep-blue));
+  width: 118px; height: 148px; border-radius: 10px; border: 3px solid #014083;
+  display: flex; align-items: center; justify-content: center; font-size: 2.1rem; font-weight: 800; color: #fff;
+  background: linear-gradient(150deg, var(--ju-science-blue), #012a5c);
 }
-.idc-fields { flex: 1; min-width: 250px; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem 1.6rem; }
-.idc-fields dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ju-science-blue); font-weight: 700; }
-.idc-fields dd { margin: 0.15rem 0 0; font-size: 1.05rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.idc-fields dd.idc-name-val { font-size: 1.3rem; color: var(--ju-deep-blue); }
-.idc-qr { text-align: center; flex: 0 0 auto; }
-.idc-qr img { width: 150px; height: 150px; border: 2px solid #d7e5f2; border-radius: 10px; padding: 6px; background: #fff; }
-.idc-qr p { margin: 0.45rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
-.idc-foot {
-  background: #014083; color: #dcecf8; padding: 0.7rem 1.4rem; font-size: 0.85rem;
-  display: flex; justify-content: space-between; gap: 0.5rem 1.5rem; flex-wrap: wrap;
+.idc-vdiv2 { width: 3px; align-self: stretch; background: #014083; border-radius: 2px; flex: 0 0 auto; opacity: 0.85; }
+.idc-fields { flex: 1; min-width: 200px; margin: 0; display: flex; flex-direction: column; gap: 1.05rem; }
+.idc-field dt { font-size: 0.95rem; font-weight: 700; color: #0067B8; letter-spacing: 0.04em; }
+.idc-field dd { margin: 0.1rem 0 0; font-size: 1.35rem; font-weight: 800; color: #111; overflow-wrap: anywhere; }
+.idc-field dd.idc-year-sub { font-size: 0.85rem; font-weight: 600; color: #5b7186; margin-top: 0.05rem; }
+.idc-qr {
+  flex: 0 0 auto; background: #fff; border: 3px solid #014083; border-radius: 12px;
+  padding: 8px; text-align: center;
 }
-@media (max-width: 640px) {
-  .idc-fields { grid-template-columns: 1fr; }
-  .idc-body { justify-content: center; }
-  .idc-uni { font-size: 1.05rem; }
+.idc-qr img { width: 142px; height: 142px; display: block; }
+.idc-qr p { margin: 0.4rem 0 0; font-size: 0.72rem; color: var(--text-muted); }
+.idc-foot { flex: 0 0 auto; background: linear-gradient(115deg, #012a5c, #014083); color: #fff; padding: 0.55rem 1.5rem 0.65rem; }
+.idc-foot-row { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.idc-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem; background: #2e9e4f; color: #fff;
+  font-weight: 800; font-size: 0.95rem; padding: 0.25rem 0.8rem 0.25rem 0.3rem; border-radius: 999px;
+}
+.idc-pill .idc-check {
+  width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #1e7d3c;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 900;
+}
+.idc-pill.inactive { background: #7a8794; }
+.idc-pill.inactive .idc-check { color: #7a8794; }
+.idc-meta { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; font-size: 0.88rem; }
+.idc-meta strong { font-weight: 800; }
+.idc-meta .idc-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.65); }
+.idc-site { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.45rem; }
+.idc-site .idc-line { flex: 1; height: 2px; background: #2b7cd3; border-radius: 1px; }
+.idc-site strong { letter-spacing: 0.04em; }
+.idc-site svg { flex: 0 0 auto; }
+@media (max-width: 680px) {
+  .id-card-v2 { aspect-ratio: auto; }
+  .idc-main { flex-wrap: wrap; justify-content: center; }
+  .idc-vdiv2 { display: none; }
+  .idc-uni { font-size: 1.25rem; }
+  .idc-field dd { font-size: 1.15rem; }
 }
 
 @media (max-width: 640px) {

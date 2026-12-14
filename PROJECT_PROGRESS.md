@@ -321,6 +321,23 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 13 — Digital ID card reformatted to the JU reference design
+
+**Objective:** Rebuild the digital ID card from the detailed reference description provided by the user (the model still cannot view the PNG itself): landscape 16:9 card, navy header with emblem/motto/gold curves, faded clock-tower campus backdrop, photo left, Name/Program/ID No center, QR right, navy footer with green active pill + JU-ID/Issued/Expires metadata + www.ju.edu.et.
+
+**Implementation (CSS class `id-card-v2` retained, restyled; same component on `/digital-id.html` and the dashboard):**
+- Header (24%): navy gradient, JU emblem in white plate with “We are in the Community” motto ribbon beneath, white vertical divider, serif uppercase **JIMMA UNIVERSITY**, gold+royal-blue curve decorations (CSS pseudo-elements) upper-right.
+- Main: white/light-blue with an inline-SVG faded campus clock-tower silhouette backdrop (no external asset), portrait photo/initials in a 3px navy border at left, navy vertical divider, three stacked fields — **Name:**, **Program:** (department value + academic year as a small sub-line), **ID No:** — blue bold labels, black bold values; QR in a white rounded navy-bordered container at right.
+- Footer: navy strip — green pill with white ✓ circle + status word, metadata row (`JU-ID:` + number without prefix, `Issued:`, `Expires:` separated by thin white dividers), then a centered globe icon + **www.ju.edu.et** flanked by blue rule lines.
+- Responsive: `aspect-ratio: 16/9` on wide screens; stacks below 680px.
+- JS updated for the new footer fields (`c-issued/c-expires`, pill inactive state, JU-ID prefix stripped for display with full ID in `title`); API unchanged.
+
+**Files:** `public/css/main.css`, `public/digital-id.html`, `public/dashboard.html`, `public/js/digital-id.js`, `public/js/dashboard.js`, health 1.3.0/phase 13 (+ health/e2e expectations), docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -336,3 +353,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 10 | Vercel deployment walkthrough & demo prep | ✅ Complete — live at ju-smartid.vercel.app |
 | 11 | JU logo, official wording, UI polish, per-request verification, name lock, track-page bug fix | ✅ Complete |
 | 12 | JU-only branding, RU<serial>/<EC year> student IDs, unified login, dept/year filters, bulk ID deactivation, dashboard card, EC card redesign | ✅ Complete |
+| 13 | Digital ID card reformatted to JU reference design (16:9 navy/gold, campus backdrop, footer metadata) | ✅ Complete |
