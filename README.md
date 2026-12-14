@@ -206,7 +206,9 @@ replacement request / digital ID per student). See
 
 ## Official branding, polish & per-request verification (Phase 11)
 
-- The Jimma University logo (`public/img/ju-logo.jfif`) is shown in the
+- The Jimma University logo (`public/img/ju-logo.jpg` — the uploaded
+  `ju-logo.jfif` copied byte-for-byte and given the `.jpg` extension its
+  JPEG content needs for correct MIME serving) is shown in the
   header of every page and on the digital ID card (with a text-mark
   fallback if the image is unavailable). Site copy presents JU-SmartID as
   the official student ID service; development/demo wording was removed
