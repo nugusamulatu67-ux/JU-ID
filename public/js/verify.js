@@ -117,12 +117,47 @@
     return (dist(lm[idx[1]], lm[idx[5]]) + dist(lm[idx[2]], lm[idx[4]])) / (2 * dist(lm[idx[0]], lm[idx[3]]));
   }
 
-  function enableFallback(reason) {
-    if (state.usingFallback) return;
+  function setCamStatus(message, isError) {
+    var box = $("cam-status");
+    if (!box) return;
+    box.textContent = message;
+    box.className = "alert " + (isError ? "error" : "info");
+    box.hidden = false;
+  }
+
+  /* Map getUserMedia failures to the exact remedy for that failure mode. */
+  function describeCameraError(err) {
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return "Camera is blocked by the browser because this page is not a secure context. " +
+        "Open JU-SmartID via http://localhost:3000 (or an https:// address) — browsers refuse camera access on plain-HTTP network addresses. " +
+        "The simulated fallback below still works.";
+    }
+    var name = err && err.name ? err.name : "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return "Camera permission was denied. Chrome remembers this choice, so no new prompt will appear until you allow it: " +
+        "click the camera/tune icon at the left of the address bar → Site settings → Camera → Allow (or visit chrome://settings/content/camera), " +
+        "then press “Try camera again”. The simulated fallback below works meanwhile.";
+    }
+    if (name === "NotFoundError" || name === "OverconstrainedError" || name === "DevicesNotFoundError") {
+      return "No camera was found on this device. Connect/enable a webcam, then press “Try camera again” — or use the simulated fallback below.";
+    }
+    if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
+      return "The camera could not be started because it is busy or blocked (another app may be using it). Close other camera apps/tabs, then press “Try camera again” — or use the simulated fallback below.";
+    }
+    return "Camera could not be started (" + (name || "unknown error") + (err && err.message ? ": " + err.message : "") + "). " +
+      "Check browser camera permission in the address bar, then press “Try camera again” — or use the simulated fallback below.";
+  }
+
+  function enableFallback(reason, scrollToFallback) {
+    if (state.usingFallback) {
+      if (scrollToFallback) $("sim-fallback").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     state.usingFallback = true;
     $("sim-fallback").hidden = false;
-    if (reason) setPrompt("Simulated fallback enabled (" + reason + "). Perform the blink action and confirm each blink.");
+    if (reason) setPrompt("Simulated fallback enabled (" + reason + "). Perform the blink action and confirm each blink with the button below.");
     setProgress();
+    if (scrollToFallback) $("sim-fallback").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   async function loadLandmarker() {
@@ -188,40 +223,70 @@
     video.srcObject = null;
     $("cam-placeholder").hidden = false;
     $("stop-cam-btn").hidden = true;
-    $("start-cam-btn").disabled = false;
+    var startBtn = $("start-cam-btn");
+    startBtn.disabled = false;
+    startBtn.textContent = "Start camera check";
+    setCamStatus("Camera stopped.", false);
   }
 
   $("start-cam-btn").addEventListener("click", async function () {
     hide("liveness-alert");
     var btn = $("start-cam-btn");
-    btn.disabled = true; btn.textContent = "Starting camera…";
+    btn.disabled = true; btn.textContent = "Requesting camera…";
+    // Diagnostics first: secure-context / API availability gets its own remedy.
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      var ctxErr = new Error("insecure context or mediaDevices unavailable");
+      ctxErr.name = "SecurityError";
+      setCamStatus(describeCameraError(ctxErr), true);
+      enableFallback("camera unavailable in this browser/context", true);
+      btn.disabled = false; btn.textContent = "Try camera again";
+      return;
+    }
+    setCamStatus("Requesting camera permission — allow access when your browser asks…", false);
+    if (state.stream) { state.stream.getTracks().forEach(function (t) { t.stop(); }); state.stream = null; }
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("camera unavailable in this browser/context");
-      }
-      state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-      var video = $("cam-video");
-      video.srcObject = state.stream;
-      await video.play().catch(function () { /* autoplay attribute handles most cases */ });
-      $("cam-placeholder").hidden = true;
-      $("stop-cam-btn").hidden = false;
-      state.running = true;
-      setPrompt("Loading face detection…");
-      try {
-        state.landmarker = await Promise.race([
-          loadLandmarker(),
-          new Promise(function (_, reject) { setTimeout(function () { reject(new Error("detector load timed out")); }, 15000); }),
-        ]);
-        setPrompt("Face detection ready — centre your face, then blink twice.");
-        detectionLoop(video);
-      } catch (err2) {
-        enableFallback("detector unavailable");
-      }
+      state.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
     } catch (err) {
-      enableFallback("camera access denied/unavailable");
-      showError("liveness-alert", "Camera could not be started. The labelled simulated fallback below is enabled — you can still complete the simulated check.");
-    } finally {
-      btn.disabled = false; btn.textContent = "Start camera check";
+      // Permission denied / no device / device busy: precise remedy + retry + fallback.
+      setCamStatus(describeCameraError(err), true);
+      enableFallback("camera access denied/unavailable", true);
+      btn.disabled = false; btn.textContent = "Try camera again";
+      return;
+    }
+    try {
+      var video = $("cam-video");
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = state.stream;
+      await video.play();
+    } catch (playErr) {
+      setCamStatus("Camera stream was received but the preview could not play in this browser. The simulated fallback below is enabled.", true);
+      enableFallback("camera preview failed", true);
+      btn.disabled = false; btn.textContent = "Try camera again";
+      return;
+    }
+    $("cam-placeholder").hidden = true;
+    $("stop-cam-btn").hidden = false;
+    btn.textContent = "Restart camera";
+    btn.disabled = false;
+    state.running = true;
+    setCamStatus("Camera is on. Loading face detection…", false);
+    setPrompt("Loading face detection…");
+    try {
+      state.landmarker = await Promise.race([
+        loadLandmarker(),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error("detector load timed out")); }, 15000); }),
+      ]);
+      setCamStatus("Camera + face detection ready — centre your face, then blink twice.", false);
+      setPrompt("Face detection ready — centre your face, then blink twice.");
+      detectionLoop(video);
+    } catch (err2) {
+      // Camera preview stays visible; only the detector is replaced by the fallback.
+      setCamStatus("Camera is on, but automatic face detection could not load (network/CDN). Your camera preview is live above — use the simulated fallback buttons to blink-confirm.", true);
+      enableFallback("detector unavailable", false);
     }
   });
 

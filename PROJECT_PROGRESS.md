@@ -137,6 +137,8 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 **Known limits / manual action (optional, for real email):** create a Resend account (resend.com → API key; verify a sending domain or use `onboarding@resend.dev` for testing), set `RESEND_API_KEY` + `RESEND_FROM_EMAIL` in `.env.local` (and Vercel at Phase 10) — demo mode switches off automatically. Camera liveness requires a secure context (localhost or https) and CDN access for MediaPipe; otherwise the simulated fallback applies by design.
 
+**Post-Phase-5 fix — camera did not open (user-reported, fixed before Phase 6):** diagnosis showed server/`verify.js` serving correctly (HTTP 200, syntax clean); the failure mode is browser-side `getUserMedia` rejection (most commonly a previously denied Chrome camera permission — Chrome then rejects instantly with no new prompt — or a non-secure LAN address). The old generic error sat below the fallback panel, so it looked like the button did nothing. Fix in `verify.html`/`verify.js`: prominent `#cam-status` live region above the video box; explicit secure-context pre-check; per-error remedies (`NotAllowedError` → address-bar/site-settings + `chrome://settings/content/camera`; `NotFoundError` → no device; `NotReadableError` → device busy) with a “Try camera again” retry); preview `play()` failures handled separately; detector-load failure keeps the live preview and enables the simulated fallback; fallback auto-scrolls into view on camera failure. Backend unchanged.
+
 **Status:** ✅ Complete — awaiting review before Phase 6.
 
 ---
