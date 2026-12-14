@@ -1,7 +1,23 @@
 /**
  * Environment accessors. Values are read only on the server (API functions).
  * Never import this file from frontend code.
+ *
+ * Locally, `.env.local` (gitignored) is loaded once via Node's built-in
+ * `process.loadEnvFile` so `npm run dev` / `db:*` scripts pick up secrets
+ * without shell exports. On Vercel the file does not exist and platform
+ * env vars are used instead — failures here are ignored by design.
  */
+
+let localEnvLoaded = false;
+function ensureLocalEnvLoaded(): void {
+  if (localEnvLoaded) return;
+  localEnvLoaded = true;
+  try {
+    process.loadEnvFile(".env.local");
+  } catch {
+    // No local env file (e.g. production on Vercel) — platform env applies.
+  }
+}
 
 export interface ServerEnv {
   tursoDatabaseUrl: string | undefined;
@@ -15,6 +31,7 @@ export interface ServerEnv {
 }
 
 export function getEnv(): ServerEnv {
+  ensureLocalEnvLoaded();
   return {
     tursoDatabaseUrl: process.env.TURSO_DATABASE_URL || undefined,
     tursoAuthToken: process.env.TURSO_AUTH_TOKEN || undefined,

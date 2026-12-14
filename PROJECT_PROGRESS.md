@@ -63,7 +63,7 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 **Verification (all passed):** `npm run typecheck` clean · `db:migrate` applied `0001_init.sql` (11 tables incl. `_migrations`) · `db:seed` → 12 students, 1 admin · `db:verify` → all PASS (FK clean, scrypt verified, 6/6 negative constraint tests) · re-run migrate+seed idempotent (skip + counts stable) · `test:health` 9/9 PASS.
 
-**Manual action required from you (only when ready for remote demo DB):** create a free Turso database (turso.com dashboard → create DB → copy URL + token), put them in `.env.local` as `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`, then run `npm run db:migrate && npm run db:seed`. Until then everything runs on the local file DB — no borrowed/introduced credentials needed.
+**Remote Turso applied (2026-12-14, user-provided demo database):** credentials stored ONLY in gitignored `.env.local` (`git check-ignore` verified; never committed/printed) with a locally generated `SESSION_SECRET`. `api/_lib/env.ts` now loads `.env.local` once via `process.loadEnvFile` (platform env on Vercel unaffected). Ran against remote: `db:migrate` applied `0001_init.sql`, `db:seed` → 12 students + 1 admin, `db:verify` → all PASS remotely. Dev-server health now reports `databaseTarget: "remote"`, `databaseConfigured: true`, `sessionSecretConfigured: true`, `database: "connected"`. Local `database/local.db` remains as offline fallback only when env vars are absent. Recommendation: rotate the Turso token after the demonstration (it was shared in chat), and set the same values as Vercel env vars at Phase 10 deploy.
 
 **Status:** ✅ Complete — awaiting review before Phase 3.
 
