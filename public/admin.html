@@ -22,23 +22,98 @@
   </header>
 
   <main class="container" data-required-role="admin">
-    <section class="card" aria-labelledby="admin-title">
-      <h1 id="admin-title" style="color:var(--ju-deep-blue); margin-top:0">Administrator session</h1>
-      <p id="admin-loading">Loading your administrator session…</p>
-      <div id="admin-body" hidden>
-        <dl class="profile-grid">
-          <dt>Full name</dt><dd id="a-name"></dd>
-          <dt>Email</dt><dd id="a-email"></dd>
-          <dt>Role</dt><dd id="a-role"></dd>
-          <dt>Account status</dt><dd><span class="badge done" id="a-status"></span></dd>
-        </dl>
-      </div>
-      <div class="alert info">
-        You are securely signed in with an administrator session. Students, replacement requests,
-        payment review, and live statistics arrive here in Phase 7 — all computed from the database,
-        never hardcoded.
-      </div>
-    </section>
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Administrator dashboard</h1>
+    <p id="admin-loading">Loading live statistics…</p>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+    <div class="alert info" id="page-success" role="status" hidden></div>
+
+    <div id="admin-body" hidden>
+      <section aria-labelledby="stats-title">
+        <h2 class="section-title" id="stats-title" style="margin-top:0.5rem">Live statistics</h2>
+        <p style="color:var(--text-muted); margin-top:0">Every number below is computed from the database on each load — nothing is hardcoded.</p>
+        <div class="stat-grid">
+          <article class="card stat-card"><p class="stat-label">Total students</p><p class="stat-num" id="stat-total-students">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Total requests</p><p class="stat-num" id="stat-total-requests">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Pending requests</p><p class="stat-num" id="stat-pending-requests">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Pending payment verifications</p><p class="stat-num" id="stat-pending-payments">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Approved (in progress)</p><p class="stat-num" id="stat-approved">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Completed replacements</p><p class="stat-num" id="stat-completed">–</p></article>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem">Rejected requests: <span id="stat-rejected">–</span></p>
+      </section>
+
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="requests-title">
+        <h2 id="requests-title">Replacement requests</h2>
+        <form class="filter-row" id="req-filter-form">
+          <div class="field"><label for="req-q">Search (tracking no., name, ID, email)</label><input id="req-q" type="search" placeholder="e.g. JUSID or Selam"></div>
+          <div class="field"><label for="req-status">Status</label>
+            <select id="req-status">
+              <option value="">All statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="identity_verification">Identity verification</option>
+              <option value="awaiting_payment">Awaiting payment</option>
+              <option value="payment_under_review">Payment under review</option>
+              <option value="payment_confirmed">Payment confirmed</option>
+              <option value="processing">Processing</option>
+              <option value="ready_for_collection">Ready for collection</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="field"><label for="req-reason">Reason</label>
+            <select id="req-reason">
+              <option value="">All reasons</option>
+              <option value="lost">Lost</option>
+              <option value="stolen">Stolen</option>
+              <option value="damaged">Damaged</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <p id="requests-empty" style="color:var(--text-muted)" hidden>No requests match these filters.</p>
+        <div class="table-wrap" id="requests-box" hidden>
+          <table>
+            <thead><tr><th>Tracking no.</th><th>Student</th><th>Reason</th><th>Status</th><th>Payment</th><th>Created</th><th>Review</th></tr></thead>
+            <tbody id="requests-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn secondary small" id="req-prev" type="button">Previous</button>
+          <span id="req-page-label">Page 1</span>
+          <button class="btn secondary small" id="req-next" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="students-title">
+        <h2 id="students-title">Students</h2>
+        <form class="filter-row" id="stu-filter-form">
+          <div class="field"><label for="stu-q">Search (name, email, student ID)</label><input id="stu-q" type="search" placeholder="e.g. Selam or JIT/2022"></div>
+          <div class="field"><label for="stu-department">Department</label><select id="stu-department"><option value="">All departments</option></select></div>
+          <div class="field"><label for="stu-status">Account status</label>
+            <select id="stu-status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <div class="alert error" id="stu-alert" role="alert" hidden></div>
+        <p id="students-empty" style="color:var(--text-muted)" hidden>No students match these filters.</p>
+        <div class="table-wrap" id="students-box" hidden>
+          <table>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Department</th><th>Year</th><th>Status</th><th>Manage</th></tr></thead>
+            <tbody id="students-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn secondary small" id="stu-prev" type="button">Previous</button>
+          <span id="stu-page-label">Page 1</span>
+          <button class="btn secondary small" id="stu-next" type="button">Next</button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -48,19 +123,6 @@
     </div>
   </footer>
   <script src="/js/auth.js"></script>
-  <script>
-    (async function () {
-      var actor = await window.JUSmartIDAuth.loadActor();
-      if (!actor) return;
-      document.getElementById("who-name").textContent = actor.fullName;
-      document.getElementById("admin-loading").hidden = true;
-      document.getElementById("admin-body").hidden = false;
-      document.getElementById("a-name").textContent = actor.fullName;
-      document.getElementById("a-email").textContent = actor.email;
-      document.getElementById("a-role").textContent = actor.role;
-      document.getElementById("a-status").textContent = actor.status;
-      document.getElementById("logout-btn").addEventListener("click", window.JUSmartIDAuth.logout);
-    })();
-  </script>
+  <script src="/js/admin.js"></script>
 </body>
 </html>

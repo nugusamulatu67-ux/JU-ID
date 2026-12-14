@@ -168,6 +168,35 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 7 — Admin dashboard and request/payment review workflow
+
+**Objective:** Administrators manage the full replacement lifecycle from a separate dashboard: live DB statistics, searchable student accounts (suspend/reactivate), searchable/filterable requests, receipt-by-receipt payment review, and a strict forward status workflow — every write transactional with history + queued student notification.
+
+**Dependencies:** Phase 3 admin sessions/RBAC (`requireAdmin` on every route below), Phase 6 requests/payments/receipt storage. No new packages.
+
+**Files created/modified:**
+- `api/_lib/admin.ts` — `ALLOWED_TRANSITIONS` table + transactional `transitionRequest()` (status UPDATE + history row + `notifications` row in one write transaction; re-reads status inside the tx so stale/invalid moves are rejected atomically). Forward path `payment_confirmed → processing → ready_for_collection → completed`; rejection (note required, stored as `admin_note`) from pre-payment states; `payment_under_review` has no direct transitions (resolve payment first); terminal states accept none.
+- `api/admin/dashboard.ts` — `GET /api/admin/dashboard`: seven live `COUNT(*)` stats (students, requests, pending = active non-terminal, pending payment verifications from `payment_records.status='pending'`, approved-in-progress, completed, rejected). Nothing hardcoded.
+- `api/admin/students.ts` — `GET` searchable/filterable/paginated (`q` name/email/student ID, `department`, `status`, `limit`≤100/`offset`) list; password hashes are never selected; returns distinct departments for the filter dropdown.
+- `api/admin/students/[id].ts` — `PATCH {status: active|suspended|inactive}`; suspended/inactive students get `403 ACCOUNT_INACTIVE` at login (Phase 3 `authenticate()`). Existing sessions are not retroactively revoked (Phase 9 hardening candidate, documented in code).
+- `api/admin/requests.ts` — `GET` filterable list (status enum, reason, `q` across tracking/name/student ID/email) joined with student + latest payment status, paginated.
+- `api/admin/requests/[id].ts` — `GET` full review payload: request, owning student profile, identity-verification summary, all payments (receipt URLs/metadata/review outcome), full status history.
+- `api/admin/requests/[id]/payment-review.ts` — `POST {paymentId, decision, note?}` transactional: approve → payment `approved` + request `payment_confirmed`; reject (note ≥3 chars required) → payment `rejected` + request back to `awaiting_payment` with `admin_note`=note so the student can upload a corrected receipt. Only `pending` payments on `payment_under_review` requests are reviewable (409 otherwise); queues `payment_reviewed` notification (email delivery Phase 9).
+- `api/admin/requests/[id]/transition.ts` — `POST {toStatus, note?}` via `transitionRequest()`; rejection requires a note; invalid moves → `400 INVALID_TRANSITION` with allowed next steps.
+- `public/admin.html` (rewritten from Phase 3 shell) + `public/js/admin.js` — six live stat cards (+ rejected count), request table with search/status/reason filters and 10-per-page pagination linking to review, student table with search/department/status filters and Suspend/Deactivate/Reactivate actions (live feedback, no dead buttons).
+- `public/admin-request.html` + `public/js/admin-request.js` — review page: request/student/identity summary, every receipt with link + image preview, approve/reject payment panel (only for a pending payment under review; rejection note enforced client + server), status-workflow control populated from the same transition table (server remains authoritative), full history timeline.
+- `public/css/main.css` — admin stat grid, filter rows, table wrap, pager, small/danger buttons, receipt thumbnails.
+- `scripts/dev-server.ts` — Phase 7 routes (static + dynamic patterns incl. `payment-review`/`transition`), query-string params now merged into `req.query` for list filters, image/PDF content types so local-demo receipts preview correctly.
+- `scripts/test-admin.mjs` + `test:admin` script — 54 checks. Health 0.7.0/phase 7 (`test-health` updated).
+
+**Verification (all passed):** typecheck clean · `test:admin` 54/54 against remote Turso: RBAC (student 403 / anonymous 401 on admin routes), live stat deltas across create → upload → reject → re-upload → approve → complete, student search/department filter with hash-leak assertion, suspend → login `403 ACCOUNT_INACTIVE` → reactivate, invalid/valid transitions incl. skip-step and terminal-state rejections, payment review 400/404/409 matrix, reject-with-note returning to `awaiting_payment` + corrected re-upload, approval to `payment_confirmed`, new request allowed after completion and after rejection, `payment_reviewed` notifications queued, cleanup verified (rows + receipt files gone, Abebe restored active) · regressions health 9/9, auth 17/17, dashboard 18/18, identity 26/26, requests 29/29 · live HTTP via restarted dev server: `/admin.html`, `/admin-request.html`, both JS files 200; unauthenticated admin APIs 401; real admin login → dashboard stats + 12 students + 8 departments + requests list all 200.
+
+**Manual action required from you:** None. Try it: log in at Admin login → dashboard shows live counters; open a request's Review page to see receipts and drive the workflow. Digital-ID issuance on completion arrives in Phase 8 (completion currently ends at `completed` with history/notification only).
+
+**Status:** ✅ Complete — awaiting review before Phase 8.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -177,7 +206,7 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 4 | Student dashboard & profile | ✅ Complete |
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | ✅ Complete |
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | ✅ Complete |
-| 7 | Admin dashboard, payment/request approval workflow | Not started |
+| 7 | Admin dashboard, payment/request approval workflow | ✅ Complete |
 | 8 | Digital ID card + QR generation & public verification | Not started |
 | 9 | Email notifications, end-to-end testing, security checks | Not started |
 | 10 | Vercel deployment walkthrough & demo prep | Not started |

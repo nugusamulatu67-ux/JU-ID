@@ -129,6 +129,29 @@ replacement request / digital ID per student). See
   administrators approve in Phase 7.
 - Tests: `npm run test:requests`.
 
+## Admin dashboard & review workflow (Phase 7)
+
+- Page: `/admin.html` (admin session required) — live statistics computed from
+  the database (total students/requests, pending requests, pending payment
+  verifications, approved-in-progress, completed, rejected), searchable
+  student accounts, and a filterable/paginated request list.
+- Review page: `/admin-request.html?id=<id>` — request + student + identity
+  summary, every payment receipt (link + preview), payment approve/reject
+  decisions, and the status workflow control.
+- APIs (admin session required): `GET /api/admin/dashboard`,
+  `GET /api/admin/students` (search/filter/pagination, never password hashes),
+  `PATCH /api/admin/students/:id` (`active|suspended|inactive` — suspended
+  students cannot log in), `GET /api/admin/requests`,
+  `GET /api/admin/requests/:id`,
+  `POST /api/admin/requests/:id/payment-review`
+  (approve → `payment_confirmed`; reject requires a note → back to
+  `awaiting_payment` for a corrected re-upload), and
+  `POST /api/admin/requests/:id/transition`
+  (`payment_confirmed → processing → ready_for_collection → completed`, or
+  reject with a note). Every transition is transactional and appends status
+  history + a queued notification.
+- Tests: `npm run test:admin`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:

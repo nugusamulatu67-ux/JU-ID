@@ -18,7 +18,8 @@
     "test:auth": "npm run build && node scripts/test-auth.mjs",
     "test:dashboard": "npm run build && node scripts/test-dashboard.mjs",
     "test:identity": "npm run build && node scripts/test-identity.mjs",
-    "test:requests": "npm run build && node scripts/test-requests.mjs"
+    "test:requests": "npm run build && node scripts/test-requests.mjs",
+    "test:admin": "npm run build && node scripts/test-admin.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

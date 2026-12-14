@@ -1,0 +1,177 @@
+/* JU-SmartID — admin dashboard: live stats, request list, student management (Phase 7). */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var PAGE = 10;
+  var reqOffset = 0, stuOffset = 0, reqTotal = 0, stuTotal = 0;
+
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function badge(status) {
+    var done = ["completed", "payment_confirmed", "approved", "active"].indexOf(status) >= 0;
+    var bad = ["rejected", "suspended", "inactive"].indexOf(status) >= 0;
+    return el("span", String(status).replace(/_/g, " "), "badge " + (done ? "done" : bad ? "" : "next"));
+  }
+  function showError(id, msg) { var b = $(id); b.textContent = msg; b.hidden = false; }
+  function hide(id) { $(id).hidden = true; }
+  function pageLabel(offset, total) {
+    var page = Math.floor(offset / PAGE) + 1;
+    var pages = Math.max(1, Math.ceil(total / PAGE));
+    return "Page " + page + " of " + pages + " (" + total + " total)";
+  }
+  async function api(path, opts) {
+    var res = await fetch(path, Object.assign({ headers: { Accept: "application/json" } }, opts || {}));
+    var data = await res.json().catch(function () { return null; });
+    if (!res.ok || !data || !data.ok) throw new Error(data && data.error ? data.error.message : "Request failed (" + res.status + ").");
+    return data;
+  }
+
+  async function loadStats() {
+    var data = await api("/api/admin/dashboard");
+    var s = data.stats;
+    $("stat-total-students").textContent = s.totalStudents;
+    $("stat-total-requests").textContent = s.totalRequests;
+    $("stat-pending-requests").textContent = s.pendingRequests;
+    $("stat-pending-payments").textContent = s.pendingPaymentVerifications;
+    $("stat-approved").textContent = s.approvedRequests;
+    $("stat-completed").textContent = s.completedReplacements;
+    $("stat-rejected").textContent = s.rejectedRequests;
+  }
+
+  async function loadRequests() {
+    var params = new URLSearchParams({ limit: String(PAGE), offset: String(reqOffset) });
+    var q = $("req-q").value.trim(), st = $("req-status").value, rs = $("req-reason").value;
+    if (q) params.set("q", q);
+    if (st) params.set("status", st);
+    if (rs) params.set("reason", rs);
+    var data = await api("/api/admin/requests?" + params.toString());
+    reqTotal = data.total;
+    var tbody = $("requests-rows");
+    tbody.textContent = "";
+    $("requests-box").hidden = data.requests.length === 0;
+    $("requests-empty").hidden = data.requests.length !== 0;
+    $("req-page-label").textContent = pageLabel(reqOffset, reqTotal);
+    $("req-prev").disabled = reqOffset <= 0;
+    $("req-next").disabled = reqOffset + PAGE >= reqTotal;
+    data.requests.forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", r.trackingNumber, "mono"));
+      var tdStu = el("td"); tdStu.textContent = r.student.fullName + " (" + r.student.studentId + ")";
+      tr.appendChild(tdStu);
+      tr.appendChild(el("td", r.reason));
+      var tdSt = el("td"); tdSt.appendChild(badge(r.status)); tr.appendChild(tdSt);
+      tr.appendChild(el("td", r.paymentStatus ? r.paymentStatus.replace(/_/g, " ") : "—"));
+      tr.appendChild(el("td", r.createdAt));
+      var tdA = el("td");
+      var a = el("a", "Review");
+      a.href = "/admin-request.html?id=" + r.id;
+      tdA.appendChild(a); tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadStudents() {
+    var params = new URLSearchParams({ limit: String(PAGE), offset: String(stuOffset) });
+    var q = $("stu-q").value.trim(), dep = $("stu-department").value, st = $("stu-status").value;
+    if (q) params.set("q", q);
+    if (dep) params.set("department", dep);
+    if (st) params.set("status", st);
+    var data = await api("/api/admin/students?" + params.toString());
+    stuTotal = data.total;
+
+    var sel = $("stu-department");
+    var current = sel.value;
+    sel.textContent = "";
+    var all = el("option", "All departments"); all.value = ""; sel.appendChild(all);
+    (data.departments || []).forEach(function (d) {
+      var o = el("option", d); o.value = d; sel.appendChild(o);
+    });
+    sel.value = current;
+
+    var tbody = $("students-rows");
+    tbody.textContent = "";
+    $("students-box").hidden = data.students.length === 0;
+    $("students-empty").hidden = data.students.length !== 0;
+    $("stu-page-label").textContent = pageLabel(stuOffset, stuTotal);
+    $("stu-prev").disabled = stuOffset <= 0;
+    $("stu-next").disabled = stuOffset + PAGE >= stuTotal;
+
+    data.students.forEach(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", s.studentId, "mono"));
+      tr.appendChild(el("td", s.fullName));
+      tr.appendChild(el("td", s.email));
+      tr.appendChild(el("td", s.department));
+      tr.appendChild(el("td", s.academicYear));
+      var tdSt = el("td"); tdSt.appendChild(badge(s.status)); tr.appendChild(tdSt);
+      var tdA = el("td");
+      var wrap = el("div", null, "row-actions");
+      if (s.status === "active") {
+        wrap.appendChild(actionBtn("Suspend", async function () { await setStatus(s.id, "suspended"); }));
+        wrap.appendChild(actionBtn("Deactivate", async function () { await setStatus(s.id, "inactive"); }));
+      } else {
+        wrap.appendChild(actionBtn("Reactivate", async function () { await setStatus(s.id, "active"); }));
+      }
+      tdA.appendChild(wrap); tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function actionBtn(label, fn) {
+    var b = el("button", label, "btn small secondary");
+    b.type = "button";
+    b.addEventListener("click", async function () {
+      b.disabled = true;
+      try { await fn(); } catch (e) { showError("stu-alert", e.message); }
+      b.disabled = false;
+    });
+    return b;
+  }
+
+  async function setStatus(id, status) {
+    hide("stu-alert");
+    await api("/api/admin/students/" + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ status: status }),
+    });
+    var ok = $("page-success");
+    ok.textContent = "Student account set to " + status + ".";
+    ok.hidden = false;
+    await loadStudents();
+    await loadStats();
+  }
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    var actor = await window.JUSmartIDAuth.loadActor();
+    if (!actor) return;
+    $("who-name").textContent = actor.fullName;
+    try {
+      await loadStats();
+      $("admin-loading").hidden = true;
+      $("admin-body").hidden = false;
+      await loadRequests();
+      await loadStudents();
+    } catch (err) {
+      $("admin-loading").hidden = true;
+      showError("page-alert", err.message);
+    }
+
+    $("req-filter-form").addEventListener("submit", function (e) {
+      e.preventDefault(); reqOffset = 0;
+      loadRequests().catch(function (err) { showError("page-alert", err.message); });
+    });
+    $("stu-filter-form").addEventListener("submit", function (e) {
+      e.preventDefault(); stuOffset = 0;
+      loadStudents().catch(function (err) { showError("page-alert", err.message); });
+    });
+    $("req-prev").addEventListener("click", function () { reqOffset = Math.max(0, reqOffset - PAGE); loadRequests(); });
+    $("req-next").addEventListener("click", function () { reqOffset += PAGE; loadRequests(); });
+    $("stu-prev").addEventListener("click", function () { stuOffset = Math.max(0, stuOffset - PAGE); loadStudents(); });
+    $("stu-next").addEventListener("click", function () { stuOffset += PAGE; loadStudents(); });
+  });
+})();

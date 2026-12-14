@@ -165,6 +165,24 @@ th { background: #e8f2fa; color: var(--ju-deep-blue); }
 }
 .sim-note { background: #eef3e4; border: 1px solid var(--ju-crete-green); border-radius: 10px; padding: 0.8rem 1rem; color: #3f551f; }
 
+/* --- Admin dashboard & review (Phase 7) --- */
+.stat-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stat-card { text-align: left; }
+.stat-num { font-size: 1.9rem; font-weight: 800; color: var(--ju-deep-blue); margin: 0.2rem 0; }
+.stat-label { color: var(--text-muted); font-weight: 700; margin: 0; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1rem; }
+.filter-row .field { margin-bottom: 0; flex: 1 1 180px; }
+.filter-row .field input, .filter-row .field select { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.btn.small { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.btn.danger { background: var(--error); }
+.btn.danger:hover { background: #8f1d14; }
+.pager { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: flex-end; margin-top: 0.75rem; color: var(--text-muted); font-weight: 600; }
+.receipt-thumb { max-width: 280px; max-height: 220px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.action-box { border-top: 1px solid var(--border); margin-top: 1.25rem; padding-top: 1.25rem; }
+
 @media (max-width: 640px) {
   .hero { padding: 1.4rem; }
   .brand-name { font-size: 1.15rem; }

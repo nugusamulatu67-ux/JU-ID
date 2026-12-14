@@ -23,6 +23,13 @@ import identityStatus from "../api/identity/status.js";
 import requestsCollection from "../api/requests.js";
 import requestDetail from "../api/requests/[id].js";
 import requestPayment from "../api/requests/[id]/payment.js";
+import adminDashboard from "../api/admin/dashboard.js";
+import adminStudents from "../api/admin/students.js";
+import adminStudentDetail from "../api/admin/students/[id].js";
+import adminRequests from "../api/admin/requests.js";
+import adminRequestDetail from "../api/admin/requests/[id].js";
+import adminPaymentReview from "../api/admin/requests/[id]/payment-review.js";
+import adminTransition from "../api/admin/requests/[id]/transition.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -34,6 +41,10 @@ const types: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".pdf": "application/pdf",
 };
 
 type Handler = (req: never, res: never) => Promise<void> | void;
@@ -50,10 +61,17 @@ const ROUTES: Record<string, Handler> = {
   "/api/identity/complete-liveness": completeLiveness as Handler,
   "/api/identity/status": identityStatus as Handler,
   "/api/requests": requestsCollection as Handler,
+  "/api/admin/dashboard": adminDashboard as Handler,
+  "/api/admin/students": adminStudents as Handler,
+  "/api/admin/requests": adminRequests as Handler,
 };
 
 // Dynamic routes (Vercel populates req.query.id from the [id] segment).
 const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
+  { pattern: /^\/api\/admin\/requests\/(\d+)\/payment-review$/, handler: adminPaymentReview as Handler },
+  { pattern: /^\/api\/admin\/requests\/(\d+)\/transition$/, handler: adminTransition as Handler },
+  { pattern: /^\/api\/admin\/requests\/(\d+)$/, handler: adminRequestDetail as Handler },
+  { pattern: /^\/api\/admin\/students\/(\d+)$/, handler: adminStudentDetail as Handler },
   { pattern: /^\/api\/requests\/(\d+)$/, handler: requestDetail as Handler },
   { pattern: /^\/api\/requests\/(\d+)\/payment$/, handler: requestPayment as Handler },
 ];
@@ -85,11 +103,11 @@ function adaptRes(res: import("node:http").ServerResponse) {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://localhost:${port}`);
   let handler = ROUTES[url.pathname];
-  let query: Record<string, string> = {};
+  let query: Record<string, string> = Object.fromEntries(url.searchParams.entries());
   if (!handler) {
     for (const route of PATTERN_ROUTES) {
       const match = url.pathname.match(route.pattern);
-      if (match) { handler = route.handler; query = { id: match[1] }; break; }
+      if (match) { handler = route.handler; query = { ...query, id: match[1] }; break; }
     }
   }
 
