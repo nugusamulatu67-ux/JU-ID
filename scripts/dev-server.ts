@@ -20,6 +20,9 @@ import requestOtp from "../api/identity/request-otp.js";
 import verifyOtp from "../api/identity/verify-otp.js";
 import completeLiveness from "../api/identity/complete-liveness.js";
 import identityStatus from "../api/identity/status.js";
+import requestsCollection from "../api/requests.js";
+import requestDetail from "../api/requests/[id].js";
+import requestPayment from "../api/requests/[id]/payment.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -46,7 +49,14 @@ const ROUTES: Record<string, Handler> = {
   "/api/identity/verify-otp": verifyOtp as Handler,
   "/api/identity/complete-liveness": completeLiveness as Handler,
   "/api/identity/status": identityStatus as Handler,
+  "/api/requests": requestsCollection as Handler,
 };
+
+// Dynamic routes (Vercel populates req.query.id from the [id] segment).
+const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
+  { pattern: /^\/api\/requests\/(\d+)$/, handler: requestDetail as Handler },
+  { pattern: /^\/api\/requests\/(\d+)\/payment$/, handler: requestPayment as Handler },
+];
 
 async function readBody(req: import("node:http").IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
@@ -74,14 +84,21 @@ function adaptRes(res: import("node:http").ServerResponse) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://localhost:${port}`);
-  const handler = ROUTES[url.pathname];
+  let handler = ROUTES[url.pathname];
+  let query: Record<string, string> = {};
+  if (!handler) {
+    for (const route of PATTERN_ROUTES) {
+      const match = url.pathname.match(route.pattern);
+      if (match) { handler = route.handler; query = { id: match[1] }; break; }
+    }
+  }
 
   if (handler) {
     try {
       const body = req.method === "POST" || req.method === "PUT" || req.method === "PATCH"
         ? await readBody(req)
         : undefined;
-      const vercelReq = Object.assign(req, { query: {}, cookies: {}, body });
+      const vercelReq = Object.assign(req, { query, cookies: {}, body });
       await handler(vercelReq as never, adaptRes(res) as never);
     } catch (err) {
       console.error("API handler error:", err);
@@ -94,6 +111,23 @@ const server = createServer(async (req, res) => {
     res.statusCode = 404;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ ok: false, error: { code: "NOT_FOUND", message: `No API route for ${url.pathname}` } }));
+    return;
+  }
+
+  // Local-demo receipt storage (uploads/) — production uses Vercel Blob URLs.
+  if (url.pathname.startsWith("/uploads/")) {
+    const uploadsDir = join(root, "uploads");
+    const file = normalize(join(uploadsDir, url.pathname.slice("/uploads/".length)));
+    if (!file.startsWith(uploadsDir)) { res.statusCode = 403; res.end("Forbidden"); return; }
+    try {
+      const data = await readFile(file);
+      res.setHeader("Content-Type", types[extname(file)] || "application/octet-stream");
+      res.end(data);
+    } catch {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/plain");
+      res.end("Not found");
+    }
     return;
   }
 

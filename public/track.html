@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Request — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Request tracking &amp; payment</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="/dashboard.html" style="color:#fff; font-weight:600">Dashboard</a>
+        <a href="/request.html" style="color:#fff; font-weight:600">New request</a>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Track your request</h1>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+    <p id="loading">Loading…</p>
+
+    <!-- List mode -->
+    <section id="list-view" hidden>
+      <div id="list-empty" class="card" hidden>
+        <h2 style="margin-top:0; color:var(--ju-deep-blue)">No requests yet</h2>
+        <p style="color:var(--text-muted)">You have not submitted a replacement request.</p>
+        <p><a class="btn" href="/request.html">Request a replacement</a></p>
+      </div>
+      <div class="card" id="list-box" hidden>
+        <h2 style="margin-top:0; color:var(--ju-deep-blue)">My requests</h2>
+        <table>
+          <thead><tr><th>Tracking #</th><th>Reason</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+          <tbody id="list-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detail mode -->
+    <div id="detail-view" hidden>
+      <section class="card" style="margin-bottom:1rem" aria-labelledby="detail-title">
+        <h2 id="detail-title" style="margin-top:0; color:var(--ju-deep-blue)">Request <span class="mono" id="d-tracking"></span></h2>
+        <dl class="profile-grid">
+          <dt>Status</dt><dd><span class="badge next" id="d-status"></span></dd>
+          <dt>Reason</dt><dd id="d-reason"></dd>
+          <dt>Description</dt><dd id="d-description"></dd>
+          <dt>Contact</dt><dd id="d-contact"></dd>
+          <dt>Fee</dt><dd id="d-fee"></dd>
+          <dt>Submitted</dt><dd id="d-created"></dd>
+          <dt>Admin note</dt><dd id="d-admin-note"></dd>
+        </dl>
+      </section>
+
+      <section class="card" style="margin-bottom:1rem" aria-labelledby="payment-title">
+        <h2 id="payment-title" style="margin-top:0; color:var(--ju-deep-blue)">Payment</h2>
+        <div id="payment-instructions">
+          <p style="color:var(--text-muted)">
+            Pay the replacement fee of <strong>250 ETB</strong> to the demonstration account below, then upload the receipt.
+            Uploading a receipt is <strong>not</strong> proof of payment — an administrator reviews and confirms it.
+          </p>
+          <div class="alert info">
+            DEMO payment details — Commercial Bank of Ethiopia, JU-SmartID Demo Account:
+            <strong class="mono">1000-DEMO-250-ETB</strong> (fictional; do not send real money).
+          </div>
+        </div>
+        <div id="payments-list"></div>
+        <form id="payment-form" hidden>
+          <div class="alert error" id="payment-alert" role="alert" hidden></div>
+          <div class="field">
+            <label for="f-receipt">Payment receipt (JPEG, PNG, or PDF, max 3 MB — large photos are compressed automatically)</label>
+            <input id="f-receipt" type="file" accept="image/jpeg,image/png,application/pdf" required>
+          </div>
+          <p id="receipt-note" style="color:var(--text-muted)"></p>
+          <button class="btn" id="payment-submit" type="submit">Upload receipt</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="history-title">
+        <h2 id="history-title" style="margin-top:0; color:var(--ju-deep-blue)">Status history</h2>
+        <ol id="history-list" style="color:var(--text-muted); padding-left:1.3rem"></ol>
+      </section>
+      <p style="margin-top:1rem"><a href="/track.html">← All my requests</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/track.js"></script>
+</body>
+</html>

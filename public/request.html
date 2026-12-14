@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request ID Replacement — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">ID replacement request</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="/dashboard.html" style="color:#fff; font-weight:600">Dashboard</a>
+        <a href="/track.html" style="color:#fff; font-weight:600">Track request</a>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Request a replacement ID</h1>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+
+    <section class="card" style="margin-bottom:1rem" aria-labelledby="identity-title">
+      <h2 id="identity-title" style="margin-top:0; color:var(--ju-deep-blue)">Identity verification</h2>
+      <p id="identity-status" style="color:var(--text-muted)">Checking your verification status…</p>
+      <p id="identity-cta" hidden><a class="btn" href="/verify.html">Verify identity now</a></p>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title" style="margin-top:0; color:var(--ju-deep-blue)">Replacement details</h2>
+      <p style="color:var(--text-muted)">
+        Replacement fee: <strong>250 ETB</strong> (payable after submission — instructions on the tracking page).
+        You can have one active request at a time.
+      </p>
+      <div class="alert error" id="form-alert" role="alert" hidden></div>
+      <form id="request-form">
+        <div class="field">
+          <label for="f-student-id">Student ID (from your record)</label>
+          <input id="f-student-id" type="text" readonly>
+        </div>
+        <div class="field">
+          <label for="f-reason">Reason for replacement</label>
+          <select id="f-reason" required>
+            <option value="">Select a reason…</option>
+            <option value="lost">Lost ID</option>
+            <option value="stolen">Stolen ID</option>
+            <option value="damaged">Damaged ID</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-description">Description (where/when it was lost, stolen, or damaged)</label>
+          <textarea id="f-description" rows="4" minlength="10" maxlength="1000" required placeholder="Briefly describe what happened…"></textarea>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="field">
+            <label for="f-phone">Contact phone</label>
+            <input id="f-phone" type="tel" required placeholder="+251 9XX XXX XXX">
+          </div>
+          <div class="field">
+            <label for="f-email">Contact email</label>
+            <input id="f-email" type="email" required>
+          </div>
+        </div>
+        <button class="btn" id="submit-btn" type="submit">Submit replacement request</button>
+      </form>
+      <div id="success-box" hidden>
+        <div class="alert info" role="status">
+          Request submitted. Tracking number: <strong class="mono" id="success-tracking"></strong>
+        </div>
+        <p><a class="btn" id="success-track-link" href="/track.html">Go to tracking &amp; payment</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/request.js"></script>
+</body>
+</html>

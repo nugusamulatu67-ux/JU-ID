@@ -24,3 +24,6 @@ database/seed.config.local.json
 database/local.db
 database/local.db-*
 *.db-journal
+
+# Locally stored demo payment receipts (production uses Vercel Blob)
+uploads/

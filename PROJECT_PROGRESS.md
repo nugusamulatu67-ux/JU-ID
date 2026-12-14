@@ -143,6 +143,31 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 6 — Replacement requests and payment receipt upload
+
+**Objective:** Verified students submit lost/stolen/damaged requests (unique tracking numbers, one active per student), see the 250 ETB fee + demo payment instructions, upload receipts, and track status/history + payment state. Receipt upload is never proof of payment — admin approval is Phase 7.
+
+**Dependencies:** Phase 5 valid-verification gate; `@vercel/blob` (production storage); local-demo storage fallback when no Blob token (dev only).
+
+**Files created/modified:**
+- `api/_lib/requests.ts` — fee constant (250 ETB), status/reason enums, unambiguous tracking-number generator (`JUSID-<year>-<6>`), valid-verification and active-request helpers.
+- `api/_lib/storage.ts` — `storeReceipt`: Vercel Blob `put()` when `VERCEL_BLOB_READ_WRITE_TOKEN` set (random stored names under `receipts/req-<id>/`); else gitignored `uploads/receipts/` with `storage:"local-demo"` label; production-without-token refuses.
+- `api/requests.ts` — `GET` own list (latest payment status subquery); `POST` validate reason/description(10–1000)/phone/email → 403 `IDENTITY_NOT_VERIFIED` unless a verified, unexpired Phase 5 verification exists → 409 on active duplicate (also DB partial-unique backstop) → transactional create: `submitted` history (student) → `awaiting_payment` (system) + `request_submitted` notification.
+- `api/requests/[id].ts` — owner-only detail (404 cross-student): request, full history, payments.
+- `api/requests/[id]/payment.ts` — owner-only; must be `awaiting_payment` with no pending payment (409s otherwise); validates declared type (JPEG/PNG/PDF), extension match, ≤3 MB decoded (under the 5 MB DB cap / serverless payload limits), and magic bytes; stores receipt; transactional `payment_under_review` transition + history + notification. Amount is server-set to the request fee.
+- `public/request.html` + `js/request.js` — identity-status gate banner, prefilled student ID/email, reason/description/contact form, active-request notice, success panel linking to tracking.
+- `public/track.html` + `js/track.js` — list mode (table → detail) and detail mode (status, fee/instructions with fictional demo account clearly marked, receipt upload with in-browser photo compression to ≤1600px JPEG, payments list with pending/rejected states, status-history timeline).
+- `scripts/dev-server.ts` — `/api/requests` collection, dynamic `[id]` + `[id]/payment` pattern routes (query id injection mirroring Vercel), `/uploads/` static serving for local-demo receipts.
+- `scripts/test-requests.mjs` + `test:requests` — 29 checks. Health 0.6.0/phase 6; dashboard + landing links updated; `.gitignore` adds `uploads/`.
+
+**Verification (all passed):** typecheck clean (two relative-import errors in new routes found + fixed) · `test:requests` 29/29 against remote Turso: unverified gate 403, real Phase 5 verification setup, validation 400s, admin/no-session 403/401, create 201 (`JUSID-2026-…`, awaiting_payment, 250 ETB), duplicate 409, ownership 404s, receipt type/extension/magic mismatches 400, valid PNG stored `local-demo` pending at exactly 250 ETB, second-upload 409, detail/history transitions, cleanup removes rows + local file · regressions health 9/9, auth 17/17, dashboard 18/18, identity 26/26 · live HTTP: request/track pages 200, list API empty fee=250, unverified create gated 403, uploads route wired.
+
+**Manual action required from you (optional, for real Blob storage):** in Vercel project → Storage → Blob create a store; set `VERCEL_BLOB_READ_WRITE_TOKEN` in `.env.local` — uploads then go to Vercel Blob automatically (label `vercel-blob`). Until then local-demo storage works on this machine only.
+
+**Status:** ✅ Complete — awaiting review before Phase 7.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -151,7 +176,7 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | ✅ Complete |
 | 4 | Student dashboard & profile | ✅ Complete |
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | ✅ Complete |
-| 6 | Replacement requests + payment receipt upload (Vercel Blob) | Not started |
+| 6 | Replacement requests + payment receipt upload (Vercel Blob) | ✅ Complete |
 | 7 | Admin dashboard, payment/request approval workflow | Not started |
 | 8 | Digital ID card + QR generation & public verification | Not started |
 | 9 | Email notifications, end-to-end testing, security checks | Not started |

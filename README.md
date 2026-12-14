@@ -114,6 +114,21 @@ replacement request / digital ID per student). See
      `verified` for 24 hours; `GET /api/identity/status` resumes the flow.
 - Tests: `npm run test:identity`.
 
+## Replacement requests & payments (Phase 6)
+
+- Pages: `/request.html` (submit; requires a valid Phase 5 verification) and
+  `/track.html` (list; `/track.html?id=<id>` for detail, history, payment).
+- APIs (student session required, owner-only): `GET/POST /api/requests`,
+  `GET /api/requests/:id`, `POST /api/requests/:id/payment`. One active
+  request per student is enforced in the API and by a DB partial unique
+  index; tracking numbers look like `JUSID-2026-XXXXXX`; fee is 250 ETB.
+- Receipts: JPEG/PNG/PDF ≤ 3 MB, type + magic-byte validated, photos
+  compressed in-browser. Stored in Vercel Blob when
+  `VERCEL_BLOB_READ_WRITE_TOKEN` is set, otherwise in local `uploads/`
+  (dev only, labelled `local-demo`). Upload ≠ payment confirmation —
+  administrators approve in Phase 7.
+- Tests: `npm run test:requests`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:
