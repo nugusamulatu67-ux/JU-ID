@@ -7,13 +7,13 @@ import { getDb } from "../dist/api/_lib/db.js";
 import { getEnv } from "../dist/api/_lib/env.js";
 import { createSession } from "../dist/api/_lib/session.js";
 import { processPendingNotifications } from "../dist/api/_lib/notifications.js";
-import processNotifications from "../dist/api/notifications/process.js";
-import studentNotifications from "../dist/api/student/notifications.js";
-import adminNotifications from "../dist/api/admin/notifications.js";
-import adminRequeue from "../dist/api/admin/notifications/[id]/requeue.js";
-import adminStudentDetail from "../dist/api/admin/students/[id].js";
-import studentDashboard from "../dist/api/student/dashboard.js";
-import health from "../dist/api/health.js";
+import processNotifications from "../dist/api/_handlers/notifications/process.js";
+import studentNotifications from "../dist/api/_handlers/student/notifications.js";
+import adminNotifications from "../dist/api/_handlers/admin/notifications.js";
+import adminRequeue from "../dist/api/_handlers/admin/notifications/[id]/requeue.js";
+import adminStudentDetail from "../dist/api/_handlers/admin/students/[id].js";
+import studentDashboard from "../dist/api/_handlers/student/dashboard.js";
+import health from "../dist/api/_handlers/health.js";
 
 process.env.CRON_SECRET = "phase9-test-cron-secret";
 

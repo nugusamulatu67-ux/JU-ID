@@ -5,12 +5,12 @@ import { existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { getDb } from "../dist/api/_lib/db.js";
 import { createSession } from "../dist/api/_lib/session.js";
-import requestOtp from "../dist/api/identity/request-otp.js";
-import verifyOtp from "../dist/api/identity/verify-otp.js";
-import completeLiveness from "../dist/api/identity/complete-liveness.js";
-import requestsCollection from "../dist/api/requests.js";
-import requestDetail from "../dist/api/requests/[id].js";
-import requestPayment from "../dist/api/requests/[id]/payment.js";
+import requestOtp from "../dist/api/_handlers/identity/request-otp.js";
+import verifyOtp from "../dist/api/_handlers/identity/verify-otp.js";
+import completeLiveness from "../dist/api/_handlers/identity/complete-liveness.js";
+import requestsCollection from "../dist/api/_handlers/requests.js";
+import requestDetail from "../dist/api/_handlers/requests/[id].js";
+import requestPayment from "../dist/api/_handlers/requests/[id]/payment.js";
 
 const SELAM = "selam.tesfaye@stu.ju.edu.et";
 const ABEBE = "abebe.tadesse@stu.ju.edu.et";

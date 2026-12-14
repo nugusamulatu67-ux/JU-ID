@@ -4,10 +4,10 @@
    Run from project root: npm run test:identity */
 import { getDb } from "../dist/api/_lib/db.js";
 import { createSession } from "../dist/api/_lib/session.js";
-import requestOtp from "../dist/api/identity/request-otp.js";
-import verifyOtp from "../dist/api/identity/verify-otp.js";
-import completeLiveness from "../dist/api/identity/complete-liveness.js";
-import identityStatus from "../dist/api/identity/status.js";
+import requestOtp from "../dist/api/_handlers/identity/request-otp.js";
+import verifyOtp from "../dist/api/_handlers/identity/verify-otp.js";
+import completeLiveness from "../dist/api/_handlers/identity/complete-liveness.js";
+import identityStatus from "../dist/api/_handlers/identity/status.js";
 
 const STUDENT_EMAIL = "selam.tesfaye@stu.ju.edu.et";
 const ADMIN_EMAIL = "registrar-admin@ju.edu.et";

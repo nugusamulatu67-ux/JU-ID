@@ -27,3 +27,4 @@ database/local.db-*
 
 # Locally stored demo payment receipts (production uses Vercel Blob)
 uploads/
+

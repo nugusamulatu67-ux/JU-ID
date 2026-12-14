@@ -26,14 +26,15 @@ Official Jimma University-inspired identity: Science Blue `#0067B8`, Crete Green
 ```
 public/                 Static frontend (pages, css/, js/)
 api/
-  health.ts             GET /api/health — liveness + database ping
+  index.ts              Sole Vercel function — re-exports the router
+  _handlers/            Per-route handlers + router.ts (underscore = not a function)
   _lib/                 Server-only helpers (http, env, db, passwords) — not routes
 scripts/                Dev server, migrate/seed/verify, smoke tests
 database/migrations/    SQL migrations (0001_init.sql)
 PROJECT_PROGRESS.md     Phase-by-phase progress log
 ```
 
-On Vercel, `public/` is served statically and every `api/*.ts` file becomes a serverless function at `/api/<name>`.
+On Vercel, `public/` is served statically and `vercel.json` rewrites every `/api/*` request to the single function in `api/index.ts`, which dispatches via `api/_handlers/router.ts` (required by the Hobby plan's 12-function limit; locally `scripts/dev-server.ts` routes directly to the same handlers).
 
 ## Getting started (Phase 1)
 
@@ -181,8 +182,9 @@ replacement request / digital ID per student). See
 - Delivery worker: `processPendingNotifications` (`api/_lib/notifications.ts`)
   sends queued `notifications` rows via Resend, marks them `sent`/`failed`,
   and never fakes delivery — without `RESEND_API_KEY` it reports demo mode
-  and leaves rows pending. Triggered by Vercel Cron every 15 minutes
-  (`GET /api/notifications/process`, Bearer `CRON_SECRET`) or manually by
+  and leaves rows pending. Triggered daily by Vercel Cron on the Hobby plan
+  (`GET /api/notifications/process`, Bearer `CRON_SECRET`; raise to every
+  15 minutes on Pro) or manually by
   admins (`POST`, admin session or cron secret; “Process pending now” on the
   admin dashboard). Demo OTP audit rows are skipped (the OTP email itself is
   sent synchronously in Phase 5).
@@ -197,6 +199,26 @@ replacement request / digital ID per student). See
   response and by `vercel.json`.
 - Tests: `npm run test:notifications` (worker/auth/revocation) and
   `npm run test:e2e` (full journey with real logins).
+
+## Production deployment (Phase 10)
+
+**Live demo:** https://ju-smartid.vercel.app (Vercel project `ju-smartid`,
+Turso database + Vercel Blob store `ju-smartid-receipts-7303`).
+
+- Production env vars mirror `.env.local`: `TURSO_DATABASE_URL`,
+  `TURSO_AUTH_TOKEN`, `SESSION_SECRET`, `CRON_SECRET`,
+  `VERCEL_BLOB_READ_WRITE_TOKEN` (mirrored from the store-provisioned
+  `BLOB_READ_WRITE_TOKEN`), and `APP_URL=https://ju-smartid.vercel.app`
+  (drives QR verification links). `GET /api/health` reports which
+  integrations are configured (booleans only).
+- Resend is intentionally **not** configured for the demo: OTP codes are
+  returned labelled as demo codes and notifications stay queued (visible
+  in-app). Set a real `RESEND_API_KEY` + verified `RESEND_FROM_EMAIL` to
+  switch to real email — no code change needed, and demo codes stop being
+  returned the moment a key is present.
+- Redeploy with `npx vercel deploy --prod` from the repo root (or push if
+  Git auto-deploy is connected to the project).
+- Demo walkthrough: see the Phase 10 section of `PROJECT_PROGRESS.md`.
 
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
@@ -229,7 +251,7 @@ Copy `.env.example` to `.env.local` and fill values locally; on Vercel set them 
 | `CRON_SECRET` | Phase 9 | Vercel Cron bearer secret for `/api/notifications/process` |
 | `APP_URL` | Phase 3+ | Public base URL (QR verification links) |
 
-Provider account setup (Turso, Resend, Vercel Blob, Vercel deploy) is guided step-by-step in **Phase 10** — see `PROJECT_PROGRESS.md` for what is needed and when. Nothing to configure yet in Phase 1; `/api/health` reports which integrations are configured (booleans only, never values).
+The production deployment is documented in **Phase 10** — see `PROJECT_PROGRESS.md`. `/api/health` reports which integrations are configured (booleans only, never values).
 
 ## Build order
 

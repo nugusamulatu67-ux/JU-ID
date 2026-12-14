@@ -2,9 +2,9 @@
    Demo passwords come from the gitignored database/seed.config.local.json
    (created by `npm run db:seed`). Run from the project root: npm run test:auth */
 import { existsSync, readFileSync } from "node:fs";
-import login from "../dist/api/auth/login.js";
-import logout from "../dist/api/auth/logout.js";
-import me from "../dist/api/auth/me.js";
+import login from "../dist/api/_handlers/auth/login.js";
+import logout from "../dist/api/_handlers/auth/logout.js";
+import me from "../dist/api/_handlers/auth/me.js";
 
 const cfgPath = new URL("../database/seed.config.local.json", import.meta.url);
 if (!existsSync(cfgPath)) {

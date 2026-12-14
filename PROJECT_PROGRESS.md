@@ -250,6 +250,29 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 10 — Vercel deployment & demonstration prep
+
+**Objective:** Ship the complete system to production at `https://ju-smartid.vercel.app` backed by the existing Turso database and Vercel Blob, verify the full journey over live HTTPS, and leave a clean demo-ready state. Performed via Vercel CLI under the user's account (already logged in); all secret values were transferred from the gitignored `.env.local` / Blob-store provisioning without being printed or committed. Resend intentionally not configured (demo-mode OTP/queue, per user decision).
+
+**Production configuration (Vercel project `ju-smartid`):**
+- Env (Production): `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (force-set from known-good local values), `SESSION_SECRET` (same value as local, so session/digital-ID derivation is consistent), `CRON_SECRET` (freshly generated), `VERCEL_BLOB_READ_WRITE_TOKEN` (mirrored from the store-provisioned `BLOB_READ_WRITE_TOKEN` — the app reads the `VERCEL_` name), `APP_URL=https://ju-smartid.vercel.app`. An earlier manual Resend key + lowercase duplicate vars were removed so demo mode is deterministic. Verified live via `/api/health`: `databaseTarget=remote`, `databaseConfigured/emailConfigured/blobConfigured/sessionSecretConfigured/cronSecretConfigured = true/false/true/true/true`.
+- Blob: store `ju-smartid-receipts-7303` (public) created via CLI and connected; receipt uploads verified end-to-end (`storage:"vercel-blob"`).
+- Cron: Hobby plan allows only daily cron → schedule `0 0 * * *` (daily midnight UTC) for `/api/notifications/process`; admins can also process on demand. Raise frequency on Pro.
+
+**Hobby-plan function cap — single-function architecture:** the plan allows 12 serverless functions per deployment; JU-SmartID has 28 routes. All handlers moved to `api/_handlers/**` (underscore = not a function), with `api/_handlers/router.ts` dispatching by path and `api/index.ts` as the sole function. `vercel.json` rewrites `/api/:path*` → `/api/index?path=:path*`. (A `[...route]` catch-all was tried first; Vercel matched only single-segment paths on this layout — caught in live probing and replaced by the rewrite pattern before commit.) Dev server and tests were repointed to `_handlers` (tests import `dist/api/_handlers/...`; E2E gained router-dispatch checks incl. the `?path=` rewrite style).
+
+**Demo-mode OTP in production (explicit decision):** with no Resend key, `request-otp` now returns the labelled demo code whenever email is unconfigured (previously non-production only) — otherwise live identity verification could never complete. Safe boundary retained: the moment a real `RESEND_API_KEY` is set, no code is ever returned. Must be revisited before any real-student use.
+
+**Files:** `api/_handlers/**` (28 handlers, import depths adjusted), `api/_handlers/router.ts`, `api/index.ts`, `vercel.json` (rewrite + daily cron), `api/identity/request-otp.ts` + `api/_lib/email.ts` (demo-OTP rule/comments), `api/_handlers/health.ts` (1.0.0/phase 10), `scripts/dev-server.ts` + all `scripts/test-*.mjs` (import paths), `public/index.html` (live badge), docs.
+
+**Verification (all passed):** typecheck clean · full local regressions post-consolidation (health 9/9, auth 17/17, dashboard 18/18, identity 26/26, requests 29/29, admin 54/54, digital-id 50/50, notifications 38/38, E2E 24/24 incl. 6 router checks) · live production: health 1.0.0/phase 10 all env booleans correct; 8 pages 200; routing probes (multi-segment 401s from handlers, not platform 404s); **full HTTP journey**: student login → demo OTP returned on prod → liveness → request `JUSID-2026-TPQZNG` → receipt uploaded to Blob (`vercel-blob` storage; first attempt exposed a newline-corrupted token from stdin piping — fixed by setting via `--value`) → admin approve → processing → ready → completed → digital ID `JU-ID-2026-000001` → student card QR payload on `ju-smartid.vercel.app` → public verify `valid:true` logged-out → admin stats reflect completion. Live smoke data + rows cleaned afterwards (one 1×1 test PNG remains orphaned in the demo Blob store — harmless).
+
+**Demo script (5 minutes):** 1) Open the landing page → Student login with the demo credentials in `DEMO_CREDENTIALS.local.md` (Selam). 2) Verify identity (demo code shown on screen). 3) Submit a replacement request + upload any PNG receipt. 4) Admin login → dashboard stats move → open the request → approve payment → processing → ready → completed. 5) Student → My Digital ID → QR card; open/scan the verification link (logged out / private window) → green valid result. 6) Admin → Students → suspend Selam → re-check the link → account-inactive; reactivate.
+
+**Status:** ✅ Complete — **JU-SmartID is live and demo-ready.** Post-demo housekeeping: rotate the Turso token (shared in chat during development) and `SESSION_SECRET`/`CRON_SECRET` if this deployment is kept public; consider a Pro plan + Resend domain for real email at 15-minute cron cadence.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -262,4 +285,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 7 | Admin dashboard, payment/request approval workflow | ✅ Complete |
 | 8 | Digital ID card + QR generation & public verification | ✅ Complete |
 | 9 | Email notifications, end-to-end testing, security checks | ✅ Complete |
-| 10 | Vercel deployment walkthrough & demo prep | Not started |
+| 10 | Vercel deployment walkthrough & demo prep | ✅ Complete — live at ju-smartid.vercel.app |

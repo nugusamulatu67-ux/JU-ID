@@ -3,8 +3,8 @@
    Run from project root: npm run test:dashboard */
 import { getDb } from "../dist/api/_lib/db.js";
 import { createSession } from "../dist/api/_lib/session.js";
-import dashboard from "../dist/api/student/dashboard.js";
-import profile from "../dist/api/student/profile.js";
+import dashboard from "../dist/api/_handlers/student/dashboard.js";
+import profile from "../dist/api/_handlers/student/profile.js";
 
 const STUDENT_EMAIL = "selam.tesfaye@stu.ju.edu.et";
 const ADMIN_EMAIL = "registrar-admin@ju.edu.et";

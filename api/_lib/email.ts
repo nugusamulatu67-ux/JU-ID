@@ -5,8 +5,9 @@ import { getEnv } from "./env.js";
  * Uses the Resend HTTP API directly — no SDK dependency.
  *
  * When RESEND_API_KEY is not configured, returns { sent:false, demo:true }
- * and sends nothing. Callers may expose demo values ONLY outside production
- * (the OTP route enforces this) and must label them clearly as DEMO.
+ * and sends nothing. Callers may expose demo values ONLY when email is
+ * unconfigured (demo deployments — the OTP route enforces this and labels
+ * it DEMO in the UI); with a key configured, codes are never returned.
  */
 
 export interface SendResult {

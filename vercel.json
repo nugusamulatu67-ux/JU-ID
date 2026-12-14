@@ -4,9 +4,10 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "crons": [
-    { "path": "/api/notifications/process", "schedule": "*/15 * * * *" }
+    { "path": "/api/notifications/process", "schedule": "0 0 * * *" }
   ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index?path=:path*" },
     { "source": "/", "destination": "/index.html" }
   ],
   "headers": [

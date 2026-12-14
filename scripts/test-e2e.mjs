@@ -7,21 +7,22 @@
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { getDb } from "../dist/api/_lib/db.js";
-import login from "../dist/api/auth/login.js";
-import logout from "../dist/api/auth/logout.js";
-import requestOtp from "../dist/api/identity/request-otp.js";
-import verifyOtp from "../dist/api/identity/verify-otp.js";
-import completeLiveness from "../dist/api/identity/complete-liveness.js";
-import requestsCollection from "../dist/api/requests.js";
-import requestPayment from "../dist/api/requests/[id]/payment.js";
-import studentDashboard from "../dist/api/student/dashboard.js";
-import studentDigitalId from "../dist/api/student/digital-id.js";
-import studentNotificationsList from "../dist/api/student/notifications.js";
-import processNotifications from "../dist/api/notifications/process.js";
-import adminRequestDetail from "../dist/api/admin/requests/[id].js";
-import adminPaymentReview from "../dist/api/admin/requests/[id]/payment-review.js";
-import adminTransition from "../dist/api/admin/requests/[id]/transition.js";
-import verifyDigitalId from "../dist/api/verify/[publicId].js";
+import login from "../dist/api/_handlers/auth/login.js";
+import logout from "../dist/api/_handlers/auth/logout.js";
+import requestOtp from "../dist/api/_handlers/identity/request-otp.js";
+import verifyOtp from "../dist/api/_handlers/identity/verify-otp.js";
+import completeLiveness from "../dist/api/_handlers/identity/complete-liveness.js";
+import requestsCollection from "../dist/api/_handlers/requests.js";
+import requestPayment from "../dist/api/_handlers/requests/[id]/payment.js";
+import studentDashboard from "../dist/api/_handlers/student/dashboard.js";
+import studentDigitalId from "../dist/api/_handlers/student/digital-id.js";
+import studentNotificationsList from "../dist/api/_handlers/student/notifications.js";
+import processNotifications from "../dist/api/_handlers/notifications/process.js";
+import adminRequestDetail from "../dist/api/_handlers/admin/requests/[id].js";
+import adminPaymentReview from "../dist/api/_handlers/admin/requests/[id]/payment-review.js";
+import adminTransition from "../dist/api/_handlers/admin/requests/[id]/transition.js";
+import verifyDigitalId from "../dist/api/_handlers/verify/[publicId].js";
+import apiRouter from "../dist/api/index.js";
 
 const SELAM = "selam.tesfaye@stu.ju.edu.et";
 const ADMIN = "registrar-admin@ju.edu.et";
@@ -149,6 +150,25 @@ try {
   check("E2E student logout -> 200", res.statusCode === 200);
   res = await call(studentDashboard, { method: "GET", headers: S });
   check("E2E session revoked after logout -> 401", res.statusCode === 401);
+
+  // 9. Catch-all router dispatch (Phase 10 Hobby-plan consolidation)
+  const viaRouter = async (method, url, extra = {}) => {
+    const r = mockRes();
+    await apiRouter({ headers: {}, query: {}, url, method, ...extra }, r);
+    return r;
+  };
+  res = await viaRouter("GET", "http://local/api/health");
+  check("router: GET /api/health -> 200 phase 10", res.statusCode === 200 && res.body?.phase === 10);
+  res = await viaRouter("GET", "http://local/api/nope");
+  check("router: unknown route -> 404", res.statusCode === 404);
+  res = await viaRouter("GET", "http://local/api/verify/JU-ID-2026-999999?t=x");
+  check("router: public verify param injection -> not_found", res.statusCode === 200 && res.body?.valid === false && res.body?.reason === "not_found");
+  res = await viaRouter("GET", "http://local/api/student/notifications?limit=5");
+  check("router: protected route without session -> 401", res.statusCode === 401);
+  res = await viaRouter("GET", "http://local/api/admin/requests/123");
+  check("router: [id] param injection -> 401 unauth treated as id route", res.statusCode === 401);
+  res = await viaRouter("GET", "http://local/api/index?path=verify/JU-ID-2026-999999&t=x");
+  check("router: rewrite ?path= dispatch -> public verify not_found", res.statusCode === 200 && res.body?.valid === false && res.body?.reason === "not_found");
 } finally {
   await cleanup();
   for (const f of localFiles) {
