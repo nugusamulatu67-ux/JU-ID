@@ -44,11 +44,36 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 2 — Database design, SQL migrations, and sample records
+
+**Objective:** Normalized Turso schema with constraints/indexes, ordered SQL migration, reusable migrate/seed/verify scripts, and server-side DB client — fully testable locally (libSQL file DB) with zero external accounts; remote Turso uses the identical commands via env vars.
+
+**Dependencies:** `@libsql/client` (only new runtime dep). Password hashing uses Node `crypto.scrypt` (no new dep) so Phase 3 login can verify seeded accounts.
+
+**Files created/modified:**
+- `database/migrations/0001_init.sql` — 10 tables: `students`, `administrators`, `authentication_sessions` (token-hash PK, exactly-one-actor CHECK), `otp_verifications` (hashed/expiring/attempt-limited + partial unique one-active), `identity_verifications`, `replacement_requests` (9-status CHECK + partial unique one-active), `payment_records` (receipt metadata, type/size CHECKs), `request_status_history`, `digital_ids` (QR secret stored as SHA-256 hash + partial unique one-active), `notifications`. FKs with CASCADE/SET NULL, UTC ISO timestamps, indexes on status/FK/created columns.
+- `database/migrations/README.md` — updated with run commands.
+- `api/_lib/db.ts` — cached libSQL client; remote via `TURSO_DATABASE_URL`, else local `file:database/local.db` (dev only, refused in production); `pingDb()`, `enableForeignKeys()`.
+- `api/_lib/passwords.ts` — `hashPassword`/`verifyPassword` (scrypt, timing-safe compare, parameters embedded in stored format).
+- `scripts/migrate.ts` — applies `*.sql` in order via `executeMultiple` (libSQL Transaction.execute misreports DDL success — noted in code), tracks `_migrations`, idempotent.
+- `scripts/seed.ts` — 12 fictional JiT students (Software Eng ×2, CS ×2, Electrical ×2, Civil ×2, Mechanical, Chemical, Biomedical, Architecture) + 1 demo admin; upsert-by-email idempotent; demo passwords generated first run into gitignored `database/seed.config.local.json` + `DEMO_CREDENTIALS.local.md` (never committed).
+- `scripts/verify-db.ts` — counts, seeded account list (no secrets), `foreign_key_check`, scrypt verify against seeded hash, 6 rolled-back negative tests (duplicate email, bad status CHECK, session FK, second active request/OTP/digital ID).
+- `api/health.ts` — additive: async DB ping → `database: connected|not_configured|error`, `env.databaseTarget`; version 0.2.0/phase 2. `scripts/test-health.mjs` updated (9 checks).
+- `package.json` — `db:migrate`, `db:seed`, `db:verify` scripts; `.gitignore` — local DB + seed config; `README.md` — Phase 2 database section; landing roadmap updated.
+
+**Verification (all passed):** `npm run typecheck` clean · `db:migrate` applied `0001_init.sql` (11 tables incl. `_migrations`) · `db:seed` → 12 students, 1 admin · `db:verify` → all PASS (FK clean, scrypt verified, 6/6 negative constraint tests) · re-run migrate+seed idempotent (skip + counts stable) · `test:health` 9/9 PASS.
+
+**Manual action required from you (only when ready for remote demo DB):** create a free Turso database (turso.com dashboard → create DB → copy URL + token), put them in `.env.local` as `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`, then run `npm run db:migrate && npm run db:seed`. Until then everything runs on the local file DB — no borrowed/introduced credentials needed.
+
+**Status:** ✅ Complete — awaiting review before Phase 3.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
 |---|---|---|
-| 2 | Turso schema, SQL migrations, seed (10+ fictional students, 1 admin) | Not started |
+| 2 | Turso schema, SQL migrations, seed (10+ fictional students, 1 admin) | ✅ Complete |
 | 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | Not started |
 | 4 | Student dashboard & profile | Not started |
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | Not started |

@@ -26,10 +26,10 @@ Official Jimma University-inspired identity: Science Blue `#0067B8`, Crete Green
 ```
 public/                 Static frontend (pages, css/, js/)
 api/
-  health.ts             GET /api/health — Phase 1 liveness check
-  _lib/                 Server-only helpers (http, env) — not routes
-scripts/                Dev server + smoke tests
-database/migrations/    SQL migrations (Phase 2)
+  health.ts             GET /api/health — liveness + database ping
+  _lib/                 Server-only helpers (http, env, db, passwords) — not routes
+scripts/                Dev server, migrate/seed/verify, smoke tests
+database/migrations/    SQL migrations (0001_init.sql)
 PROJECT_PROGRESS.md     Phase-by-phase progress log
 ```
 
@@ -52,6 +52,29 @@ npm run test:health  # builds, then smoke-tests GET /api/health handler
 ```
 
 Or serve it the Vercel way with the Vercel CLI (`npx vercel dev`).
+
+## Database (Phase 2)
+
+Turso (libSQL) via `@libsql/client`, always with prepared statements. With no
+`TURSO_DATABASE_URL` set, a local file database (`database/local.db`) is used
+for development — zero accounts needed. Set `TURSO_DATABASE_URL` +
+`TURSO_AUTH_TOKEN` to target a remote Turso database instead; the same
+commands work unchanged.
+
+```bash
+npm run db:migrate   # apply database/migrations/*.sql (tracked in _migrations)
+npm run db:seed      # 12 fictional students + 1 demo admin (idempotent)
+npm run db:verify    # counts, FK integrity, constraint tests, password check
+```
+
+First seed generates demo passwords into the gitignored
+`DEMO_CREDENTIALS.local.md` (never committed). Schema: `students`,
+`administrators`, `authentication_sessions`, `otp_verifications`,
+`identity_verifications`, `replacement_requests`, `payment_records`,
+`request_status_history`, `digital_ids`, `notifications` — with FKs, CHECK
+status constraints, indexes, and partial unique indexes (one active OTP /
+replacement request / digital ID per student). See
+`database/migrations/0001_init.sql`.
 
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 

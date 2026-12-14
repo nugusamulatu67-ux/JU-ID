@@ -1,4 +1,4 @@
-/* Smoke test for GET /api/health against the compiled handler (Phase 1). */
+/* Smoke test for GET /api/health against the compiled handler (Phases 1-2). */
 import handler from "../dist/api/health.js";
 
 function mockRes() {
@@ -19,12 +19,13 @@ function check(name, cond) {
 }
 
 const res1 = mockRes();
-handler({ method: "GET", headers: {} }, res1);
+await handler({ method: "GET", headers: {} }, res1);
 check("GET /api/health -> 200", res1.statusCode === 200);
 check("ok === true", res1.body?.ok === true);
 check("app is JU-SmartID", res1.body?.app === "JU-SmartID");
-check("phase is 1", res1.body?.phase === 1);
+check("phase is 2", res1.body?.phase === 2);
 check("timestamp present", typeof res1.body?.timestamp === "string");
+check("database ping reported", ["connected", "not_configured", "error"].includes(res1.body?.database), String(res1.body?.database));
 check("no-store header", res1.headers["cache-control"] === "no-store");
 
 const res2 = mockRes();

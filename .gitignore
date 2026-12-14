@@ -18,3 +18,9 @@ Thumbs.db
 
 # Demo credentials (created in later phases, local only)
 DEMO_CREDENTIALS.local.md
+database/seed.config.local.json
+
+# Local libSQL database (dev only — remote Turso is the shared/demo target)
+database/local.db
+database/local.db-*
+*.db-journal
