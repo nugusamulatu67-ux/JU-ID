@@ -118,7 +118,11 @@ const STUDENT_COLUMNS =
   "s.id, s.student_id, s.full_name, s.email, s.department, s.academic_year, s.profile_photo_url, s.status";
 const ADMIN_COLUMNS = "a.id, a.full_name, a.email, a.role, a.status";
 
-/** Resolve the current actor from the session cookie, or null if unauthenticated/expired. */
+/** Resolve the current actor from the session cookie, or null if unauthenticated/expired.
+ *  Phase 9 hardening: if the account is no longer active (student suspended/
+ *  inactivated, admin inactivated), the session is deleted immediately so
+ *  suspension takes effect without waiting for session expiry. Reactivating
+ *  the account does NOT revive the deleted session — a fresh login is required. */
 export async function getActor(req: VercelRequest): Promise<Actor | null> {
   const token = readSessionToken(req);
   if (!token) return null;
@@ -145,6 +149,10 @@ export async function getActor(req: VercelRequest): Promise<Actor | null> {
     });
     if (r.rows.length === 0) return null;
     const s = r.rows[0];
+    if (String(s.status) !== "active") {
+      await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
+      return null;
+    }
     return {
       actorType: "student",
       id: Number(s.id),
@@ -162,9 +170,13 @@ export async function getActor(req: VercelRequest): Promise<Actor | null> {
     sql: `SELECT ${ADMIN_COLUMNS} FROM authentication_sessions sess JOIN administrators a ON a.id = sess.admin_ref WHERE sess.id = ?`,
     args: [hash],
   });
-  if (r.rows.length === 0) return null;
-  const a = r.rows[0];
-  return {
+    if (r.rows.length === 0) return null;
+    const a = r.rows[0];
+    if (String(a.status) !== "active") {
+      await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
+      return null;
+    }
+    return {
     actorType: "admin",
     id: Number(a.id),
     fullName: String(a.full_name),

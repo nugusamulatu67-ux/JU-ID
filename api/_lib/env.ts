@@ -26,6 +26,7 @@ export interface ServerEnv {
   resendFromEmail: string;
   blobToken: string | undefined;
   sessionSecret: string | undefined;
+  cronSecret: string | undefined;
   appUrl: string;
   nodeEnv: string;
 }
@@ -39,6 +40,7 @@ export function getEnv(): ServerEnv {
     resendFromEmail: process.env.RESEND_FROM_EMAIL || "JU-SmartID <onboarding@resend.dev>",
     blobToken: process.env.VERCEL_BLOB_READ_WRITE_TOKEN || undefined,
     sessionSecret: process.env.SESSION_SECRET || undefined,
+    cronSecret: process.env.CRON_SECRET || undefined,
     appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
     nodeEnv: process.env.NODE_ENV || "development",
   };

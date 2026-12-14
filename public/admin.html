@@ -114,6 +114,24 @@
           <button class="btn secondary small" id="stu-next" type="button">Next</button>
         </div>
       </section>
+
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="notif-title">
+        <h2 id="notif-title">Email notifications</h2>
+        <p style="color:var(--text-muted)">Delivery queue: <strong id="notif-pending">–</strong> pending &middot; <strong id="notif-failed">–</strong> failed.
+        A background job processes the queue every 15 minutes; you can also run it now. In demo mode (no email provider configured) rows stay queued honestly instead of being marked delivered.</p>
+        <div class="row-actions" style="margin-bottom:1rem">
+          <button class="btn small" id="process-notif-btn" type="button">Process pending now</button>
+          <button class="btn secondary small" id="notif-refresh-btn" type="button">Refresh</button>
+        </div>
+        <div class="alert error" id="notif-alert" role="alert" hidden></div>
+        <p id="notif-empty" style="color:var(--text-muted)" hidden>No notifications yet.</p>
+        <div class="table-wrap" id="notif-box" hidden>
+          <table>
+            <thead><tr><th>Recipient</th><th>Title</th><th>Type</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+            <tbody id="notif-rows"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
 

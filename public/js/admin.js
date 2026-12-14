@@ -12,7 +12,7 @@
     return n;
   }
   function badge(status) {
-    var done = ["completed", "payment_confirmed", "approved", "active"].indexOf(status) >= 0;
+    var done = ["completed", "payment_confirmed", "approved", "active", "sent"].indexOf(status) >= 0;
     var bad = ["rejected", "suspended", "inactive"].indexOf(status) >= 0;
     return el("span", String(status).replace(/_/g, " "), "badge " + (done ? "done" : bad ? "" : "next"));
   }
@@ -148,6 +148,38 @@
     await loadStats();
   }
 
+  async function loadNotifications() {
+    if (!$("notif-rows")) return;
+    var data = await api("/api/admin/notifications?limit=20");
+    $("notif-pending").textContent = data.pendingCount;
+    $("notif-failed").textContent = data.failedCount;
+    var tbody = $("notif-rows");
+    tbody.textContent = "";
+    $("notif-box").hidden = data.notifications.length === 0;
+    $("notif-empty").hidden = data.notifications.length !== 0;
+    data.notifications.forEach(function (n) {
+      var tr = el("tr");
+      tr.appendChild(el("td", n.recipientName ? n.recipientName + " (" + n.recipientEmail + ")" : (n.recipientEmail || "—")));
+      tr.appendChild(el("td", n.title));
+      tr.appendChild(el("td", n.type.replace(/_/g, " ")));
+      var tdSt = el("td"); tdSt.appendChild(badge(n.status === "sent" ? "sent" : n.status)); tr.appendChild(tdSt);
+      tr.appendChild(el("td", n.createdAt));
+      var tdA = el("td");
+      if (n.status === "failed") {
+        var b = actionBtn("Requeue", async function () {
+          hide("notif-alert");
+          await api("/api/admin/notifications/" + encodeURIComponent(n.id) + "/requeue", { method: "POST" });
+          await loadNotifications();
+        });
+        tdA.appendChild(b);
+      } else {
+        tdA.appendChild(el("span", "—"));
+      }
+      tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     var actor = await window.JUSmartIDAuth.loadActor();
     if (!actor) return;
@@ -158,6 +190,7 @@
       $("admin-body").hidden = false;
       await loadRequests();
       await loadStudents();
+      await loadNotifications();
     } catch (err) {
       $("admin-loading").hidden = true;
       showError("page-alert", err.message);
@@ -175,5 +208,34 @@
     $("req-next").addEventListener("click", function () { reqOffset += PAGE; loadRequests(); });
     $("stu-prev").addEventListener("click", function () { stuOffset = Math.max(0, stuOffset - PAGE); loadStudents(); });
     $("stu-next").addEventListener("click", function () { stuOffset += PAGE; loadStudents(); });
+    if ($("notif-refresh-btn")) {
+      $("notif-refresh-btn").addEventListener("click", function () {
+        loadNotifications().catch(function (err) { showError("notif-alert", err.message); });
+      });
+    }
+    if ($("process-notif-btn")) {
+      $("process-notif-btn").addEventListener("click", async function () {
+        var btn = $("process-notif-btn");
+        btn.disabled = true;
+        hide("notif-alert");
+        try {
+          var data = await api("/api/notifications/process", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ limit: 50 }),
+          });
+          var ok = $("page-success");
+          ok.textContent = data.demoMode
+            ? "Demo mode: email is not configured, so queued notifications remain pending until a provider key is set."
+            : "Processed " + data.scanned + " notification(s): " + data.sent + " sent, " + data.failed + " failed.";
+          ok.hidden = false;
+          await loadNotifications();
+        } catch (err) {
+          showError("notif-alert", err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
   });
 })();

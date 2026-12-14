@@ -227,6 +227,29 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 9 — Email notifications, end-to-end testing, and security hardening
+
+**Objective:** Deliver the notifications every earlier phase queued (Resend + scheduled worker), give students/admins visibility and control over delivery, prove the whole product with real-login E2E, and close the known Phase 7 security gap (suspension did not revoke live sessions).
+
+**Dependencies:** Phase 5 `sendEmail` (Resend HTTP, no SDK); queued `notifications` rows from Phases 5–8; Phase 3 sessions. New env var `CRON_SECRET` (documented in `.env.example`; set it in Vercel at Phase 10).
+
+**Files created/modified:**
+- `api/_lib/notifications.ts` — `processPendingNotifications(db,{limit,sender})`: claims rows with a conditional UPDATE (no double-send under overlapping runs), resolves recipient from `students`/`administrators`, sends via Resend, flips rows to `sent` (+`sent_at`) or terminal `failed`. Honest demo mode: without `RESEND_API_KEY` it stops, leaves rows `pending`, reports `demoMode:true` — delivery is never faked. Demo `otp_sent` audit rows are skipped (OTP route sends synchronously; its pending rows are demo-only records). Sender is injectable for tests.
+- `api/notifications/process.ts` — `GET` for Vercel Cron (Bearer `CRON_SECRET`; open only in non-production when no secret is set) and `POST` for admin session or cron secret; `{limit}` clamped 1–100. `vercel.json` gains a `*/15 * * * *` cron for this path.
+- `api/student/notifications.ts` + `public/notifications.html`/`js/notifications.js` — student's own history (newest first, paginated, delivery-status badges, links to related requests); dashboard links to it. Viewing never mutates delivery state (no read-flag in schema).
+- `api/admin/notifications.ts` + `api/admin/notifications/[id]/requeue.ts` — admin delivery-ops list (pending/failed counters, recipient, status filter) and failed→pending requeue (404/409 matrix). Admin dashboard gains an Email notifications section with “Process pending now”, refresh, and per-row Requeue.
+- `api/_lib/session.ts` — **security hardening:** `getActor` now deletes the session and returns null when a student is suspended/inactivated or an admin inactivated. Suspension is immediate; reactivation does not revive the old session (fresh login required). Stale Phase 7 comment in `api/admin/students/[id].ts` updated.
+- `api/_lib/env.ts` (`CRON_SECRET`), `api/health.ts` (0.9.0/phase 9 + `cronSecretConfigured`), `.env.example`, `scripts/dev-server.ts` (new routes), landing/dashboard/admin frontend wiring, `scripts/test-health.mjs` updated.
+- `scripts/test-notifications.mjs` (38 checks) + `scripts/test-e2e.mjs` (19 checks) + `test:notifications`/`test:e2e` scripts.
+
+**Verification (all passed):** typecheck clean · `test:notifications` 38/38: worker success path with injected sender (correct recipients, `sent_at`), failure → `failed` + captured error, demo honesty (real sender, no key → `demoMode`, zero sent, rows stay pending), cron-secret matrix (no/wrong secret 403, correct 200, student POST 403, admin POST 200, DELETE 405, bad JSON 400), student list ownership both directions, admin list counters/filter, requeue 200/404/409/403, **session revocation** (live session 200 → suspend → 401 → reactivate → still 401), security headers (`nosniff`, `DENY`, `no-store`) · `test:e2e` 19/19 with **real logins**: OTP→liveness→request→receipt→admin approve→processing→ready→completed→digital ID→public QR verify (logged out)→dashboard/notifications reflect journey→worker run→logout revokes session; full cleanup verified · regressions health 9/9, auth 17/17, dashboard 18/18, identity 26/26, requests 29/29, admin 54/54, digital-id 50/50 · live HTTP: notifications page/JS 200; dev worker run honest (`demoMode` semantics, OTP audit rows skipped: scanned 7 all skipped, 0 sent); admin list counters correct.
+
+**Manual action required from you:** None for the demo (demo-mode queueing is intentional and labelled). Optional upgrade: set a real `RESEND_API_KEY` (+ verified `RESEND_FROM_EMAIL`) and `CRON_SECRET` in Phase 10 — queued emails then deliver for real every 15 minutes; no code change needed.
+
+**Status:** ✅ Complete — awaiting review before Phase 10 (Vercel deployment).
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -238,5 +261,5 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | ✅ Complete |
 | 7 | Admin dashboard, payment/request approval workflow | ✅ Complete |
 | 8 | Digital ID card + QR generation & public verification | ✅ Complete |
-| 9 | Email notifications, end-to-end testing, security checks | Not started |
+| 9 | Email notifications, end-to-end testing, security checks | ✅ Complete |
 | 10 | Vercel deployment walkthrough & demo prep | Not started |

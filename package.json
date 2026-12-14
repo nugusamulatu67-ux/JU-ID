@@ -20,7 +20,9 @@
     "test:identity": "npm run build && node scripts/test-identity.mjs",
     "test:requests": "npm run build && node scripts/test-requests.mjs",
     "test:admin": "npm run build && node scripts/test-admin.mjs",
-    "test:digital-id": "npm run build && node scripts/test-digital-id.mjs"
+    "test:digital-id": "npm run build && node scripts/test-digital-id.mjs",
+    "test:notifications": "npm run build && node scripts/test-notifications.mjs",
+    "test:e2e": "npm run build && node scripts/test-e2e.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

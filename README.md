@@ -176,6 +176,28 @@ replacement request / digital ID per student). See
   student notification), both on the request review page.
 - Tests: `npm run test:digital-id`.
 
+## Notifications, E2E & security (Phase 9)
+
+- Delivery worker: `processPendingNotifications` (`api/_lib/notifications.ts`)
+  sends queued `notifications` rows via Resend, marks them `sent`/`failed`,
+  and never fakes delivery — without `RESEND_API_KEY` it reports demo mode
+  and leaves rows pending. Triggered by Vercel Cron every 15 minutes
+  (`GET /api/notifications/process`, Bearer `CRON_SECRET`) or manually by
+  admins (`POST`, admin session or cron secret; “Process pending now” on the
+  admin dashboard). Demo OTP audit rows are skipped (the OTP email itself is
+  sent synchronously in Phase 5).
+- Students: `/notifications.html` + `GET /api/student/notifications` (own
+  history with delivery status). Admins: delivery-ops list
+  (`GET /api/admin/notifications`) with pending/failed counters and
+  `POST /api/admin/notifications/:id/requeue` for failed rows.
+- Security hardening: suspending/inactivating an account now deletes its
+  sessions immediately (verified by test) — reactivation requires a fresh
+  login. Security headers (`nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy`, `Cache-Control: no-store`) are set on every API
+  response and by `vercel.json`.
+- Tests: `npm run test:notifications` (worker/auth/revocation) and
+  `npm run test:e2e` (full journey with real logins).
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:
@@ -204,6 +226,7 @@ Copy `.env.example` to `.env.local` and fill values locally; on Vercel set them 
 | `RESEND_FROM_EMAIL` | Phase 5 | Verified sender |
 | `VERCEL_BLOB_READ_WRITE_TOKEN` | Phase 6 | Payment receipt storage |
 | `SESSION_SECRET` | Phase 3 | Session signing secret (≥32 chars) |
+| `CRON_SECRET` | Phase 9 | Vercel Cron bearer secret for `/api/notifications/process` |
 | `APP_URL` | Phase 3+ | Public base URL (QR verification links) |
 
 Provider account setup (Turso, Resend, Vercel Blob, Vercel deploy) is guided step-by-step in **Phase 10** — see `PROJECT_PROGRESS.md` for what is needed and when. Nothing to configure yet in Phase 1; `/api/health` reports which integrations are configured (booleans only, never values).

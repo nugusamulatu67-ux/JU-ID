@@ -20,8 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       ok: true,
       app: "JU-SmartID",
       institution: "Jimma University — Jimma Institute of Technology",
-      version: "0.8.0",
-      phase: 8,
+      version: "0.9.0",
+      phase: 9,
       timestamp: new Date().toISOString(),
       database,
       env: {
@@ -31,6 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         emailConfigured: Boolean(env.resendApiKey),
         blobConfigured: Boolean(env.blobToken),
         sessionSecretConfigured: Boolean(env.sessionSecret),
+        cronSecretConfigured: Boolean(env.cronSecret),
       },
     });
   } catch {

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Notifications — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Jimma Institute of Technology</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <a class="btn secondary" href="/dashboard.html">Dashboard</a>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">My notifications</h1>
+    <p style="color:var(--text-muted); max-width:65ch">Status emails and in-app notices about your identity verification, replacement requests, payments, and digital ID. “Sent” means the email was delivered by the notification worker; “pending” rows are queued (in demo mode without email configured they stay queued and are labelled as such).</p>
+    <p id="loading">Loading your notifications…</p>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+
+    <div id="list-view" hidden>
+      <p id="pending-line" style="color:var(--text-muted)"></p>
+      <p id="list-empty" style="color:var(--text-muted)" hidden>No notifications yet. Actions like identity verification, requests, and payments will appear here.</p>
+      <div id="list-box"></div>
+      <div class="pager">
+        <button class="btn secondary small" id="prev-btn" type="button">Previous</button>
+        <span id="page-label">Page 1</span>
+        <button class="btn secondary small" id="next-btn" type="button">Next</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/notifications.js"></script>
+</body>
+</html>

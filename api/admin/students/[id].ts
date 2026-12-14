@@ -7,8 +7,8 @@ import { getStudentProfile } from "../../_lib/student.js";
 /**
  * PATCH /api/admin/students/:id  { status: "active"|"suspended"|"inactive" }
  * Admin account management. Suspended/inactive students cannot log in
- * (enforced in authenticate()). Existing sessions are not retroactively
- * revoked in this demo — noted as a Phase 9 hardening candidate.
+ * (enforced in authenticate()), and Phase 9 session hardening revokes any
+ * existing session on next use (getActor deletes it when status != active).
  */
 const ALLOWED = ["active", "suspended", "inactive"];
 
