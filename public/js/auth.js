@@ -6,7 +6,7 @@
   var main = document.querySelector("[data-required-role]");
   if (!main) return;
   var required = main.getAttribute("data-required-role");
-  var loginPage = required === "admin" ? "/admin-login.html" : "/login.html";
+  var loginPage = "/login.html";
 
   async function loadActor() {
     try {

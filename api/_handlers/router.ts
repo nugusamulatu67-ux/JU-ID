@@ -24,6 +24,8 @@ import adminPaymentReview from "./admin/requests/[id]/payment-review.js";
 import adminTransition from "./admin/requests/[id]/transition.js";
 import adminIssueDigitalId from "./admin/requests/[id]/issue-digital-id.js";
 import adminDeactivateDigitalId from "./admin/digital-ids/[id]/deactivate.js";
+import adminDigitalIds from "./admin/digital-ids.js";
+import adminBulkDeactivateDigitalIds from "./admin/digital-ids/bulk-deactivate.js";
 import adminNotifications from "./admin/notifications.js";
 import adminRequeueNotification from "./admin/notifications/[id]/requeue.js";
 import processNotifications from "./notifications/process.js";
@@ -81,6 +83,8 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/admin\/requests\/(\d+)\/transition$/, handler: adminTransition as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/requests\/(\d+)\/issue-digital-id$/, handler: adminIssueDigitalId as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/requests\/(\d+)$/, handler: adminRequestDetail as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/digital-ids$/, handler: adminDigitalIds as Handler },
+  { pattern: /^\/api\/admin\/digital-ids\/deactivate$/, handler: adminBulkDeactivateDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/notifications$/, handler: adminNotifications as Handler },
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler, params: ["id"] },

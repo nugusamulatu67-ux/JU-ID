@@ -1,6 +1,6 @@
 # JU-SmartID
 
-**Smart digital student ID replacement & QR verification platform for Jimma University — Jimma Institute of Technology.**
+**Smart digital student ID replacement & QR verification platform for Jimma University.**
 
 > Hackathon demonstration prototype with fictional sample records. Not an officially integrated Jimma University system. No real student data is used.
 
@@ -79,8 +79,11 @@ replacement request / digital ID per student). See
 
 ## Authentication (Phase 3)
 
-- Student portal: `/login.html` · Administrator portal: `/admin-login.html`
-  (separate portals — credentials are only accepted for their own role).
+- One general sign-in page: `/login.html` (`/admin-login.html` now redirects
+  there). The form sends only email + password; the system identifies the
+  account type from the credentials (students, then administrators) and
+  routes to the right workspace. An explicit `role` is still accepted by
+  the API for compatibility.
 - `POST /api/auth/login` verifies scrypt hashes, creates a DB-backed session
   (`authentication_sessions`, hashed tokens only), and sets an HttpOnly
   `ju_session` cookie (7-day expiry). `POST /api/auth/logout` revokes it
@@ -94,7 +97,8 @@ replacement request / digital ID per student). See
 
 - `GET /api/student/dashboard` (student session required): profile, latest
   identity-verification state, request counters, pending payments, active
-  digital ID summary, pending notifications — all from the database.
+  digital ID (including QR payload + PNG so the card renders right on the
+  dashboard), pending notifications — all from the database.
 - `GET/PATCH /api/student/profile`: view profile; update only
   `profilePhotoUrl` (https). The student's name is registrar-registered and
   locked — sending `fullName` is rejected (400). All other
@@ -223,6 +227,29 @@ replacement request / digital ID per student). See
   required for every new request.
 - Students cannot edit their registered name (API rejects `fullName`;
   dashboard shows it read-only).
+
+## University-wide branding, student IDs, filters & bulk ID management (Phase 12)
+
+- **Jimma University only** — all “Jimma Institute of Technology (JiT)”
+  wording removed from pages, emails, and health output; the brand is
+  `JU-SmartID — Jimma University` everywhere.
+- **Student ID format** `RU<serial>/<YY>`: `RU` intake prefix, the
+  student's serial number among students enrolled that year, and the
+  enrollment year in the Ethiopian calendar (e.g. `RU1729/16` = enrolled
+  2016 EC). Applied in the seed, the live database, lists, profiles,
+  admin search, the digital ID card, and public verification.
+- **Home page**: System status section removed; one **Sign in** entry
+  point (general login identifies students vs administrators).
+- **Digital ID card** (`/digital-id.html`, and now shown directly on the
+  student dashboard): light physical-ID style — deep-blue `#014083`
+  header band with the JU logo, photo/initials, labelled fields
+  (name, student ID, department, year, card number, issued/expires),
+  QR panel, and a registrar footer strip.
+- **Admin filters**: students, replacement requests, and digital IDs can
+  all be filtered by **department and academic year** (plus search/status).
+- **Bulk deactivation**: `GET /api/admin/digital-ids` (filterable list) and
+  `POST /api/admin/digital-ids/deactivate` `{ ids:[…] }` deactivate many
+  active IDs at once, notify each student, and report skipped IDs.
 
 ## Production deployment (Phase 10)
 

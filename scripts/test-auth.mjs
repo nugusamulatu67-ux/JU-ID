@@ -49,7 +49,7 @@ check("GET /login -> 405", res.statusCode === 405);
 res = await call(login, { method: "POST", body: { role: "student", email: STUDENT_EMAIL, password: pw.student } });
 check("student login -> 200", res.statusCode === 200 && res.body?.ok === true, `HTTP ${res.statusCode}`);
 check("student actorType", res.body?.actor?.actorType === "student");
-check("studentId present", res.body?.actor?.studentId === "JIT/2022/011");
+check("studentId present", res.body?.actor?.studentId === "RU1729/16");
 check("password hash not exposed", res.body?.actor && !("passwordHash" in res.body.actor) && !("password_hash" in res.body.actor));
 const cookieHeader = String(res.headers["set-cookie"] || "");
 check("HttpOnly cookie set", cookieHeader.startsWith("ju_session=") && /HttpOnly/i.test(cookieHeader) && /SameSite=Lax/i.test(cookieHeader));
@@ -73,6 +73,16 @@ check("admin login -> 200", res.statusCode === 200 && res.body?.actor?.actorType
 const adminCookie = cookieOf(res);
 res = await call(me, { method: "GET", headers: { cookie: adminCookie } });
 check("GET /me with admin session -> 200 admin", res.statusCode === 200 && res.body?.actor?.actorType === "admin" && res.body?.actor?.role === "admin");
+
+// 6b. Unified general login (no role sent): type identified from credentials
+res = await call(login, { method: "POST", body: { email: STUDENT_EMAIL, password: pw.student } });
+check("unified login student creds -> 200 student", res.statusCode === 200 && res.body?.actor?.actorType === "student");
+res = await call(login, { method: "POST", body: { email: ADMIN_EMAIL, password: pw.admin } });
+check("unified login admin creds -> 200 admin", res.statusCode === 200 && res.body?.actor?.actorType === "admin");
+res = await call(login, { method: "POST", body: { email: STUDENT_EMAIL, password: "WrongPass!234" } });
+check("unified login wrong password -> 401", res.statusCode === 401 && res.body?.error?.code === "INVALID_CREDENTIALS");
+res = await call(login, { method: "POST", body: { role: "bogus", email: STUDENT_EMAIL, password: pw.student } });
+check("invalid explicit role -> 400", res.statusCode === 400);
 
 // 7. Logout revokes the session immediately
 res = await call(logout, { method: "POST", headers: { cookie: adminCookie } });

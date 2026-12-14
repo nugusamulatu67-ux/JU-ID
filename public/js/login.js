@@ -1,17 +1,17 @@
-/* JU-SmartID — login page logic (Phase 3). One script, two portals:
-   the page's <main data-role="student|admin"> decides the API role. */
+/* JU-SmartID — general sign-in page logic.
+   One login for everyone: the form sends only email + password; the API
+   identifies the account type (student/administrator) and the returned
+   actorType decides where the user lands. */
 (function () {
   "use strict";
-  var main = document.querySelector("[data-role]");
-  if (!main) return;
-  var role = main.getAttribute("data-role");
   var form = document.getElementById("login-form");
   var alertBox = document.getElementById("login-alert");
   var submitBtn = document.getElementById("login-submit");
   if (!form || !alertBox || !submitBtn) return;
 
-  var home = role === "admin" ? "/admin.html" : "/dashboard.html";
-
+  function homeFor(actorType) {
+    return actorType === "admin" ? "/admin.html" : "/dashboard.html";
+  }
   function showError(message) {
     alertBox.textContent = message;
     alertBox.hidden = false;
@@ -21,11 +21,11 @@
     alertBox.textContent = "";
   }
 
-  /* Already signed in with the matching role? Go straight to the dashboard. */
+  /* Already signed in? Go straight to the matching workspace. */
   fetch("/api/auth/me", { headers: { Accept: "application/json" } })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (data) {
-      if (data && data.actor && data.actor.actorType === role) window.location.replace(home);
+      if (data && data.actor) window.location.replace(homeFor(data.actor.actorType));
     })
     .catch(function () { /* stay on the login page */ });
 
@@ -42,14 +42,14 @@
       var res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ role: role, email: email, password: password }),
+        body: JSON.stringify({ email: email, password: password }),
       });
       var data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || data.ok !== true) {
         var msg = data && data.error ? data.error.message : "Sign-in failed. Please try again.";
         throw new Error(msg);
       }
-      window.location.href = home;
+      window.location.href = homeFor(data.actor && data.actor.actorType);
     } catch (err) {
       showError(err.message || "Sign-in failed. Please try again.");
       submitBtn.disabled = false;

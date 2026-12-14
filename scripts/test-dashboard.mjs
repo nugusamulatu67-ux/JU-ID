@@ -47,7 +47,7 @@ check("admin session on student profile PATCH -> 403", res.statusCode === 403);
 // 3. Student dashboard aggregates (real DB values)
 res = await call(dashboard, { method: "GET", headers: { cookie: studentCookie } });
 check("student dashboard -> 200", res.statusCode === 200 && res.body?.ok === true, `HTTP ${res.statusCode}`);
-check("profile matches seed", res.body?.profile?.email === STUDENT_EMAIL && res.body?.profile?.studentId === "JIT/2022/011");
+check("profile matches seed", res.body?.profile?.email === STUDENT_EMAIL && res.body?.profile?.studentId === "RU1729/16");
 check("request counters numeric", typeof res.body?.requests?.total === "number" && typeof res.body?.requests?.active === "number");
 check("identityVerification key present (null or object)", res.body?.identityVerification === null || typeof res.body?.identityVerification === "object");
 check("activeDigitalId key present", "activeDigitalId" in res.body);

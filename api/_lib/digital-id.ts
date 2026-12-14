@@ -77,7 +77,7 @@ export function qrPayloadFor(record: DigitalIdRecord): string {
   return buildVerifyUrl(record.publicId, deriveVerificationToken(record.publicId));
 }
 
-/** 4-year validity from issuance (typical JiT programme length). */
+/** 4-year validity from issuance (typical undergraduate programme length). */
 export function digitalIdExpiry(from: Date): string {
   const d = new Date(from);
   d.setUTCFullYear(d.getUTCFullYear() + 4);

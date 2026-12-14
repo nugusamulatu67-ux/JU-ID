@@ -129,7 +129,7 @@ try {
   check("E2E student card active with QR", res.body?.active === true && res.body?.digitalId?.publicId === publicId && String(res.body?.digitalId?.qrDataUrl || "").startsWith("data:image/png"));
   const token = new URL(res.body.digitalId.qrPayload).searchParams.get("t");
   res = await call(verifyDigitalId, { method: "GET", query: { publicId, t: token } });
-  check("E2E public QR verification valid (no session)", res.body?.valid === true && res.body?.student?.studentId === "JIT/2022/011");
+  check("E2E public QR verification valid (no session)", res.body?.valid === true && res.body?.student?.studentId === "RU1729/16");
 
   // 6. Dashboard + notification history reflect the journey
   res = await call(studentDashboard, { method: "GET", headers: S });
@@ -158,7 +158,7 @@ try {
     return r;
   };
   res = await viaRouter("GET", "http://local/api/health");
-  check("router: GET /api/health -> 200 phase 10", res.statusCode === 200 && res.body?.phase === 10);
+  check("router: GET /api/health -> 200 phase 12", res.statusCode === 200 && res.body?.phase === 12);
   res = await viaRouter("GET", "http://local/api/nope");
   check("router: unknown route -> 404", res.statusCode === 404);
   res = await viaRouter("GET", "http://local/api/verify/JU-ID-2026-999999?t=x");

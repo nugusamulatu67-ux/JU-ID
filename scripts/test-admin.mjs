@@ -121,6 +121,10 @@ try {
   const selamDept = res.body.students[0].department;
   res = await call(adminStudents, { method: "GET", headers: ADM, query: { department: selamDept, limit: "100" } });
   check("department filter includes Selam", res.statusCode === 200 && res.body.students.some((s) => s.email === SELAM));
+  res = await call(adminStudents, { method: "GET", headers: ADM, query: { year: "Year 4", limit: "100" } });
+  check("year filter includes Selam + returns years list", res.statusCode === 200 && res.body.students.some((s) => s.email === SELAM) && res.body.students.every((s) => s.academicYear === "Year 4") && Array.isArray(res.body.years) && res.body.years.includes("Year 4"));
+  res = await call(adminStudents, { method: "GET", headers: ADM, query: { department: selamDept, year: "Year 2", limit: "100" } });
+  check("department+year combined filter excludes Selam (Year 4)", res.statusCode === 200 && !res.body.students.some((s) => s.email === SELAM));
   res = await call(adminStudents, { method: "GET", headers: ADM, query: { q: "no-such-person-zzz" } });
   check("search with no match -> empty", res.statusCode === 200 && res.body.total === 0);
 
@@ -178,8 +182,12 @@ try {
   check("admin list filter status=payment_under_review", res.statusCode === 200 && res.body.requests.some((r) => r.id === requestId && r.paymentStatus === "pending"));
   res = await call(adminRequests, { method: "GET", headers: ADM, query: { q: tracking } });
   check("admin list search by tracking number", res.statusCode === 200 && res.body.requests.length === 1 && res.body.requests[0].id === requestId);
-  res = await call(adminRequests, { method: "GET", headers: ADM, query: { q: "JIT/2022/011" } });
+  res = await call(adminRequests, { method: "GET", headers: ADM, query: { q: "RU1729/16" } });
   check("admin list search by student ID", res.statusCode === 200 && res.body.requests.some((r) => r.id === requestId));
+  res = await call(adminRequests, { method: "GET", headers: ADM, query: { department: "Software Engineering", year: "Year 4" } });
+  check("admin list department+year filter includes request", res.statusCode === 200 && res.body.requests.some((r) => r.id === requestId) && Array.isArray(res.body.departments) && Array.isArray(res.body.years));
+  res = await call(adminRequests, { method: "GET", headers: ADM, query: { department: "Software Engineering", year: "Year 2" } });
+  check("admin list department+year mismatch excludes request", res.statusCode === 200 && !res.body.requests.some((r) => r.id === requestId));
 
   res = await call(adminRequestDetail, { method: "GET", headers: ADM, query: { id: String(requestId) } });
   check("admin detail -> student + identity + pending payment + history", res.statusCode === 200 && res.body.student?.email === SELAM && res.body.identityVerification?.status === "verified" && res.body.payments.length === 1 && res.body.payments[0].status === "pending" && res.body.history.length >= 3, JSON.stringify(res.body?.request));

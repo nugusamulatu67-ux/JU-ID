@@ -54,23 +54,29 @@ function loadDemoPasswords(): DemoPasswords {
 }
 
 // Fictional people. pravatar img numbers are placeholder demo photos only.
+// Student ID format: RU<serial>/<enrollment year in Ethiopian calendar>
+//   RU     = regular undergraduate intake prefix
+//   <serial> = the student's number among all students enrolled that year
+//   <YY>     = enrollment year (Ethiopian calendar), e.g. /16 = enrolled in 2016 EC
+// With the current Ethiopian year 2019 EC: Year 5 -> /15, Year 4 -> /16,
+// Year 3 -> /17, Year 2 -> /18.
 const STUDENTS = [
-  { studentId: "JIT/2022/011", fullName: "Selam Tesfaye Mekonnen", email: "selam.tesfaye@stu.ju.edu.et", department: "Software Engineering", year: "Year 4", photo: 47 },
-  { studentId: "JIT/2022/024", fullName: "Abebe Tadesse Girma", email: "abebe.tadesse@stu.ju.edu.et", department: "Software Engineering", year: "Year 4", photo: 12 },
-  { studentId: "JIT/2023/007", fullName: "Hanna Girma Desta", email: "hanna.girma@stu.ju.edu.et", department: "Computer Science", year: "Year 3", photo: 44 },
-  { studentId: "JIT/2023/031", fullName: "Yonas Alemu Bekele", email: "yonas.alemu@stu.ju.edu.et", department: "Computer Science", year: "Year 3", photo: 22 },
-  { studentId: "JIT/2021/015", fullName: "Meron Worku Hailu", email: "meron.worku@stu.ju.edu.et", department: "Electrical Engineering", year: "Year 5", photo: 45 },
-  { studentId: "JIT/2023/042", fullName: "Dawit Shiferaw Lemma", email: "dawit.shiferaw@stu.ju.edu.et", department: "Electrical Engineering", year: "Year 3", photo: 68 },
-  { studentId: "JIT/2024/003", fullName: "Tigist Abebe Wolde", email: "tigist.abebe@stu.ju.edu.et", department: "Civil Engineering", year: "Year 2", photo: 26 },
-  { studentId: "JIT/2022/038", fullName: "Samuel Bekele Tola", email: "samuel.bekele@stu.ju.edu.et", department: "Civil Engineering", year: "Year 4", photo: 15 },
-  { studentId: "JIT/2023/019", fullName: "Birhanu Mekonnen Assefa", email: "birhanu.mekonnen@stu.ju.edu.et", department: "Mechanical Engineering", year: "Year 3", photo: 33 },
-  { studentId: "JIT/2024/027", fullName: "Eden Tadesse Fikru", email: "eden.tadesse@stu.ju.edu.et", department: "Chemical Engineering", year: "Year 2", photo: 32 },
-  { studentId: "JIT/2022/051", fullName: "Girma Tesfaye Abara", email: "girma.tesfaye@stu.ju.edu.et", department: "Biomedical Engineering", year: "Year 4", photo: 59 },
-  { studentId: "JIT/2024/046", fullName: "Kebede Alemayehu Reta", email: "kebede.alemayehu@stu.ju.edu.et", department: "Architecture", year: "Year 2", photo: 5 },
+  { studentId: "RU1729/16", fullName: "Selam Tesfaye Mekonnen", email: "selam.tesfaye@stu.ju.edu.et", department: "Software Engineering", year: "Year 4", photo: 47 },
+  { studentId: "RU1741/16", fullName: "Abebe Tadesse Girma", email: "abebe.tadesse@stu.ju.edu.et", department: "Software Engineering", year: "Year 4", photo: 12 },
+  { studentId: "RU2214/17", fullName: "Hanna Girma Desta", email: "hanna.girma@stu.ju.edu.et", department: "Computer Science", year: "Year 3", photo: 44 },
+  { studentId: "RU2318/17", fullName: "Yonas Alemu Bekele", email: "yonas.alemu@stu.ju.edu.et", department: "Computer Science", year: "Year 3", photo: 22 },
+  { studentId: "RU0987/15", fullName: "Meron Worku Hailu", email: "meron.worku@stu.ju.edu.et", department: "Electrical Engineering", year: "Year 5", photo: 45 },
+  { studentId: "RU1853/17", fullName: "Dawit Shiferaw Lemma", email: "dawit.shiferaw@stu.ju.edu.et", department: "Electrical Engineering", year: "Year 3", photo: 68 },
+  { studentId: "RU0412/18", fullName: "Tigist Abebe Wolde", email: "tigist.abebe@stu.ju.edu.et", department: "Civil Engineering", year: "Year 2", photo: 26 },
+  { studentId: "RU1560/16", fullName: "Samuel Bekele Tola", email: "samuel.bekele@stu.ju.edu.et", department: "Civil Engineering", year: "Year 4", photo: 15 },
+  { studentId: "RU0971/17", fullName: "Birhanu Mekonnen Assefa", email: "birhanu.mekonnen@stu.ju.edu.et", department: "Mechanical Engineering", year: "Year 3", photo: 33 },
+  { studentId: "RU2330/18", fullName: "Eden Tadesse Fikru", email: "eden.tadesse@stu.ju.edu.et", department: "Chemical Engineering", year: "Year 2", photo: 32 },
+  { studentId: "RU0608/16", fullName: "Girma Tesfaye Abara", email: "girma.tesfaye@stu.ju.edu.et", department: "Biomedical Engineering", year: "Year 4", photo: 59 },
+  { studentId: "RU1189/18", fullName: "Kebede Alemayehu Reta", email: "kebede.alemayehu@stu.ju.edu.et", department: "Architecture", year: "Year 2", photo: 5 },
 ];
 
 const ADMIN = {
-  fullName: "Registrar Administrator (Demo)",
+  fullName: "Registrar Administrator",
   email: "registrar-admin@ju.edu.et",
 };
 

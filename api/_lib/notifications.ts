@@ -97,7 +97,7 @@ export async function processPendingNotifications(
       "",
       row.body || "",
       "",
-      "— JU-SmartID, Jimma University (Jimma Institute of Technology) demonstration system",
+      "— JU-SmartID, Jimma University",
       "This is an automated message; please do not reply.",
     ].join("\n");
 

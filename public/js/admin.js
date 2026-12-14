@@ -3,7 +3,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 10;
-  var reqOffset = 0, stuOffset = 0, reqTotal = 0, stuTotal = 0;
+  var reqOffset = 0, stuOffset = 0, didOffset = 0, reqTotal = 0, stuTotal = 0, didTotal = 0;
 
   function el(tag, text, cls) {
     var n = document.createElement(tag);
@@ -13,7 +13,7 @@
   }
   function badge(status) {
     var done = ["completed", "payment_confirmed", "approved", "active", "sent"].indexOf(status) >= 0;
-    var bad = ["rejected", "suspended", "inactive"].indexOf(status) >= 0;
+    var bad = ["rejected", "suspended", "inactive", "deactivated", "expired"].indexOf(status) >= 0;
     return el("span", String(status).replace(/_/g, " "), "badge " + (done ? "done" : bad ? "" : "next"));
   }
   function showError(id, msg) { var b = $(id); b.textContent = msg; b.hidden = false; }
@@ -22,6 +22,17 @@
     var page = Math.floor(offset / PAGE) + 1;
     var pages = Math.max(1, Math.ceil(total / PAGE));
     return "Page " + page + " of " + pages + " (" + total + " total)";
+  }
+  function populateSelect(id, values, allLabel) {
+    var sel = $(id);
+    if (!sel) return;
+    var current = sel.value;
+    sel.textContent = "";
+    var all = el("option", allLabel); all.value = ""; sel.appendChild(all);
+    (values || []).forEach(function (v) {
+      var o = el("option", v); o.value = v; sel.appendChild(o);
+    });
+    sel.value = current;
   }
   async function api(path, opts) {
     var res = await fetch(path, Object.assign({ headers: { Accept: "application/json" } }, opts || {}));
@@ -47,10 +58,16 @@
   async function loadRequests() {
     var params = new URLSearchParams({ limit: String(PAGE), offset: String(reqOffset) });
     var q = $("req-q").value.trim(), st = $("req-status").value, rs = $("req-reason").value;
+    var dep = $("req-department") ? $("req-department").value : "";
+    var yr = $("req-year") ? $("req-year").value : "";
     if (q) params.set("q", q);
     if (st) params.set("status", st);
     if (rs) params.set("reason", rs);
+    if (dep) params.set("department", dep);
+    if (yr) params.set("year", yr);
     var data = await api("/api/admin/requests?" + params.toString());
+    populateSelect("req-department", data.departments, "All departments");
+    populateSelect("req-year", data.years, "All years");
     reqTotal = data.total;
     var tbody = $("requests-rows");
     tbody.textContent = "";
@@ -79,20 +96,16 @@
   async function loadStudents() {
     var params = new URLSearchParams({ limit: String(PAGE), offset: String(stuOffset) });
     var q = $("stu-q").value.trim(), dep = $("stu-department").value, st = $("stu-status").value;
+    var yr = $("stu-year") ? $("stu-year").value : "";
     if (q) params.set("q", q);
     if (dep) params.set("department", dep);
+    if (yr) params.set("year", yr);
     if (st) params.set("status", st);
     var data = await api("/api/admin/students?" + params.toString());
     stuTotal = data.total;
 
-    var sel = $("stu-department");
-    var current = sel.value;
-    sel.textContent = "";
-    var all = el("option", "All departments"); all.value = ""; sel.appendChild(all);
-    (data.departments || []).forEach(function (d) {
-      var o = el("option", d); o.value = d; sel.appendChild(o);
-    });
-    sel.value = current;
+    populateSelect("stu-department", data.departments, "All departments");
+    populateSelect("stu-year", data.years, "All years");
 
     var tbody = $("students-rows");
     tbody.textContent = "";
@@ -148,6 +161,64 @@
     await loadStats();
   }
 
+  function didSelectedIds() {
+    var ids = [];
+    var boxes = document.querySelectorAll("#did-rows input.did-check:checked");
+    for (var i = 0; i < boxes.length; i++) ids.push(Number(boxes[i].value));
+    return ids;
+  }
+  function didUpdateCount() {
+    var n = didSelectedIds().length;
+    $("did-selected-count").textContent = n + " selected";
+    $("did-bulk-btn").disabled = n === 0;
+  }
+
+  async function loadDigitalIds() {
+    if (!$("did-rows")) return;
+    var params = new URLSearchParams({ limit: String(PAGE), offset: String(didOffset) });
+    var q = $("did-q").value.trim(), st = $("did-status").value;
+    var dep = $("did-department").value, yr = $("did-year").value;
+    if (q) params.set("q", q);
+    if (st) params.set("status", st);
+    if (dep) params.set("department", dep);
+    if (yr) params.set("year", yr);
+    var data = await api("/api/admin/digital-ids?" + params.toString());
+    didTotal = data.total;
+    populateSelect("did-department", data.departments, "All departments");
+    populateSelect("did-year", data.years, "All years");
+
+    var tbody = $("did-rows");
+    tbody.textContent = "";
+    $("did-box").hidden = data.digitalIds.length === 0;
+    $("did-empty").hidden = data.digitalIds.length !== 0;
+    $("did-page-label").textContent = pageLabel(didOffset, didTotal);
+    $("did-prev").disabled = didOffset <= 0;
+    $("did-next").disabled = didOffset + PAGE >= didTotal;
+    $("did-select-all").checked = false;
+
+    data.digitalIds.forEach(function (d) {
+      var tr = el("tr");
+      var tdCheck = el("td");
+      var cb = el("input");
+      cb.type = "checkbox"; cb.className = "did-check"; cb.value = String(d.id);
+      cb.setAttribute("aria-label", "Select digital ID " + d.publicId);
+      if (d.status !== "active") cb.disabled = true;
+      cb.addEventListener("change", didUpdateCount);
+      tdCheck.appendChild(cb); tr.appendChild(tdCheck);
+      tr.appendChild(el("td", d.publicId, "mono"));
+      var tdStu = el("td");
+      tdStu.textContent = d.student.fullName + " (" + d.student.studentId + ")";
+      tr.appendChild(tdStu);
+      tr.appendChild(el("td", d.student.department));
+      tr.appendChild(el("td", d.student.academicYear));
+      var tdSt = el("td"); tdSt.appendChild(badge(d.status)); tr.appendChild(tdSt);
+      tr.appendChild(el("td", d.issuedAt));
+      tr.appendChild(el("td", d.expiresAt || "—"));
+      tbody.appendChild(tr);
+    });
+    didUpdateCount();
+  }
+
   async function loadNotifications() {
     if (!$("notif-rows")) return;
     var data = await api("/api/admin/notifications?limit=20");
@@ -190,6 +261,7 @@
       $("admin-body").hidden = false;
       await loadRequests();
       await loadStudents();
+      await loadDigitalIds();
       await loadNotifications();
     } catch (err) {
       $("admin-loading").hidden = true;
@@ -208,6 +280,45 @@
     $("req-next").addEventListener("click", function () { reqOffset += PAGE; loadRequests(); });
     $("stu-prev").addEventListener("click", function () { stuOffset = Math.max(0, stuOffset - PAGE); loadStudents(); });
     $("stu-next").addEventListener("click", function () { stuOffset += PAGE; loadStudents(); });
+    if ($("did-filter-form")) {
+      $("did-filter-form").addEventListener("submit", function (e) {
+        e.preventDefault(); didOffset = 0;
+        loadDigitalIds().catch(function (err) { showError("did-alert", err.message); });
+      });
+      $("did-prev").addEventListener("click", function () { didOffset = Math.max(0, didOffset - PAGE); loadDigitalIds(); });
+      $("did-next").addEventListener("click", function () { didOffset += PAGE; loadDigitalIds(); });
+      $("did-select-all").addEventListener("change", function () {
+        var on = this.checked;
+        var boxes = document.querySelectorAll("#did-rows input.did-check:not(:disabled)");
+        for (var i = 0; i < boxes.length; i++) boxes[i].checked = on;
+        didUpdateCount();
+      });
+      $("did-bulk-btn").addEventListener("click", async function () {
+        var ids = didSelectedIds();
+        if (ids.length === 0) return;
+        if (!window.confirm("Deactivate " + ids.length + " digital ID(s)? Their QR codes stop verifying immediately and the students are notified.")) return;
+        var btn = this;
+        btn.disabled = true;
+        hide("did-alert");
+        try {
+          var data = await api("/api/admin/digital-ids/deactivate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ ids: ids }),
+          });
+          var ok = $("page-success");
+          ok.textContent = "Deactivated " + data.deactivatedCount + " digital ID(s)." + (data.skippedCount ? " " + data.skippedCount + " skipped (not found or no longer active)." : "");
+          ok.hidden = false;
+          await loadDigitalIds();
+          await loadStats();
+        } catch (err) {
+          showError("did-alert", err.message);
+        } finally {
+          btn.disabled = false;
+          didUpdateCount();
+        }
+      });
+    }
     if ($("notif-refresh-btn")) {
       $("notif-refresh-btn").addEventListener("click", function () {
         loadNotifications().catch(function (err) { showError("notif-alert", err.message); });

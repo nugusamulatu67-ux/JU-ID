@@ -19,9 +19,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     sendJson(res, 200, {
       ok: true,
       app: "JU-SmartID",
-      institution: "Jimma University — Jimma Institute of Technology",
-      version: "1.1.0",
-      phase: 11,
+      institution: "Jimma University",
+      version: "1.2.0",
+      phase: 12,
       timestamp: new Date().toISOString(),
       database,
       env: {

@@ -6,8 +6,8 @@ import { internalError, methodNotAllowed, sendJson } from "../../_lib/http.js";
 /**
  * GET /api/admin/students (admin session required)
  * Searchable/filterable student list. Password hashes are NEVER selected.
- * Query: q (name/email/student ID), department, status, limit (≤100), offset.
- * Also returns the distinct department list for filter dropdowns.
+ * Query: q (name/email/student ID), department, year, status, limit (≤100), offset.
+ * Also returns the distinct department and academic-year lists for filter dropdowns.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   try {
@@ -21,6 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
     const q = String(req.query?.q || "").trim();
     const department = String(req.query?.department || "").trim();
+    const year = String(req.query?.year || "").trim();
     const status = String(req.query?.status || "").trim();
     const limit = Math.min(100, Math.max(1, Number(req.query?.limit || 20) || 20));
     const offset = Math.max(0, Number(req.query?.offset || 0) || 0);
@@ -32,10 +33,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       args.push(`%${q}%`, `%${q}%`, `%${q}%`);
     }
     if (department) { where.push("department = ?"); args.push(department); }
+    if (year) { where.push("academic_year = ?"); args.push(year); }
     if (["active", "suspended", "inactive"].includes(status)) { where.push("status = ?"); args.push(status); }
     const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
 
-    const [totalRow, rows, deptRows] = await Promise.all([
+    const [totalRow, rows, deptRows, yearRows] = await Promise.all([
       db.execute({ sql: `SELECT COUNT(*) AS c FROM students ${whereSql}`, args }),
       db.execute({
         sql: `SELECT id, student_id, full_name, email, department, academic_year, profile_photo_url, status, created_at
@@ -43,6 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         args: [...args, limit, offset],
       }),
       db.execute("SELECT DISTINCT department FROM students ORDER BY department ASC"),
+      db.execute("SELECT DISTINCT academic_year FROM students ORDER BY academic_year ASC"),
     ]);
 
     sendJson(res, 200, {
@@ -51,6 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       limit,
       offset,
       departments: deptRows.rows.map((r) => String(r.department)),
+      years: yearRows.rows.map((r) => String(r.academic_year)),
       students: rows.rows.map((s) => ({
         id: Number(s.id),
         studentId: String(s.student_id),

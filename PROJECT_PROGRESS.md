@@ -295,6 +295,32 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 12 — University-wide branding, EC student IDs, unified login, filters, bulk deactivation & dashboard card
+
+**Objective:** User feedback round: (1) filter by department + year, (2) deactivate multiple digital IDs at once, (3) student IDs in `RU<serial>/<EC enrollment year>` format everywhere, (4) reformat the digital ID like the provided reference image in `public/img/`, (5) show the digital ID on the student dashboard, (6) remove System status from home, (7) one general login identifying user type from email+password, (8) remove “Jimma Institute of Technology” — JU only.
+
+**Image limitation (item 4):** the model cannot view images, so `Jimma University Digital ID Card.png` (1672×941) could not be inspected visually. Its palette was sampled programmatically (dominant `#014083` deep blue + white) and the card rebuilt as a light physical-ID design matching that palette: deep-blue gradient band with JU logo + “JIMMA UNIVERSITY / Digital Student Identification Card”, green rule, photo/initials panel, labelled field grid (name, student ID, department, academic year, card number, issued→expires), QR panel, registrar footer strip. The 1.7 MB reference PNG is gitignored (local reference only, not deployed). **Follow-up:** user to describe any layout/text specifics of the reference to fine-tune.
+
+**Student ID format (item 3):** `RU` + serial among that year's enrolments + `/` + 2-digit Ethiopian-calendar enrollment year (current EC year 2019 → Year 5 `/15`, Year 4 `/16`, Year 3 `/17`, Year 2 `/18`). Seed data regenerated with explicit IDs (Selam `RU1729/16`, …), live Turso reseeded via the idempotent upsert (also drops “(Demo)” from the admin display name), and every test expectation updated. IDs flow from the DB, so profile, admin lists/search, card, and public verification all show the new format.
+
+**Unified login (item 7):** `POST /api/auth/login` accepts omitted `role` (tries students, then administrators; correct-password-on-inactive still surfaces 403; explicit role still honored). `/login.html` is the single general sign-in (no role tabs/links); `/admin-login.html` is now a redirect stub; the auth guard always redirects to `/login.html`; home nav has one “Sign in”. Post-login routing uses the returned `actorType`. Tests gained unified-login student/admin/wrong-password/invalid-role checks.
+
+**Filters (item 1):** `year` filter added to `GET /api/admin/students` (with `years` list); `department`+`year` added to `GET /api/admin/requests` (with both lists + `academicYear` in the student summary). UI selects added and populated on both admin tables; tests assert inclusive/exclusive dept+year filtering.
+
+**Bulk deactivation (item 2):** new `GET /api/admin/digital-ids` (q/status/department/year filters, joined student, effective expired status) and `POST /api/admin/digital-ids/deactivate {ids[]}` (≤100, per-ID transaction via the shared lib, students notified, skipped reported). Admin page gained a Digital IDs section with row checkboxes, select-all, deactivation confirm, and result reporting. Phase 8 tests gained list/bulk/RBAC/empty-batch checks (1 deactivated + 1 skipped, verify → deactivated).
+
+**Dashboard card (item 5):** `GET /api/student/dashboard` now returns the active ID with `qrPayload`/`qrDataUrl` (expired actives excluded); the dashboard renders the full v2 card inline when one exists.
+
+**Home (item 6):** System status section, nav link, and `public/js/app.js` removed (health endpoint retained for ops/tests).
+
+**JiT removal (item 8):** footers, brand subs, metas, hero eyebrow, card title, health `institution`, and email/notification signatures now say Jimma University only (historical phase entries in this log retain the old wording as history).
+
+**Files:** new `api/_handlers/admin/digital-ids.ts`, `api/_handlers/admin/digital-ids/bulk-deactivate.ts`; modified login/dashboard/admin handlers, router, dev-server, auth lib untouched; `public/{index,login,digital-id,dashboard,admin,admin-login}.html`, `public/js/{login,auth,admin,dashboard,digital-id}.js`, `public/css/main.css`, `public/js/app.js` (deleted); seed + tests (auth/dashboard/admin/digital-id/health/e2e); health 1.2.0/phase 12; `.gitignore` (reference PNG).
+
+**Status:** ✅ Complete — all 9 suites pass (incl. new unified-login, filter, bulk, dashboard-QR checks), typecheck clean, secret scan clean, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -309,3 +335,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 9 | Email notifications, end-to-end testing, security checks | ✅ Complete |
 | 10 | Vercel deployment walkthrough & demo prep | ✅ Complete — live at ju-smartid.vercel.app |
 | 11 | JU logo, official wording, UI polish, per-request verification, name lock, track-page bug fix | ✅ Complete |
+| 12 | JU-only branding, RU<serial>/<EC year> student IDs, unified login, dept/year filters, bulk ID deactivation, dashboard card, EC card redesign | ✅ Complete |

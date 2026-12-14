@@ -4,10 +4,13 @@ import { internalError, methodNotAllowed, readJsonBody, sendJson } from "../../_
 import { createSession, getActor, setSessionCookie } from "../../_lib/session.js";
 
 /**
- * POST /api/auth/login  { role: "student"|"admin", email, password }
- * Student and admin portals are separate: credentials are only accepted
- * against the table matching `role`. On success sets an HttpOnly session
- * cookie and returns the public actor profile (never the password hash).
+ * POST /api/auth/login  { email, password, role? }
+ * One general sign-in: when `role` is omitted the account type is identified
+ * from the credentials (student table first, then administrators). An
+ * explicit role ("student"|"admin") is still accepted for API compatibility
+ * and restricts the lookup to that table. On success sets an HttpOnly
+ * session cookie and returns the public actor profile (with actorType, so
+ * the UI can route students/admins to their dashboards).
  */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   try {
@@ -28,8 +31,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const email = typeof body.email === "string" ? body.email : "";
     const password = typeof body.password === "string" ? body.password : "";
 
-    if (role !== "student" && role !== "admin") {
-      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student' or 'admin'." } });
+    if (role !== undefined && role !== "student" && role !== "admin") {
+      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student' or 'admin' when provided." } });
       return;
     }
     if (!isValidEmail(email.trim())) {
@@ -41,7 +44,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     }
 
-    const result = await authenticate(req, role, email, password);
+    // Identify the account type from the credentials when no role is given:
+    // students first, then administrators. A correct password on a
+    // non-active account surfaces immediately (403) instead of falling through.
+    let actorType: "student" | "admin";
+    let result: Awaited<ReturnType<typeof authenticate>>;
+    if (role === "student" || role === "admin") {
+      actorType = role;
+      result = await authenticate(req, role, email, password);
+    } else {
+      const asStudent = await authenticate(req, "student", email, password);
+      if (asStudent.ok || asStudent.reason === "inactive") {
+        actorType = "student";
+        result = asStudent;
+      } else {
+        const asAdmin = await authenticate(req, "admin", email, password);
+        actorType = "admin";
+        // Prefer a lockout signal from either table over a plain mismatch.
+        result = asAdmin.ok || asAdmin.reason !== "invalid_credentials" || asStudent.reason !== "locked_out"
+          ? asAdmin
+          : asStudent;
+      }
+    }
     if (!result.ok) {
       if (result.reason === "locked_out") {
         sendJson(res, 429, { ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: "Too many failed attempts. Try again in a few minutes." } });
@@ -53,7 +77,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     }
 
-    const token = await createSession(role, result.actorId);
+    const token = await createSession(actorType, result.actorId);
     setSessionCookie(res, token);
 
     // Re-read the actor through the normal session path for the response body.

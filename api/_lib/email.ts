@@ -52,6 +52,6 @@ export function otpEmailText(fullName: string, code: string, expiresMinutes: num
     `It expires in ${expiresMinutes} minutes and can be used once.`,
     "If you did not request this code, ignore this email — your account stays unverified.",
     "",
-    "— JU-SmartID, Jimma University (Jimma Institute of Technology) demonstration system",
+    "— JU-SmartID, Jimma University",
   ].join("\n");
 }

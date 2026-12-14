@@ -12,7 +12,7 @@
     <div class="header-inner">
       <a class="brand" href="/">
         <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
-        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Jimma Institute of Technology</span></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Jimma University</span></span>
       </a>
       <div class="topbar-actions">
         <span id="who-name" aria-live="polite"></span>
@@ -28,27 +28,36 @@
     <div class="alert error" id="page-alert" role="alert" hidden></div>
 
     <div id="card-view" hidden>
-      <section class="id-card" id="id-card" aria-labelledby="card-title">
-        <img class="id-photo" id="c-photo" alt="Student profile photo" hidden>
-        <div class="id-initials" id="c-initials" aria-hidden="true">?</div>
-        <div class="id-head">
-          <img class="id-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()">
-          <span class="eyebrow" id="card-title">Jimma University — JiT</span>
-          <p class="id-name" id="c-name">—</p>
-          <p class="id-meta" id="c-student-id">—</p>
-          <p class="id-meta" id="c-department">—</p>
-          <p class="id-meta" id="c-year">—</p>
-          <p style="margin:0.8rem 0 0">
-            <span class="badge done" id="c-status">active</span>
-          </p>
-          <p class="id-meta mono" id="c-public-id" style="margin-top:0.6rem">—</p>
-          <p class="id-meta" id="c-dates" style="font-size:0.88rem">—</p>
+      <article class="id-card-v2" id="id-card" aria-labelledby="card-title">
+        <div class="idc-band">
+          <img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()">
+          <div>
+            <p class="idc-uni" id="card-title">JIMMA UNIVERSITY</p>
+            <p class="idc-sub">Digital Student Identification Card</p>
+          </div>
+          <span class="badge done" id="c-status">active</span>
         </div>
-        <div class="id-qr-box" id="qr-box">
-          <img id="c-qr" alt="QR code linking to the public verification page" hidden>
-          <p class="qr-caption" id="qr-caption">Present this QR code for verification.</p>
+        <div class="idc-body">
+          <img class="idc-photo" id="c-photo" alt="Student profile photo" hidden>
+          <div class="idc-initials-v2" id="c-initials" aria-hidden="true">?</div>
+          <dl class="idc-fields">
+            <div><dt>Full name</dt><dd class="idc-name-val" id="c-name">—</dd></div>
+            <div><dt>Student ID</dt><dd id="c-student-id">—</dd></div>
+            <div><dt>Department</dt><dd id="c-department">—</dd></div>
+            <div><dt>Academic year</dt><dd id="c-year">—</dd></div>
+            <div><dt>Card number</dt><dd class="mono" id="c-public-id">—</dd></div>
+            <div><dt>Issued / Expires</dt><dd id="c-dates">—</dd></div>
+          </dl>
+          <div class="idc-qr" id="qr-box">
+            <img id="c-qr" alt="QR code linking to the public verification page" hidden>
+            <p id="qr-caption">Scan to verify</p>
+          </div>
         </div>
-      </section>
+        <div class="idc-foot">
+          <span>Jimma University &middot; Registrar &amp; Student Services</span>
+          <span>Verify at <span class="mono">ju-smartid.vercel.app/verify-id.html</span></span>
+        </div>
+      </article>
 
       <section class="card" style="margin-top:1rem" aria-labelledby="verify-link-title">
         <h2 id="verify-link-title" style="color:var(--ju-deep-blue); margin-top:0">Public verification link</h2>
@@ -77,7 +86,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
       <span>Registrar &amp; Student Services</span>
     </div>
   </footer>

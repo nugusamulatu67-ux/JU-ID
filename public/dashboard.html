@@ -55,6 +55,41 @@
         </div>
       </section>
 
+      <section class="card" id="dash-digital-section" style="margin-top:1rem" aria-labelledby="dash-digital-title" hidden>
+        <h2 id="dash-digital-title" style="color:var(--ju-deep-blue); margin-top:0">My digital ID</h2>
+        <article class="id-card-v2" id="dash-id-card" aria-label="Your active digital ID card">
+          <div class="idc-band">
+            <img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()">
+            <div>
+              <p class="idc-uni">JIMMA UNIVERSITY</p>
+              <p class="idc-sub">Digital Student Identification Card</p>
+            </div>
+            <span class="badge done" id="dc-status">active</span>
+          </div>
+          <div class="idc-body">
+            <img class="idc-photo" id="dc-photo" alt="Student profile photo" hidden>
+            <div class="idc-initials-v2" id="dc-initials" aria-hidden="true">?</div>
+            <dl class="idc-fields">
+              <div><dt>Full name</dt><dd class="idc-name-val" id="dc-name">—</dd></div>
+              <div><dt>Student ID</dt><dd id="dc-student-id">—</dd></div>
+              <div><dt>Department</dt><dd id="dc-department">—</dd></div>
+              <div><dt>Academic year</dt><dd id="dc-year">—</dd></div>
+              <div><dt>Card number</dt><dd class="mono" id="dc-public-id">—</dd></div>
+              <div><dt>Issued / Expires</dt><dd id="dc-dates">—</dd></div>
+            </dl>
+            <div class="idc-qr">
+              <img id="dc-qr" alt="QR code linking to the public verification page" hidden>
+              <p>Scan to verify</p>
+            </div>
+          </div>
+          <div class="idc-foot">
+            <span>Jimma University &middot; Registrar &amp; Student Services</span>
+            <span>Verify at <span class="mono">ju-smartid.vercel.app/verify-id.html</span></span>
+          </div>
+        </article>
+        <p style="color:var(--text-muted); margin-bottom:0">Present this QR code for verification. <a href="/digital-id.html">Open the full digital ID page</a> for the verification link and card status details.</p>
+      </section>
+
       <section class="card" style="margin-top:1rem" aria-labelledby="profile-title">
         <h2 id="profile-title" style="color:var(--ju-deep-blue); margin-top:0">My profile</h2>
         <div style="display:flex; gap:1.25rem; flex-wrap:wrap; align-items:flex-start">
@@ -98,7 +133,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
       <span>Registrar &amp; Student Services</span>
     </div>
   </footer>

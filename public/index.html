@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="JU-SmartID — Smart digital student ID replacement and QR verification platform for Jimma University, Jimma Institute of Technology.">
+  <meta name="description" content="JU-SmartID — Smart digital student ID replacement and QR verification platform for Jimma University.">
   <title>JU-SmartID — Jimma University Digital Student ID</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/css/main.css">
@@ -15,21 +15,19 @@
         <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
         <span>
           <span class="brand-name">JU-SmartID</span><br>
-          <span class="brand-sub">Jimma University &middot; Jimma Institute of Technology</span>
+          <span class="brand-sub">Jimma University</span>
         </span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#how-it-works">How it works</a>
-        <a href="#system-status">System status</a>
-        <a href="/login.html">Student login</a>
-        <a href="/admin-login.html">Admin login</a>
+        <a href="/login.html">Sign in</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero" aria-labelledby="page-title">
-      <span class="eyebrow">Jimma University &middot; Jimma Institute of Technology</span>
+      <span class="eyebrow">Jimma University</span>
       <h1 id="page-title">Your student ID, replaced and verified digitally.</h1>
       <p>
         JU-SmartID lets Jimma University students request a replacement for a lost, stolen, or damaged
@@ -48,7 +46,7 @@
       <div class="grid">
         <article class="card">
           <h3>1. Sign in securely</h3>
-          <p>Students and administrators sign in through separate, role-protected interfaces backed by server-side sessions.</p>
+          <p>Everyone signs in with their university email and password — the system identifies the account type and opens the right workspace.</p>
         </article>
         <article class="card">
           <h3>2. Verify identity</h3>
@@ -65,32 +63,13 @@
       </div>
     </section>
 
-    <section id="system-status" aria-labelledby="status-title">
-      <h2 class="section-title" id="status-title">System status</h2>
-      <div class="card">
-        <p style="margin-top:0">
-          Live availability check for the JU-SmartID platform (<span class="mono">GET /api/health</span>):
-        </p>
-        <button class="btn" id="check-health" type="button">Re-check API status</button>
-        <div class="status-box" role="status" aria-live="polite">
-          <p class="status-line">
-            <span class="dot" id="health-dot" aria-hidden="true"></span>
-            <span id="health-line">Checking API…</span>
-          </p>
-          <pre class="detail mono" id="health-detail">Waiting for the API response…</pre>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
       <span>Registrar &amp; Student Services</span>
     </div>
   </footer>
-
-  <script src="/js/app.js" defer></script>
 </body>
 </html>

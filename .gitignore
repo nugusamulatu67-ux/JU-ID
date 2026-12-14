@@ -28,3 +28,6 @@ database/local.db-*
 # Locally stored demo payment receipts (production uses Vercel Blob)
 uploads/
 
+# Local design reference image (not part of the deployed site)
+public/img/Jimma University Digital ID Card.png
+

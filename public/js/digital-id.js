@@ -38,12 +38,12 @@
 
       $("card-view").hidden = false;
       $("c-name").textContent = p.fullName;
-      $("c-student-id").textContent = "Student ID: " + p.studentId;
+      $("c-student-id").textContent = p.studentId;
       $("c-department").textContent = p.department;
       $("c-year").textContent = p.academicYear;
       $("c-status").textContent = d.status;
       $("c-public-id").textContent = d.publicId;
-      $("c-dates").textContent = "Issued " + d.issuedAt + (d.expiresAt ? " · Expires " + d.expiresAt : "");
+      $("c-dates").textContent = d.issuedAt + (d.expiresAt ? " → " + d.expiresAt : "");
       $("c-initials").textContent = initials(p.fullName);
 
       var img = $("c-photo");

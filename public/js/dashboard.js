@@ -47,6 +47,31 @@
       text("stat-digital-note", "Status: " + data.activeDigitalId.status);
     }
 
+    /* Show the digital ID card itself right on the dashboard. */
+    var dc = data.activeDigitalId;
+    var dcSection = $("dash-digital-section");
+    if (dc && dc.qrDataUrl) {
+      text("dc-name", p.fullName);
+      text("dc-student-id", p.studentId);
+      text("dc-department", p.department);
+      text("dc-year", p.academicYear);
+      text("dc-status", dc.status);
+      text("dc-public-id", dc.publicId);
+      text("dc-dates", dc.issuedAt + (dc.expiresAt ? " → " + dc.expiresAt : ""));
+      var dimg = $("dc-photo");
+      if (p.profilePhotoUrl) {
+        dimg.src = p.profilePhotoUrl; dimg.hidden = false; $("dc-initials").hidden = true;
+      } else {
+        dimg.hidden = true; $("dc-initials").hidden = false;
+        $("dc-initials").textContent = p.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join("") || "?";
+      }
+      var dqr = $("dc-qr");
+      dqr.src = dc.qrDataUrl; dqr.hidden = false;
+      dcSection.hidden = false;
+    } else {
+      dcSection.hidden = true;
+    }
+
     text("stat-payments", data.paymentsPending + " payment(s) under review");
     text("stat-notifications", data.notificationsPending + " pending notification(s)");
 

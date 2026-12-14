@@ -21,6 +21,8 @@ import adminPaymentReview from "../dist/api/_handlers/admin/requests/[id]/paymen
 import adminTransition from "../dist/api/_handlers/admin/requests/[id]/transition.js";
 import adminIssueDigitalId from "../dist/api/_handlers/admin/requests/[id]/issue-digital-id.js";
 import adminDeactivateDigitalId from "../dist/api/_handlers/admin/digital-ids/[id]/deactivate.js";
+import adminDigitalIds from "../dist/api/_handlers/admin/digital-ids.js";
+import adminBulkDeactivateDigitalIds from "../dist/api/_handlers/admin/digital-ids/bulk-deactivate.js";
 import verifyDigitalId from "../dist/api/_handlers/verify/[publicId].js";
 
 const SELAM = "selam.tesfaye@stu.ju.edu.et";
@@ -165,6 +167,7 @@ try {
 
   res = await call(studentDashboard, { method: "GET", headers: S });
   check("student dashboard shows activeDigitalId", res.body?.activeDigitalId?.publicId === publicId1);
+  check("dashboard digital ID carries QR payload + PNG (card on dashboard)", typeof res.body?.activeDigitalId?.qrPayload === "string" && res.body.activeDigitalId.qrPayload.includes(`/verify-id.html?id=${publicId1}&t=`) && String(res.body?.activeDigitalId?.qrDataUrl || "").startsWith("data:image/png;base64,"));
 
   res = await call(adminRequestDetail, { method: "GET", headers: ADM, query: { id: String(requestId) } });
   check("admin detail includes linked digitalId", res.body?.digitalId?.publicId === publicId1 && res.body?.digitalId?.status === "active");
@@ -172,7 +175,7 @@ try {
   // --- Public verification outcomes ------------------------------------------
   const verify = (id2, t) => call(verifyDigitalId, { method: "GET", query: { publicId: id2, t } });
   res = await verify(publicId1, token1);
-  check("verify valid token -> valid + card fields", res.statusCode === 200 && res.body?.valid === true && res.body?.student?.studentId === "JIT/2022/011" && res.body?.student?.department, JSON.stringify(res.body?.student));
+  check("verify valid token -> valid + card fields", res.statusCode === 200 && res.body?.valid === true && res.body?.student?.studentId === "RU1729/16" && res.body?.student?.department, JSON.stringify(res.body?.student));
   check("verify response leaks no email/phone/hash", !JSON.stringify(res.body).includes(SELAM) && !JSON.stringify(res.body).includes(String(hashRow.verification_token_hash)) && !JSON.stringify(res.body).includes("911223344"));
   res = await verify(publicId1, token2);
   check("tampered token -> invalid_token", res.body?.valid === false && res.body?.reason === "invalid_token");
@@ -240,6 +243,20 @@ try {
   check("reactivate Selam -> 200", res.statusCode === 200);
   res = await verify(publicId3, token3);
   check("reactivated student verify -> valid again", res.body?.valid === true);
+
+  // --- Admin digital-ID list + bulk deactivation ------------------------------
+  res = await call(adminDigitalIds, { method: "GET", headers: ADM, query: { status: "active", department: "Software Engineering", year: "Year 4" } });
+  check("admin digital-ids list w/ dept+year filters contains active ID", res.statusCode === 200 && res.body?.digitalIds?.some((d) => d.publicId === publicId3 && d.student.studentId === "RU1729/16") && Array.isArray(res.body.departments) && Array.isArray(res.body.years), JSON.stringify(res.body?.digitalIds?.map((d) => d.publicId)));
+  res = await call(adminDigitalIds, { method: "GET", headers: S });
+  check("student on admin digital-ids list -> 403", res.statusCode === 403);
+  res = await call(adminBulkDeactivateDigitalIds, { method: "POST", headers: S, body: { ids: [digitalId3Row] } });
+  check("student bulk deactivate -> 403", res.statusCode === 403);
+  res = await call(adminBulkDeactivateDigitalIds, { method: "POST", headers: ADM, body: { ids: [] } });
+  check("bulk deactivate empty ids -> 400", res.statusCode === 400);
+  res = await call(adminBulkDeactivateDigitalIds, { method: "POST", headers: ADM, body: { ids: [digitalId3Row, 999999] } });
+  check("bulk deactivate -> 1 deactivated + 1 skipped", res.statusCode === 200 && res.body?.deactivatedCount === 1 && res.body?.skippedCount === 1 && res.body?.deactivated?.[0]?.publicId === publicId3, JSON.stringify(res.body));
+  res = await verify(publicId3, token3);
+  check("bulk-deactivated ID verify -> deactivated", res.body?.valid === false && res.body?.reason === "deactivated");
 
   const notif = (await db.execute({
     sql: "SELECT COUNT(*) AS c FROM notifications WHERE student_ref = ? AND type = 'id_ready'",

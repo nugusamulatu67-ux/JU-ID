@@ -85,16 +85,16 @@ async function main(): Promise<void> {
   console.log("\n== Constraint enforcement (rolled-back negative tests) ==");
   await expectConstraintFail(db, "duplicate student email rejected (UNIQUE)", async (tx) => {
     await tx.execute({
-      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash) VALUES ('JIT/2999/999','Dup','dup@stu.ju.edu.et','X','Year 1','x')",
+      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash) VALUES ('RU9999/99','Dup','dup@stu.ju.edu.et','X','Year 1','x')",
     });
     await tx.execute({
-      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash) VALUES ('JIT/2999/998','Dup2',?, 'X','Year 1','x')",
+      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash) VALUES ('RU9998/99','Dup2',?, 'X','Year 1','x')",
       args: [String(firstStudent.rows[0].email)],
     });
   });
   await expectConstraintFail(db, "invalid student status rejected (CHECK)", async (tx) => {
     await tx.execute({
-      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash, status) VALUES ('JIT/2999/997','Bad','bad@stu.ju.edu.et','X','Year 1','x','expelled')",
+      sql: "INSERT INTO students (student_id, full_name, email, department, academic_year, password_hash, status) VALUES ('RU9997/99','Bad','bad@stu.ju.edu.et','X','Year 1','x','expelled')",
     });
   });
   await expectConstraintFail(db, "session for nonexistent student rejected (FK)", async (tx) => {

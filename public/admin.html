@@ -69,6 +69,8 @@
               <option value="damaged">Damaged</option>
             </select>
           </div>
+          <div class="field"><label for="req-department">Department</label><select id="req-department"><option value="">All departments</option></select></div>
+          <div class="field"><label for="req-year">Academic year</label><select id="req-year"><option value="">All years</option></select></div>
           <button class="btn" type="submit">Filter</button>
         </form>
         <p id="requests-empty" style="color:var(--text-muted)" hidden>No requests match these filters.</p>
@@ -88,8 +90,9 @@
       <section class="card" style="margin-top:1.25rem" aria-labelledby="students-title">
         <h2 id="students-title">Students</h2>
         <form class="filter-row" id="stu-filter-form">
-          <div class="field"><label for="stu-q">Search (name, email, student ID)</label><input id="stu-q" type="search" placeholder="e.g. Selam or JIT/2022"></div>
+          <div class="field"><label for="stu-q">Search (name, email, student ID)</label><input id="stu-q" type="search" placeholder="e.g. Selam or RU1729"></div>
           <div class="field"><label for="stu-department">Department</label><select id="stu-department"><option value="">All departments</option></select></div>
+          <div class="field"><label for="stu-year">Academic year</label><select id="stu-year"><option value="">All years</option></select></div>
           <div class="field"><label for="stu-status">Account status</label>
             <select id="stu-status">
               <option value="">All statuses</option>
@@ -115,6 +118,42 @@
         </div>
       </section>
 
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="digital-title">
+        <h2 id="digital-title">Digital IDs</h2>
+        <p style="color:var(--text-muted)">Every issued digital ID. Tick any number of active cards and deactivate them together — deactivation is immediate, the QR code stops verifying, and each student is notified.</p>
+        <form class="filter-row" id="did-filter-form">
+          <div class="field"><label for="did-q">Search (card no., name, student ID, email)</label><input id="did-q" type="search" placeholder="e.g. JU-ID or Selam"></div>
+          <div class="field"><label for="did-status">Card status</label>
+            <select id="did-status">
+              <option value="active">Active only</option>
+              <option value="">All statuses</option>
+              <option value="deactivated">Deactivated</option>
+              <option value="replaced">Replaced</option>
+            </select>
+          </div>
+          <div class="field"><label for="did-department">Department</label><select id="did-department"><option value="">All departments</option></select></div>
+          <div class="field"><label for="did-year">Academic year</label><select id="did-year"><option value="">All years</option></select></div>
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <div class="row-actions" style="margin-bottom:1rem">
+          <button class="btn small" id="did-bulk-btn" type="button">Deactivate selected</button>
+          <span id="did-selected-count" style="color:var(--text-muted)">0 selected</span>
+        </div>
+        <div class="alert error" id="did-alert" role="alert" hidden></div>
+        <p id="did-empty" style="color:var(--text-muted)" hidden>No digital IDs match these filters.</p>
+        <div class="table-wrap" id="did-box" hidden>
+          <table>
+            <thead><tr><th><input type="checkbox" id="did-select-all" aria-label="Select all active digital IDs on this page"></th><th>Card no.</th><th>Student</th><th>Department</th><th>Year</th><th>Status</th><th>Issued</th><th>Expires</th></tr></thead>
+            <tbody id="did-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn secondary small" id="did-prev" type="button">Previous</button>
+          <span id="did-page-label">Page 1</span>
+          <button class="btn secondary small" id="did-next" type="button">Next</button>
+        </div>
+      </section>
+
       <section class="card" style="margin-top:1.25rem" aria-labelledby="notif-title">
         <h2 id="notif-title">Email notifications</h2>
         <p style="color:var(--text-muted)">Delivery queue: <strong id="notif-pending">–</strong> pending &middot; <strong id="notif-failed">–</strong> failed.
@@ -137,7 +176,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
       <span>Registrar &amp; Student Services</span>
     </div>
   </footer>
