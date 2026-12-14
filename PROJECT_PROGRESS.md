@@ -338,6 +338,22 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 14 — Clean card body (campus backdrop removed) + professional README
+
+**Objective:** User feedback: the faded campus/clock-tower background behind the digital ID distracts from the content — remove it and restructure the card body cleanly; also rewrite the GitHub README as a professional product document (not a phase log) with the live site link.
+
+**Implementation:**
+- Removed the inline-SVG campus silhouette (`.idc-bg`) from both `public/digital-id.html` and the dashboard card in `public/dashboard.html`; deleted the `.idc-bg` CSS rule.
+- Restructured `.idc-main` to a clean solid white body: larger padding/gap, fields vertically centered with hairline dividers between Name/Program/ID No, subtle shadow under the QR container. Header/footer unchanged.
+- Rewrote `README.md` professionally: live-site link + badges up top, features (student/admin/public verification), how-it-works, tech stack, project structure, quick start, env vars, API overview, testing, deployment, security — no phase-by-phase history. Removed stale JiT/hackathon wording from `package.json` description.
+- Health bumped to 1.4.0 / phase 14 (+ health/e2e test expectations).
+
+**Files:** `public/css/main.css`, `public/digital-id.html`, `public/dashboard.html`, `README.md`, `package.json`, health + docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -354,3 +370,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 11 | JU logo, official wording, UI polish, per-request verification, name lock, track-page bug fix | ✅ Complete |
 | 12 | JU-only branding, RU<serial>/<EC year> student IDs, unified login, dept/year filters, bulk ID deactivation, dashboard card, EC card redesign | ✅ Complete |
 | 13 | Digital ID card reformatted to JU reference design (16:9 navy/gold, campus backdrop, footer metadata) | ✅ Complete |
+| 14 | Campus backdrop removed from ID card (clean white body) + professional README with live link | ✅ Complete |

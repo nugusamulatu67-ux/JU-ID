@@ -299,11 +299,11 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* --- Digital ID card v3: JU landscape card (navy/gold, campus backdrop) --- */
+/* --- Digital ID card v3: JU landscape card (navy/gold header, clean white body) --- */
 .id-card-v2 {
   position: relative; display: flex; flex-direction: column;
   aspect-ratio: 16 / 9; width: 100%; max-width: 980px;
-  background: #eef4fb; border: 2px solid #014083; border-radius: 18px; overflow: hidden;
+  background: #fff; border: 2px solid #014083; border-radius: 18px; overflow: hidden;
   box-shadow: 0 22px 50px rgba(0, 32, 66, 0.35);
   font-family: inherit;
 }
@@ -331,13 +331,10 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
 .idc-uni { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; color: #fff; }
 .idc-sub { margin: 0.2rem 0 0; color: #bcd8f2; letter-spacing: 0.08em; font-size: 0.85rem; text-transform: uppercase; }
 .idc-main {
-  position: relative; flex: 1 1 auto; display: flex; align-items: center; gap: 1.3rem;
-  padding: 1rem 1.5rem; overflow: hidden;
-  background: linear-gradient(180deg, #f4f9fd, #e3eef8);
+  flex: 1 1 auto; display: flex; align-items: center; gap: 1.6rem;
+  padding: 1.25rem 1.75rem; background: #fff;
 }
-.idc-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
-.idc-main > * { position: relative; z-index: 1; }
-.idc-photo-col { flex: 0 0 auto; border-left: none; }
+.idc-photo-col { flex: 0 0 auto; }
 .idc-photo { width: 118px; height: 148px; object-fit: cover; border-radius: 10px; border: 3px solid #014083; display: block; background: #dbe9f6; }
 .idc-initials-v2 {
   width: 118px; height: 148px; border-radius: 10px; border: 3px solid #014083;
@@ -345,13 +342,15 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
   background: linear-gradient(150deg, var(--ju-science-blue), #012a5c);
 }
 .idc-vdiv2 { width: 3px; align-self: stretch; background: #014083; border-radius: 2px; flex: 0 0 auto; opacity: 0.85; }
-.idc-fields { flex: 1; min-width: 200px; margin: 0; display: flex; flex-direction: column; gap: 1.05rem; }
+.idc-fields { flex: 1; min-width: 200px; margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; }
+.idc-field { padding: 0.45rem 0; }
+.idc-field:not(:last-child) { border-bottom: 1px solid #e3eef8; }
 .idc-field dt { font-size: 0.95rem; font-weight: 700; color: #0067B8; letter-spacing: 0.04em; }
 .idc-field dd { margin: 0.1rem 0 0; font-size: 1.35rem; font-weight: 800; color: #111; overflow-wrap: anywhere; }
 .idc-field dd.idc-year-sub { font-size: 0.85rem; font-weight: 600; color: #5b7186; margin-top: 0.05rem; }
 .idc-qr {
   flex: 0 0 auto; background: #fff; border: 3px solid #014083; border-radius: 12px;
-  padding: 8px; text-align: center;
+  padding: 8px; text-align: center; box-shadow: 0 4px 14px rgba(1, 64, 131, 0.12);
 }
 .idc-qr img { width: 142px; height: 142px; display: block; }
 .idc-qr p { margin: 0.4rem 0 0; font-size: 0.72rem; color: var(--text-muted); }

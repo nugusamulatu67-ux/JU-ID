@@ -2,7 +2,7 @@
   "name": "ju-smartid",
   "version": "0.1.0",
   "private": true,
-  "description": "JU-SmartID — Smart digital student ID replacement and verification platform for Jimma University (Jimma Institute of Technology). Hackathon demonstration prototype.",
+  "description": "JU-SmartID — Smart digital student ID replacement and QR verification platform for Jimma University.",
   "type": "module",
   "engines": {
     "node": ">=20"
