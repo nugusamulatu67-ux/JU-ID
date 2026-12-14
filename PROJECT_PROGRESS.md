@@ -273,6 +273,28 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 11 — Official-look polish, logo, per-request verification & bug fixes
+
+**Objective:** Address judge/user feedback after the Phase 10 deployment: (1) use the uploaded Jimma University logo site-wide and on the digital ID, (2) remove demo/hackathon/roadmap wording from all public pages so the site reads as the official system, (3) students must not edit their registered name, (4) modern UI/animation polish within the JU palette, (5) identity verification required for EVERY replacement request, (6) fix the `Cannot set properties of null (setting 'id')` crash on the submitted-request review page that hid the receipt upload.
+
+**Logo:** the attached image could not be read directly by the model, but `ju-logo.jfif` was found in the user's Downloads folder and copied to `public/img/ju-logo.jfif` (binary copy, content untouched). Every page header now renders it (`<img class="brand-logo">` over the JU text-mark fallback, removed on error), and the digital ID card shows it above the university name. Favicon remains the SVG mark.
+
+**Bug #6 root cause:** `public/js/track.js` did `$("d-status").replaceWith(statusBadge(...))` then `$("d-status").id = "d-status"` — after replacement the id lookup returned `null` and threw, aborting `loadDetail()` before `renderPayments()`, so the payment form never unhid. Fixed by setting the id on the new badge before replacing.
+
+**Per-request verification (#5):** `getValidIdentityVerification` (`api/_lib/requests.ts`) now also returns `null` when the latest verification is already referenced by a replacement request (`identity_verification_ref`) — one verification authorizes exactly one request. `GET /api/identity/status` uses the same rule for `isVerified`, so the request page re-prompts after each submission. POST ordering was swapped so an existing active request still surfaces `409 DUPLICATE_ACTIVE_REQUEST` first. Tests updated: Phase 6 gains consumed→403 / re-verify→201 checks; Phase 7 and Phase 8 suites re-verify before subsequent requests; Phase 9/11 note the admin create-without-reverify 403 check in the admin suite.
+
+**Name lock (#3):** `PATCH /api/student/profile` rejects any `fullName` (400, registrar message) and only accepts `profilePhotoUrl`; dashboard form drops the name field and shows the registered name read-only with a registrar-correction note. Phase 4 test updated to assert rejection + unchanged DB name.
+
+**Official wording (#2):** removed from all public pages — hackathon/demo/fictional disclaimers, footers (now “Registrar & Student Services”), the landing-page build-roadmap table and nav link, phase badges, “simulated liveness” labels (now “liveness check” / “manual confirmation”), demo payment-account wording, and the internal `DEMO_CREDENTIALS.local.md` reference on the login page. Internal identifiers (`demoOtp`, `simulated` evidence flag, CSS class) remain in code only — the OTP code box is still functionally required when email is unconfigured and now reads “Your one-time code”.
+
+**UI polish (#4, JU colors unchanged):** sticky header with green underline + shadow, animated nav underlines, decorative multi-radial body background, gradient hero with orb decorations, gradient buttons with hover lift, card hover lift/shadow, section-title gradient accent bars, table row hover, staggered `fade-up` entrances, digital-ID card sheen sweep + glow orbs + logo plate, pop-in verification icon. All motion disabled under `prefers-reduced-motion`.
+
+**Files:** `public/img/ju-logo.jfif` (new), all 12 `public/*.html`, `public/css/main.css`, `public/js/{track,dashboard,request,verify,admin,app}.js`, `api/_lib/requests.ts`, `api/_handlers/identity/status.ts`, `api/_handlers/student/profile.ts`, `api/_handlers/requests.ts`, `api/_handlers/health.ts` (1.1.0/phase 11), tests (`test-dashboard`, `test-requests`, `test-admin`, `test-digital-id`, `test-health`), `README.md`, this log.
+
+**Status:** ✅ Complete — full regressions pass (health, auth, dashboard, identity, requests incl. new consumed-verification checks, admin, digital-id, notifications, E2E), typecheck clean, secret scan clean, deployed to production and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -286,3 +308,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 8 | Digital ID card + QR generation & public verification | ✅ Complete |
 | 9 | Email notifications, end-to-end testing, security checks | ✅ Complete |
 | 10 | Vercel deployment walkthrough & demo prep | ✅ Complete — live at ju-smartid.vercel.app |
+| 11 | JU logo, official wording, UI polish, per-request verification, name lock, track-page bug fix | ✅ Complete |

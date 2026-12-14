@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { requireStudent } from "../../_lib/auth.js";
 import { getDb } from "../../_lib/db.js";
 import { getLatestIdentityVerification, getPendingIdentityVerification } from "../../_lib/identity.js";
+import { getValidIdentityVerification } from "../../_lib/requests.js";
 import { internalError, methodNotAllowed, sendJson } from "../../_lib/http.js";
 
 /**
@@ -18,17 +19,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const actor = await requireStudent(req, res);
     if (!actor) return;
     const db = getDb();
-    const [latest, pending] = await Promise.all([
+    const [latest, pending, valid] = await Promise.all([
       getLatestIdentityVerification(db, actor.id),
       getPendingIdentityVerification(db, actor.id),
+      getValidIdentityVerification(db, actor.id),
     ]);
-    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
     sendJson(res, 200, {
       ok: true,
       latest,
       pending,
-      // A 'verified' row only counts while inside its validity window.
-      isVerified: Boolean(latest && latest.status === "verified" && latest.expiresAt && latest.expiresAt > nowIso),
+      // True only for a verified, unexpired verification that no
+      // replacement request has consumed yet (one verification = one request).
+      isVerified: Boolean(valid),
     });
   } catch {
     internalError(res, req);

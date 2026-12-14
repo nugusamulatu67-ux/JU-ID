@@ -130,22 +130,22 @@
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       return "Camera is blocked by the browser because this page is not a secure context. " +
         "Open JU-SmartID via http://localhost:3000 (or an https:// address) — browsers refuse camera access on plain-HTTP network addresses. " +
-        "The simulated fallback below still works.";
+        "Manual confirmation below still works.";
     }
     var name = err && err.name ? err.name : "";
     if (name === "NotAllowedError" || name === "PermissionDeniedError") {
       return "Camera permission was denied. Chrome remembers this choice, so no new prompt will appear until you allow it: " +
         "click the camera/tune icon at the left of the address bar → Site settings → Camera → Allow (or visit chrome://settings/content/camera), " +
-        "then press “Try camera again”. The simulated fallback below works meanwhile.";
+        "then press “Try camera again”. Manual confirmation below works meanwhile.";
     }
     if (name === "NotFoundError" || name === "OverconstrainedError" || name === "DevicesNotFoundError") {
-      return "No camera was found on this device. Connect/enable a webcam, then press “Try camera again” — or use the simulated fallback below.";
+      return "No camera was found on this device. Connect/enable a webcam, then press “Try camera again” — or use manual confirmation below.";
     }
     if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
-      return "The camera could not be started because it is busy or blocked (another app may be using it). Close other camera apps/tabs, then press “Try camera again” — or use the simulated fallback below.";
+      return "The camera could not be started because it is busy or blocked (another app may be using it). Close other camera apps/tabs, then press “Try camera again” — or use manual confirmation below.";
     }
     return "Camera could not be started (" + (name || "unknown error") + (err && err.message ? ": " + err.message : "") + "). " +
-      "Check browser camera permission in the address bar, then press “Try camera again” — or use the simulated fallback below.";
+      "Check browser camera permission in the address bar, then press “Try camera again” — or use manual confirmation below.";
   }
 
   function enableFallback(reason, scrollToFallback) {
@@ -155,7 +155,7 @@
     }
     state.usingFallback = true;
     $("sim-fallback").hidden = false;
-    if (reason) setPrompt("Simulated fallback enabled (" + reason + "). Perform the blink action and confirm each blink with the button below.");
+    if (reason) setPrompt("Manual confirmation enabled (" + reason + "). Perform the blink action and confirm each blink with the button below.");
     setProgress();
     if (scrollToFallback) $("sim-fallback").scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -263,7 +263,7 @@
       video.srcObject = state.stream;
       await video.play();
     } catch (playErr) {
-      setCamStatus("Camera stream was received but the preview could not play in this browser. The simulated fallback below is enabled.", true);
+      setCamStatus("Camera stream was received but the preview could not play in this browser. Manual confirmation below is enabled.", true);
       enableFallback("camera preview failed", true);
       btn.disabled = false; btn.textContent = "Try camera again";
       return;
@@ -285,7 +285,7 @@
       detectionLoop(video);
     } catch (err2) {
       // Camera preview stays visible; only the detector is replaced by the fallback.
-      setCamStatus("Camera is on, but automatic face detection could not load (network/CDN). Your camera preview is live above — use the simulated fallback buttons to blink-confirm.", true);
+      setCamStatus("Camera is on, but automatic face detection could not load (network/CDN). Your camera preview is live above — use the manual confirmation buttons below to confirm your blinks.", true);
       enableFallback("detector unavailable", false);
     }
   });
@@ -296,7 +296,7 @@
     state.simulatedBlinks += 1;
     this.textContent = "I blinked (" + state.simulatedBlinks + ")";
     if (state.simulatedBlinks >= BLINKS_REQUIRED) {
-      setPrompt("Simulated action confirmed — you can finish verification.");
+      setPrompt("Blinks confirmed — you can finish verification.");
     }
     setProgress();
   });
@@ -320,7 +320,7 @@
       var v = out.data.verification;
       showDone(
         "Verified at " + v.verifiedAt + " UTC, valid until " + v.expiresAt + " UTC." +
-        (v.simulated ? " Recorded via the simulated fallback (demonstration)." : " Recorded via in-browser simulated liveness detection (demonstration).")
+        (v.simulated ? " Recorded via manual blink confirmation." : " Recorded via in-browser liveness detection.")
       );
     } catch (err) {
       showError("liveness-alert", err.message);

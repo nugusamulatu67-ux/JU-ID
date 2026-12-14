@@ -150,6 +150,20 @@ try {
   check("detail: status payment_under_review", res.body?.request?.status === "payment_under_review");
   check("detail: payment listed pending", res.body?.payments?.length === 1 && res.body.payments[0].status === "pending");
   check("detail: history has 3 entries", res.body?.history?.length === 3 && res.body.history[2].toStatus === "payment_under_review");
+
+  // Per-request verification: the verification that authorized request #1 is
+  // consumed, so a new request needs a FRESH verification (403 until then).
+  await db.execute({ sql: "UPDATE replacement_requests SET status = 'rejected' WHERE id = ?", args: [createdRequestId] });
+  res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
+  check("consumed verification reuse -> 403 IDENTITY_NOT_VERIFIED", res.statusCode === 403 && res.body?.error?.code === "IDENTITY_NOT_VERIFIED", `HTTP ${res.statusCode}`);
+  res = await call(requestOtp, { method: "POST", headers: S });
+  const code2 = res.body.demoOtp;
+  res = await call(verifyOtp, { method: "POST", headers: S, body: { code: code2 } });
+  check("re-verify OTP ok", res.statusCode === 200);
+  res = await call(completeLiveness, { method: "POST", headers: S, body: { faceDetected: true, blinks: 2, simulated: true } });
+  check("re-verify liveness ok", res.statusCode === 200);
+  res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
+  check("create after fresh verification -> 201", res.statusCode === 201, `HTTP ${res.statusCode} ${JSON.stringify(res.body)}`);
 } finally {
   await cleanup();
 }

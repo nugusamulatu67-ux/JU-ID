@@ -95,8 +95,10 @@ replacement request / digital ID per student). See
 - `GET /api/student/dashboard` (student session required): profile, latest
   identity-verification state, request counters, pending payments, active
   digital ID summary, pending notifications — all from the database.
-- `GET/PATCH /api/student/profile`: view profile; update only `fullName`
-  and `profilePhotoUrl` (https). Registrar-controlled fields stay locked.
+- `GET/PATCH /api/student/profile`: view profile; update only
+  `profilePhotoUrl` (https). The student's name is registrar-registered and
+  locked — sending `fullName` is rejected (400). All other
+  registrar-controlled fields stay locked.
 - Page: `/dashboard.html`. Tests: `npm run test:dashboard`.
 
 ## Identity verification (Phase 5)
@@ -104,20 +106,22 @@ replacement request / digital ID per student). See
 - Page: `/verify.html` (student session required). Steps:
   1. `POST /api/identity/request-otp` — 6-digit code, SHA-256 hash stored,
      10-minute expiry, one active code at a time. Sent via Resend when
-     `RESEND_API_KEY` is set; otherwise a clearly labelled DEMO code is
-     shown in-app (development only, never in production).
+     `RESEND_API_KEY` is set; otherwise the code is shown in-app (labelled
+     demo code) so the flow remains usable without email configured.
   2. `POST /api/identity/verify-otp` — attempt-limited (5), single-use.
-  3. Simulated liveness in-browser (MediaPipe FaceLandmarker blink
-     detection; labelled simulated fallback when camera/CDN unavailable).
-     Video never leaves the device. This is a demonstration check — it does
-     not establish real identity or prevent spoofing.
+  3. Liveness check in-browser (MediaPipe FaceLandmarker blink detection;
+     manual blink-confirmation fallback when camera/CDN unavailable).
+     Video never leaves the device.
   4. `POST /api/identity/complete-liveness` marks the verification
-     `verified` for 24 hours; `GET /api/identity/status` resumes the flow.
+     `verified` for 24 hours — and each verification authorizes exactly
+     ONE replacement request (consumed via `identity_verification_ref`),
+     so every new request requires a fresh verification.
+     `GET /api/identity/status` reports `isVerified` under the same rule.
 - Tests: `npm run test:identity`.
 
 ## Replacement requests & payments (Phase 6)
 
-- Pages: `/request.html` (submit; requires a valid Phase 5 verification) and
+- Pages: `/request.html` (submit; requires a fresh, unconsumed Phase 5 verification) and
   `/track.html` (list; `/track.html?id=<id>` for detail, history, payment).
 - APIs (student session required, owner-only): `GET/POST /api/requests`,
   `GET /api/requests/:id`, `POST /api/requests/:id/payment`. One active
@@ -199,6 +203,24 @@ replacement request / digital ID per student). See
   response and by `vercel.json`.
 - Tests: `npm run test:notifications` (worker/auth/revocation) and
   `npm run test:e2e` (full journey with real logins).
+
+## Official branding, polish & per-request verification (Phase 11)
+
+- The Jimma University logo (`public/img/ju-logo.jfif`) is shown in the
+  header of every page and on the digital ID card (with a text-mark
+  fallback if the image is unavailable). Site copy presents JU-SmartID as
+  the official student ID service; development/demo wording was removed
+  from all public pages.
+- UI polish keeps the JU palette: sticky gradient header with animated nav
+  underline, decorative radial-gradient background, gradient hero and
+  digital ID card with sheen animation, card hover lift, section-title
+  accent bars, and staggered fade-up entrances (disabled under
+  `prefers-reduced-motion`).
+- Identity verification is per-request: one verification authorizes
+  exactly one replacement request; a fresh OTP + liveness check is
+  required for every new request.
+- Students cannot edit their registered name (API rejects `fullName`;
+  dashboard shows it read-only).
 
 ## Production deployment (Phase 10)
 

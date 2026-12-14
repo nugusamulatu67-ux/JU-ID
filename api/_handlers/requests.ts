@@ -15,7 +15,9 @@ import { isoSeconds } from "../_lib/session.js";
 /**
  * GET  /api/requests — the signed-in student's requests (newest first).
  * POST /api/requests — create a replacement request.
- *   Requires a currently-valid identity verification (Phase 5).
+ *   Requires a currently-valid identity verification (Phase 5) that has
+ *   not already been consumed by an earlier request — every replacement
+ *   request needs its own fresh verification.
  *   Enforces one active request per student (also DB-enforced).
  *   New requests start 'submitted' and immediately advance to
  *   'awaiting_payment' (identity already verified), with full history.
@@ -86,15 +88,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         return;
       }
 
-      const identity = await getValidIdentityVerification(db, actor.id);
-      if (!identity) {
-        sendJson(res, 403, {
-          ok: false,
-          error: { code: "IDENTITY_NOT_VERIFIED", message: "Verify your identity (Phase 5) before submitting a replacement request." },
-        });
-        return;
-      }
-
       const existing = await getActiveRequestForStudent(db, actor.id);
       if (existing) {
         sendJson(res, 409, {
@@ -104,6 +97,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
             message: "You already have an active replacement request.",
             trackingNumber: String(existing.tracking_number),
           },
+        });
+        return;
+      }
+
+      const identity = await getValidIdentityVerification(db, actor.id);
+      if (!identity) {
+        sendJson(res, 403, {
+          ok: false,
+          error: { code: "IDENTITY_NOT_VERIFIED", message: "Verify your identity before submitting a replacement request. A fresh verification is required for every request." },
         });
         return;
       }

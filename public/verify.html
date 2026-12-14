@@ -11,7 +11,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jfif" alt="Jimma University logo" onerror="this.remove()"></span>
         <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Identity verification</span></span>
       </a>
       <div class="topbar-actions">
@@ -25,7 +25,7 @@
     <h1 style="color:var(--ju-deep-blue); margin-top:0">Verify your identity</h1>
     <p style="color:var(--text-muted); max-width:70ch">
       Two steps: a one-time code sent to your registered email, then a quick camera check.
-      A verified status stays valid for 24 hours. Use <a href="/dashboard.html">your dashboard</a> to return.
+      A fresh verification is required before every replacement request. Use <a href="/dashboard.html">your dashboard</a> to return.
     </p>
     <div class="alert error" id="page-alert" role="alert" hidden></div>
     <div class="alert info" id="page-success" role="status" hidden></div>
@@ -39,7 +39,7 @@
       <p style="color:var(--text-muted)">We send a 6-digit code to your registered university email. It expires in 10 minutes and can be used once (5 attempts maximum).</p>
       <button class="btn" id="request-otp-btn" type="button">Send verification code</button>
       <div class="demo-otp" id="demo-otp-box" hidden>
-        DEMO MODE — email is not configured, so the code is shown here for the demonstration only:
+        Your one-time code (shown here — enter it below):
         <span class="mono" id="demo-otp-value" style="font-size:1.2rem"></span>
       </div>
       <p id="otp-sent-note" style="color:var(--text-muted)" hidden></p>
@@ -53,16 +53,15 @@
       </form>
     </section>
 
-    <!-- Step 2: simulated liveness -->
+    <!-- Step 2: liveness -->
     <section class="card step-card" id="step-liveness" aria-labelledby="step2-title" hidden>
       <div class="step-head">
         <span class="step-num" aria-hidden="true">2</span>
-        <h2 id="step2-title" style="margin:0; color:var(--ju-deep-blue)">Simulated liveness check</h2>
+        <h2 id="step2-title" style="margin:0; color:var(--ju-deep-blue)">Liveness check</h2>
       </div>
       <div class="sim-note" role="note">
-        <strong>Simulated verification (demonstration only).</strong> This camera check does not establish
-        your real identity and does not prevent sophisticated spoofing. Video stays on your device and is
-        never uploaded — only the pass/fail evidence counts are sent to the server.
+        <strong>Liveness check.</strong> Centre your face in the camera frame and blink twice when prompted.
+        Video stays on your device and is never uploaded — only the pass/fail result is sent to the server.
       </div>
       <div class="alert info" id="cam-status" role="status" aria-live="polite" hidden></div>
       <div class="video-box">
@@ -78,9 +77,8 @@
       </div>
       <div id="sim-fallback" hidden>
         <p style="color:var(--text-muted)">
-          Automatic detection or camera access is unavailable on this device/browser, so the
-          <strong>simulated fallback</strong> is enabled: perform the blink action yourself and confirm each blink below.
-          This is weaker by design and labelled as simulated when recorded.
+          Automatic detection or camera access is unavailable on this device/browser, so
+          <strong>manual confirmation</strong> is enabled: perform the blink action yourself and confirm each blink below.
         </p>
         <div class="topbar-actions">
           <button class="btn" id="sim-blink-btn" type="button">I blinked (0)</button>
@@ -100,7 +98,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
-      <span>Demonstration prototype &middot; Fictional sample data only</span>
+      <span>Registrar &amp; Student Services</span>
     </div>
   </footer>
   <script src="/js/auth.js"></script>

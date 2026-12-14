@@ -24,7 +24,6 @@
     var img = $("p-photo");
     if (p.profilePhotoUrl) { img.src = p.profilePhotoUrl; img.hidden = false; } else { img.hidden = true; }
 
-    $("f-fullname").value = p.fullName;
     $("f-photo").value = p.profilePhotoUrl || "";
 
     text("stat-requests-total", data.requests.total);
@@ -33,7 +32,7 @@
 
     if (!data.identityVerification) {
       text("stat-identity", "Not verified yet");
-      text("stat-identity-note", "Complete Phase 5 verification before submitting a request.");
+      text("stat-identity-note", "Complete identity verification before submitting a request.");
     } else {
       var iv = data.identityVerification;
       text("stat-identity", iv.status === "verified" ? "Verified" : iv.status);
@@ -81,7 +80,6 @@
           method: "PATCH",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
-            fullName: $("f-fullname").value.trim(),
             profilePhotoUrl: $("f-photo").value.trim() || null,
           }),
         });

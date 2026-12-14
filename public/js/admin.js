@@ -226,7 +226,7 @@
           });
           var ok = $("page-success");
           ok.textContent = data.demoMode
-            ? "Demo mode: email is not configured, so queued notifications remain pending until a provider key is set."
+            ? "Email delivery is not configured, so queued notifications remain pending until a provider key is set."
             : "Processed " + data.scanned + " notification(s): " + data.sent + " sent, " + data.failed + " failed.";
           ok.hidden = false;
           await loadNotifications();

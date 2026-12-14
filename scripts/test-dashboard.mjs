@@ -63,19 +63,15 @@ check("non-https photo URL -> 400", res.statusCode === 400);
 res = await call(profile, { method: "PATCH", headers: { cookie: studentCookie }, body: { email: "attacker@example.com" } });
 check("registrar-controlled field (email) -> 400 nothing-to-update", res.statusCode === 400);
 res = await call(profile, { method: "PATCH", headers: { cookie: studentCookie }, body: { fullName: "S" } });
-check("too-short fullName -> 400", res.statusCode === 400);
+check("fullName in PATCH -> 400 (name is registrar-locked)", res.statusCode === 400 && /registrar/.test(res.body?.error?.message ?? ""));
 res = await call(profile, { method: "DELETE", headers: { cookie: studentCookie } });
 check("DELETE profile -> 405", res.statusCode === 405);
 
-// 6. Valid PATCH round-trip, then restore the seeded name
-try {
-  res = await call(profile, { method: "PATCH", headers: { cookie: studentCookie }, body: { fullName: "Selam Tesfaye M. (Demo Edit)" } });
-  check("valid PATCH fullName -> 200 updated", res.statusCode === 200 && res.body?.profile?.fullName.includes("(Demo Edit)"));
-  res = await call(profile, { method: "GET", headers: { cookie: studentCookie } });
-  check("GET profile reflects edit (DB-backed)", res.body?.profile?.fullName.includes("(Demo Edit)"));
-} finally {
-  await call(profile, { method: "PATCH", headers: { cookie: studentCookie }, body: { fullName: originalName } });
-}
+// 6. Name lock: any attempt to change fullName is rejected and the DB name is untouched
+res = await call(profile, { method: "PATCH", headers: { cookie: studentCookie }, body: { fullName: "Changed Name" } });
+check("PATCH fullName rejected -> 400", res.statusCode === 400);
+res = await call(profile, { method: "GET", headers: { cookie: studentCookie } });
+check("name unchanged after rejected PATCH", res.body?.profile?.fullName === originalName);
 res = await call(profile, { method: "GET", headers: { cookie: studentCookie } });
 check("seeded name restored after test", res.body?.profile?.fullName === originalName);
 

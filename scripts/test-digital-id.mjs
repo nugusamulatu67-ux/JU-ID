@@ -84,6 +84,13 @@ const VALID_BODY = {
   contactEmail: SELAM,
 };
 
+/** Run the full OTP + liveness flow (each request needs a fresh verification). */
+async function verifyIdentity(headers) {
+  const otpRes = await call(requestOtp, { method: "POST", headers });
+  await call(verifyOtp, { method: "POST", headers, body: { code: otpRes.body.demoOtp } });
+  return call(completeLiveness, { method: "POST", headers, body: { faceDetected: true, blinks: 2, simulated: true } });
+}
+
 try {
   // --- RBAC + public endpoint pre-checks -----------------------------------
   let res = await call(studentDigitalId, { method: "GET", headers: {} });
@@ -136,6 +143,8 @@ try {
   check("re-issue completed -> 200 alreadyIssued same ID", res.statusCode === 200 && res.body?.alreadyIssued === true && res.body?.digitalId?.publicId === publicId1);
   res = await call(adminIssueDigitalId, { method: "POST", headers: S, query: { id: String(requestId) } });
   check("student cannot issue -> 403", res.statusCode === 403);
+  res = await verifyIdentity(S);
+  check("re-verification for second request -> 200", res.statusCode === 200);
   res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
   const request2Id = res.body.request.id;
   check("second request created (for 409 check)", res.statusCode === 201);

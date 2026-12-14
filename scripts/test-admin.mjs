@@ -85,6 +85,13 @@ const VALID_BODY = {
   contactEmail: SELAM,
 };
 
+/** Run the full OTP + liveness flow (each request needs a fresh verification). */
+async function verifyIdentity(headers) {
+  const otpRes = await call(requestOtp, { method: "POST", headers });
+  await call(verifyOtp, { method: "POST", headers, body: { code: otpRes.body.demoOtp } });
+  return call(completeLiveness, { method: "POST", headers, body: { faceDetected: true, blinks: 2, simulated: true } });
+}
+
 try {
   // --- RBAC on admin endpoints -------------------------------------------
   let res = await call(adminDashboard, { method: "GET", headers: S });
@@ -235,6 +242,12 @@ try {
   check("stats: completedReplacements = baseline + 1", res.body.stats.completedReplacements === base.completedReplacements + 1);
 
   // --- New request allowed after completion; reject path -------------------
+  // The verification that authorized request #1 is consumed: creating another
+  // request without re-verifying must fail, then succeed after a fresh check.
+  res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
+  check("create without fresh verification -> 403 IDENTITY_NOT_VERIFIED", res.statusCode === 403 && res.body?.error?.code === "IDENTITY_NOT_VERIFIED");
+  res = await verifyIdentity(S);
+  check("re-verification for second request -> 200", res.statusCode === 200);
   res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
   check("new request after completion -> 201", res.statusCode === 201, `HTTP ${res.statusCode} ${JSON.stringify(res.body?.error || "")}`);
   const request2Id = res.body.request.id;
@@ -248,6 +261,8 @@ try {
   res = await transition2(request2Id, { toStatus: "awaiting_payment" });
   check("rejected is terminal -> 400", res.statusCode === 400);
 
+  res = await verifyIdentity(S);
+  check("re-verification for third request -> 200", res.statusCode === 200);
   res = await call(requestsCollection, { method: "POST", headers: S, body: VALID_BODY });
   check("new request after rejection -> 201", res.statusCode === 201);
 } finally {

@@ -33,14 +33,24 @@ export function generateTrackingNumber(): string {
   return `JUSID-${new Date().getUTCFullYear()}-${suffix}`;
 }
 
-/** Latest identity verification if (and only if) verified and still valid. */
+/**
+ * Latest identity verification if (and only if) verified, still valid,
+ * and NOT yet consumed by a replacement request. Each verification
+ * authorizes exactly one request (linked via identity_verification_ref),
+ * so every new replacement request requires a fresh verification.
+ */
 export async function getValidIdentityVerification(
   db: Client,
   studentId: number,
 ): Promise<IdentitySummary | null> {
   const latest = await getLatestIdentityVerification(db, studentId);
   if (!latest || latest.status !== "verified" || !latest.expiresAt) return null;
-  return latest.expiresAt > isoSeconds(new Date()) ? latest : null;
+  if (latest.expiresAt <= isoSeconds(new Date())) return null;
+  const used = await db.execute({
+    sql: "SELECT id FROM replacement_requests WHERE identity_verification_ref = ? LIMIT 1",
+    args: [latest.id],
+  });
+  return used.rows.length ? null : latest;
 }
 
 export async function getActiveRequestForStudent(db: Client, studentId: number) {

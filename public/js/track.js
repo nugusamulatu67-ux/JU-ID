@@ -76,8 +76,9 @@
     var r = data.request;
     $("detail-title").firstChild.textContent = "Request ";
     $("d-tracking").textContent = r.trackingNumber;
-    $("d-status").replaceWith(statusBadge(r.status));
-    $("d-status").id = "d-status";
+    var badge = statusBadge(r.status);
+    badge.id = "d-status";
+    $("d-status").replaceWith(badge);
     $("d-reason").textContent = r.reason;
     $("d-description").textContent = r.description;
     $("d-contact").textContent = r.contactPhone + " · " + r.contactEmail;

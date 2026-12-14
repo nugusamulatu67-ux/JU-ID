@@ -6,10 +6,11 @@ import { getStudentProfile } from "../../_lib/student.js";
 
 /**
  * GET   /api/student/profile — full signed-in student profile.
- * PATCH /api/student/profile — update allow-listed fields only:
- *   { fullName?, profilePhotoUrl? }
- * Registrar-controlled fields (studentId, email, department, academicYear,
- * status) are never accepted here. profilePhotoUrl must be an https URL
+ * PATCH /api/student/profile — update { profilePhotoUrl } only.
+ * The student's name is registrar-controlled (as registered at admission)
+ * and can NEVER be changed here; sending fullName is rejected. All other
+ * registrar fields (studentId, email, department, academicYear, status)
+ * are likewise never accepted. profilePhotoUrl must be an https URL
  * (or null/"" to clear).
  */
 
@@ -34,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
 
     if (req.method === "PATCH") {
-      let body: { fullName?: unknown; profilePhotoUrl?: unknown };
+      let body: { profilePhotoUrl?: unknown; fullName?: unknown };
       try {
         body = readJsonBody(req);
       } catch {
@@ -42,24 +43,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         return;
       }
       if (body == null || typeof body !== "object") {
-        badRequest(res, "Send a JSON object with fullName and/or profilePhotoUrl.");
+        badRequest(res, "Send a JSON object with profilePhotoUrl.");
+        return;
+      }
+      if ("fullName" in body) {
+        badRequest(res, "Your name is registered by the registrar and cannot be changed here. Contact the registrar's office to correct it.");
         return;
       }
 
       const sets: string[] = [];
       const args: Array<string | number> = [];
       let touched = false;
-
-      if ("fullName" in body) {
-        const name = typeof body.fullName === "string" ? body.fullName.trim() : "";
-        if (name.length < 2 || name.length > 100) {
-          badRequest(res, "fullName must be between 2 and 100 characters.");
-          return;
-        }
-        sets.push("full_name = ?");
-        args.push(name);
-        touched = true;
-      }
 
       if ("profilePhotoUrl" in body) {
         const url = body.profilePhotoUrl;
@@ -76,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       }
 
       if (!touched) {
-        badRequest(res, "Nothing to update: send fullName and/or profilePhotoUrl.");
+        badRequest(res, "Nothing to update: send profilePhotoUrl.");
         return;
       }
 

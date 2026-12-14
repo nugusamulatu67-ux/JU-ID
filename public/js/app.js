@@ -22,7 +22,7 @@
       detail.textContent = JSON.stringify(data, null, 2);
     } catch (err) {
       dot.className = "dot err";
-      line.textContent = "API unreachable. Start the dev server (npm run dev) or deploy to Vercel, then retry.";
+      line.textContent = "The service is temporarily unreachable. Please retry in a moment.";
       detail.textContent = String(err && err.message ? err.message : err);
     } finally {
       btn.disabled = false;

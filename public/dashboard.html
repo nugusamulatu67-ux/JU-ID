@@ -11,7 +11,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jfif" alt="Jimma University logo" onerror="this.remove()"></span>
         <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Student dashboard</span></span>
       </a>
       <div class="topbar-actions">
@@ -68,18 +68,14 @@
               <dt>Academic year</dt><dd id="p-year"></dd>
               <dt>Account status</dt><dd><span class="badge done" id="p-status"></span></dd>
             </dl>
-            <p style="color:var(--text-muted); font-size:0.88rem">Student ID, email, department, and academic year are registrar-controlled and cannot be changed here.</p>
+            <p style="color:var(--text-muted); font-size:0.88rem">Full name, student ID, email, department, and academic year are registered by the registrar and cannot be changed here. To correct your name, contact the registrar's office.</p>
           </div>
         </div>
 
-        <h3 style="color:var(--ju-deep-blue)">Edit profile</h3>
+        <h3 style="color:var(--ju-deep-blue)">Profile photo</h3>
         <div class="alert error" id="edit-alert" role="alert" hidden></div>
         <div class="alert info" id="edit-success" role="status" hidden>Profile saved.</div>
         <form id="edit-form">
-          <div class="field">
-            <label for="f-fullname">Full name</label>
-            <input id="f-fullname" type="text" minlength="2" maxlength="100" required>
-          </div>
           <div class="field">
             <label for="f-photo">Profile photo URL (https, leave empty to remove)</label>
             <input id="f-photo" type="url" placeholder="https://…">
@@ -91,7 +87,7 @@
       <section class="card" style="margin-top:1rem" aria-labelledby="next-title">
         <h2 id="next-title" style="color:var(--ju-deep-blue); margin-top:0">Next steps in your replacement journey</h2>
         <ol style="color:var(--text-muted); padding-left:1.3rem; margin:0.5rem 0">
-          <li>Verify your identity with an email OTP and simulated liveness check. <a href="/verify.html">Start identity verification</a></li>
+          <li>Verify your identity with an email OTP and liveness check — required before every replacement request. <a href="/verify.html">Start identity verification</a></li>
           <li>Submit a replacement request (lost / stolen / damaged) and upload your payment receipt. <a href="/request.html">Request a replacement</a></li>
           <li>Track each status change with your request history. <a href="/track.html">Track my requests</a> &middot; <a href="/notifications.html">Notifications</a></li>
           <li>Access your digital ID and present its QR code for verification. <a href="/digital-id.html">My digital ID</a></li>
@@ -103,7 +99,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
-      <span>Demonstration prototype &middot; Fictional sample data only</span>
+      <span>Registrar &amp; Student Services</span>
     </div>
   </footer>
   <script src="/js/auth.js"></script>

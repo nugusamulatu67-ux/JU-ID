@@ -20,7 +20,7 @@
     if (verified) {
       $("identity-status").textContent = "Identity verified — you can submit a replacement request.";
     } else {
-      $("identity-status").textContent = "Not verified yet. Complete the email OTP + simulated liveness check first (valid 24 hours).";
+      $("identity-status").textContent = "Not verified yet. Complete the email OTP + liveness check first — a fresh verification is required for every replacement request.";
       $("identity-cta").hidden = false;
       $("submit-btn").disabled = true;
       $("submit-btn").textContent = "Verify identity first";
