@@ -98,6 +98,22 @@ replacement request / digital ID per student). See
   and `profilePhotoUrl` (https). Registrar-controlled fields stay locked.
 - Page: `/dashboard.html`. Tests: `npm run test:dashboard`.
 
+## Identity verification (Phase 5)
+
+- Page: `/verify.html` (student session required). Steps:
+  1. `POST /api/identity/request-otp` — 6-digit code, SHA-256 hash stored,
+     10-minute expiry, one active code at a time. Sent via Resend when
+     `RESEND_API_KEY` is set; otherwise a clearly labelled DEMO code is
+     shown in-app (development only, never in production).
+  2. `POST /api/identity/verify-otp` — attempt-limited (5), single-use.
+  3. Simulated liveness in-browser (MediaPipe FaceLandmarker blink
+     detection; labelled simulated fallback when camera/CDN unavailable).
+     Video never leaves the device. This is a demonstration check — it does
+     not establish real identity or prevent spoofing.
+  4. `POST /api/identity/complete-liveness` marks the verification
+     `verified` for 24 hours; `GET /api/identity/status` resumes the flow.
+- Tests: `npm run test:identity`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:

@@ -16,6 +16,10 @@ import logout from "../api/auth/logout.js";
 import me from "../api/auth/me.js";
 import studentProfile from "../api/student/profile.js";
 import studentDashboard from "../api/student/dashboard.js";
+import requestOtp from "../api/identity/request-otp.js";
+import verifyOtp from "../api/identity/verify-otp.js";
+import completeLiveness from "../api/identity/complete-liveness.js";
+import identityStatus from "../api/identity/status.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -38,6 +42,10 @@ const ROUTES: Record<string, Handler> = {
   "/api/auth/me": me as Handler,
   "/api/student/profile": studentProfile as Handler,
   "/api/student/dashboard": studentDashboard as Handler,
+  "/api/identity/request-otp": requestOtp as Handler,
+  "/api/identity/verify-otp": verifyOtp as Handler,
+  "/api/identity/complete-liveness": completeLiveness as Handler,
+  "/api/identity/status": identityStatus as Handler,
 };
 
 async function readBody(req: import("node:http").IncomingMessage): Promise<unknown> {

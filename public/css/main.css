@@ -141,6 +141,30 @@ th { background: #e8f2fa; color: var(--ju-deep-blue); }
 .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ju-shakespeare-blue); }
 .topbar-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 
+/* --- Identity verification (Phase 5) --- */
+.step-head { display: flex; align-items: center; gap: 0.7rem; }
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--ju-science-blue); color: #fff; font-weight: 800;
+  display: grid; place-items: center;
+}
+.step-card.done .step-num { background: var(--ju-crete-green); }
+.video-box {
+  position: relative; background: #0b2239; border-radius: var(--radius);
+  overflow: hidden; aspect-ratio: 4 / 3; max-width: 520px; margin: 1rem 0;
+}
+.video-box video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.video-placeholder {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #cfe3f5; text-align: center; padding: 1rem;
+}
+.otp-input { font-size: 1.4rem !important; letter-spacing: 0.35em; text-align: center; font-weight: 700; }
+.demo-otp {
+  background: #fff4d6; border: 2px dashed var(--warning); color: #6b4e00;
+  border-radius: 10px; padding: 0.8rem 1rem; margin: 1rem 0; font-weight: 700;
+}
+.sim-note { background: #eef3e4; border: 1px solid var(--ju-crete-green); border-radius: 10px; padding: 0.8rem 1rem; color: #3f551f; }
+
 @media (max-width: 640px) {
   .hero { padding: 1.4rem; }
   .brand-name { font-size: 1.15rem; }

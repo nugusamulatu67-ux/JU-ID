@@ -20,8 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       ok: true,
       app: "JU-SmartID",
       institution: "Jimma University — Jimma Institute of Technology",
-      version: "0.4.0",
-      phase: 4,
+      version: "0.5.0",
+      phase: 5,
       timestamp: new Date().toISOString(),
       database,
       env: {

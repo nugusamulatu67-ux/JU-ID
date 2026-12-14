@@ -116,6 +116,31 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 5 — OTP and simulated liveness verification
+
+**Objective:** Complete the verification sequence: OTP request (hashed, expiring, attempt-limited, single-use) → OTP verify → simulated camera liveness → `verified` status valid 24h. Email via Resend when configured; clearly-labelled demo fallback otherwise.
+
+**Dependencies:** Phase 3 student sessions; `identity_verifications`/`otp_verifications`/`notifications` tables. Optional `RESEND_API_KEY` (not yet configured — demo mode active). No new npm packages: Resend via HTTP API, liveness via MediaPipe Tasks Vision CDN (browser-only).
+
+**Files created/modified:**
+- `api/_lib/otp.ts` — CSPRNG 6-digit codes, SHA-256 storage, timing-safe compare, TTL 10 min / max 5 attempts constants.
+- `api/_lib/email.ts` — Resend HTTP API sender (no SDK); returns `{sent, demo}` — `demo:true` only when no API key is set.
+- `api/_lib/identity.ts` — latest/pending verification summaries shared by routes.
+- `api/identity/request-otp.ts` — voids prior active codes (one-active rule), stores hash only, emails via Resend, logs `notifications` row (`otp_sent`; sent/pending/failed). Plaintext code returned ONLY when `demoMode && NODE_ENV !== 'production'`. Real-email failure voids the code → 502.
+- `api/identity/verify-otp.ts` — format check; expired → consumed + `OTP_EXPIRED`; wrong code increments attempts (`attemptsRemaining`), 5th → consumed + 429 `OTP_LOCKED`; correct → consumed (single-use) + pending `identity_verifications` row.
+- `api/identity/complete-liveness.ts` — requires pending row + evidence `{faceDetected, blinks≥1, simulated?}`; marks `verified`, `liveness_passed=1`, expiry +24h; logs `identity_verified` notification. Explicitly documented/ labelled simulated demo — not real identity proofing.
+- `api/identity/status.ts` — latest + pending + `isVerified` (window-aware), resumable after refresh.
+- `public/verify.html` + `public/js/verify.js` — stepper UI: OTP request (DEMO banner with code when email unconfigured), code entry with attempts feedback, camera box. Liveness: `getUserMedia` + MediaPipe FaceLandmarker (CDN, CPU delegate) EAR blink counting (prompt: blink twice); 15s load timeout / camera denial → labelled simulated fallback (self-confirmed blinks, recorded `simulated:true`). Video never leaves the device. Already-verified and pending states resume correctly. Dashboard “Start identity verification” now links here.
+- `scripts/dev-server.ts` — 4 identity routes added. `scripts/test-identity.mjs` + `test:identity` — 26 checks. Health 0.5.0/phase 5; landing updated.
+
+**Verification (all passed):** typecheck clean · `test:identity` 26/26 against remote Turso (RBAC 401/403, hash-only storage asserted, wrong-code attemptsRemaining=4, liveness-before-OTP rejected, single-use enforced, liveness evidence validation, verified+24h, expiry via DB-forced past timestamp, lockout at 5th attempt, cleanup restores unverified state) · regressions health 9/9, auth 17/17, dashboard 18/18 · live HTTP: verify page 200, status unverified, request-otp demoMode with code, wrong code 401 (HTTP-check artifacts then cleaned from DB).
+
+**Known limits / manual action (optional, for real email):** create a Resend account (resend.com → API key; verify a sending domain or use `onboarding@resend.dev` for testing), set `RESEND_API_KEY` + `RESEND_FROM_EMAIL` in `.env.local` (and Vercel at Phase 10) — demo mode switches off automatically. Camera liveness requires a secure context (localhost or https) and CDN access for MediaPipe; otherwise the simulated fallback applies by design.
+
+**Status:** ✅ Complete — awaiting review before Phase 6.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -123,7 +148,7 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 2 | Turso schema, SQL migrations, seed (10+ fictional students, 1 admin) | ✅ Complete |
 | 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | ✅ Complete |
 | 4 | Student dashboard & profile | ✅ Complete |
-| 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | Not started |
+| 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | ✅ Complete |
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | Not started |
 | 7 | Admin dashboard, payment/request approval workflow | Not started |
 | 8 | Digital ID card + QR generation & public verification | Not started |
