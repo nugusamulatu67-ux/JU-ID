@@ -69,12 +69,37 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 3 — Authentication and role management
+
+**Objective:** Working student + admin authentication with separate portals, server-side DB sessions (HttpOnly cookies), backend RBAC, and login/dashboard-shell pages — against the remote Turso DB seeded in Phase 2.
+
+**Dependencies:** Phase 2 schema (`authentication_sessions`, scrypt hashes in `api/_lib/passwords.ts`, `SESSION_SECRET` in `.env.local`). No new packages.
+
+**Files created/modified:**
+- `api/_lib/session.ts` — opaque 32-byte tokens; DB stores only HMAC-SHA256(token, SESSION_SECRET) (plain SHA-256 fallback in dev without secret); 7-day expiry; `createSession`/`destroySession`/`getActor`; `ju_session` cookie: HttpOnly, SameSite=Lax, Path=/, Secure in production/https; expired sessions purged on read.
+- `api/_lib/auth.ts` — credential verification (constant-path dummy-hash verify for unknown emails), per-process failed-attempt limiter (5 → 15 min lockout, demo-grade backstop), `requireAuth`/`requireStudent`/`requireAdmin` guards returning 401/403 envelopes — enforcement is server-side on every protected route.
+- `api/auth/login.ts` — `POST {role,email,password}`; role-isolated (student creds only via student portal, admin only via admin portal); validation (role/email/password), 401/403/429 mapping; sets cookie, returns public profile only (no hashes).
+- `api/auth/logout.ts` — deletes session row (immediate revocation) + clears cookie; idempotent. `api/auth/me.ts` — `GET` current actor or 401.
+- `public/login.html`, `public/admin-login.html` — separate portals sharing `public/js/login.js` (role from `data-role`; already-signed-in users redirect to their dashboard; server error messages surfaced via `role="alert"`).
+- `public/dashboard.html` (student shell: real `/api/auth/me` profile + sign-out; full dashboard Phase 4), `public/admin.html` (admin shell; full dashboard Phase 7) — guarded by `public/js/auth.js` UX redirect (backend remains the authority).
+- `public/css/main.css` — auth card/form/alert/profile styles. `public/index.html` — header Student/Admin login links, Phase 3 badge/roadmap.
+- `scripts/dev-server.ts` — generalized route table (`/api/health`, `/api/auth/*`) with JSON body parsing mirroring Vercel; unknown `/api/*` → JSON 404.
+- `scripts/test-auth.mjs` + `test:auth` script — 17 checks. `api/health.ts` version 0.3.0/phase 3.
+
+**Verification (all passed):** typecheck clean · `test:auth` 17/17 against remote Turso (wrong password 401/no cookie, validation 400, method 405, student login+HttpOnly cookie+profile without hash leak, `/me` 200/401, cross-role portals both rejected, admin login/me, logout revokes session immediately) · `test:health` regression 9/9 · live HTTP flow via dev server: login page/admin page/dashboard 200, `POST /api/auth/login` 200 → `GET /me` returns Selam Tesfaye (JIT/2022/011) → logout 200 → `/me` 401. (Note: an initial `curl -d` 400 was PowerShell 5.1 quote-mangling of the JSON body, not an app bug — confirmed via `Invoke-WebRequest`.)
+
+**Manual action required from you:** None. Try it: open http://localhost:3000 → “Student login”, use a seeded student email from `npm run db:verify` with the password in `DEMO_CREDENTIALS.local.md`; admin portal is at “Admin login” with the registrar-admin account.
+
+**Status:** ✅ Complete — awaiting review before Phase 4.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
 |---|---|---|
 | 2 | Turso schema, SQL migrations, seed (10+ fictional students, 1 admin) | ✅ Complete |
-| 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | Not started |
+| 3 | Authentication, HttpOnly sessions, RBAC (student/admin) | ✅ Complete |
 | 4 | Student dashboard & profile | Not started |
 | 5 | Email OTP (hashed, expiring, attempt-limited) + simulated liveness | Not started |
 | 6 | Replacement requests + payment receipt upload (Vercel Blob) | Not started |

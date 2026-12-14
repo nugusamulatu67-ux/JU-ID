@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JU-SmartID administrator sign-in — Jimma University, Jimma Institute of Technology.">
+  <title>Administrator Sign-In — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span>
+          <span class="brand-name">JU-SmartID</span><br>
+          <span class="brand-sub">Jimma University &middot; Jimma Institute of Technology</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/login.html">Student sign-in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrap" data-role="admin">
+    <section class="auth-card admin" aria-labelledby="login-title">
+      <h1 id="login-title">Administrator sign-in</h1>
+      <p class="sub">Restricted portal for JU-SmartID administrators (registrar staff).</p>
+      <div class="alert error" id="login-alert" role="alert" hidden></div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Administrator email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="registrar-admin@ju.edu.et">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn full" id="login-submit" type="submit">Sign in as administrator</button>
+      </form>
+      <p style="color:var(--text-muted); margin-top:1rem">
+        Student accounts cannot sign in here, and administrator accounts cannot use the student portal.
+        Accounts are role-checked by the server on every request.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/login.js" defer></script>
+</body>
+</html>

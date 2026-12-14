@@ -114,6 +114,33 @@ th { background: #e8f2fa; color: var(--ju-deep-blue); }
 }
 .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
 
+/* --- Auth pages & forms (Phase 3) --- */
+.auth-wrap { max-width: 480px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border); border-top: 6px solid var(--ju-science-blue);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem;
+}
+.auth-card.admin { border-top-color: var(--ju-deep-blue); }
+.auth-card h1 { margin: 0 0 0.4rem; color: var(--ju-deep-blue); font-size: 1.5rem; }
+.auth-card .sub { margin: 0 0 1.25rem; color: var(--text-muted); }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: 700; margin-bottom: 0.35rem; color: var(--ju-deep-blue); }
+.field input, .field select, .field textarea {
+  width: 100%; font: inherit; padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ju-shakespeare-blue); outline: none; box-shadow: 0 0 0 3px rgba(82, 165, 214, 0.35); }
+.btn.full { width: 100%; text-align: center; }
+.alert { border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1rem; font-weight: 600; }
+.alert.error { background: #fdecea; color: var(--error); border: 1px solid #f5c6c0; }
+.alert.info { background: #e8f2fa; color: var(--ju-deep-blue); border: 1px solid var(--border); }
+[hidden] { display: none !important; }
+.profile-grid { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.25rem; margin: 1rem 0; }
+.profile-grid dt { font-weight: 700; color: var(--ju-deep-blue); }
+.profile-grid dd { margin: 0; color: var(--text-muted); }
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ju-shakespeare-blue); }
+.topbar-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
 @media (max-width: 640px) {
   .hero { padding: 1.4rem; }
   .brand-name { font-size: 1.15rem; }

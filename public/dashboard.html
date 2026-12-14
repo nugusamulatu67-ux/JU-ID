@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Student dashboard</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <section class="card" aria-labelledby="profile-title">
+      <h1 id="profile-title" style="color:var(--ju-deep-blue); margin-top:0">My profile</h1>
+      <p id="profile-loading">Loading your signed-in profile…</p>
+      <div id="profile-body" hidden>
+        <img class="avatar" id="p-photo" alt="Student profile photo" hidden>
+        <dl class="profile-grid">
+          <dt>Full name</dt><dd id="p-name"></dd>
+          <dt>Student ID</dt><dd id="p-student-id"></dd>
+          <dt>Email</dt><dd id="p-email"></dd>
+          <dt>Department</dt><dd id="p-department"></dd>
+          <dt>Academic year</dt><dd id="p-year"></dd>
+          <dt>Account status</dt><dd><span class="badge done" id="p-status"></span></dd>
+        </dl>
+      </div>
+      <div class="alert info">
+        You are securely signed in (server-side session, HttpOnly cookie). Identity verification (Phase 5),
+        replacement requests &amp; payments (Phase 6), request tracking, and your digital ID (Phase 8)
+        build on this dashboard next.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script>
+    (async function () {
+      var actor = await window.JUSmartIDAuth.loadActor();
+      if (!actor) return;
+      document.getElementById("who-name").textContent = actor.fullName;
+      document.getElementById("profile-loading").hidden = true;
+      document.getElementById("profile-body").hidden = false;
+      document.getElementById("p-name").textContent = actor.fullName;
+      document.getElementById("p-student-id").textContent = actor.studentId;
+      document.getElementById("p-email").textContent = actor.email;
+      document.getElementById("p-department").textContent = actor.department;
+      document.getElementById("p-year").textContent = actor.academicYear;
+      document.getElementById("p-status").textContent = actor.status;
+      if (actor.profilePhotoUrl) {
+        var img = document.getElementById("p-photo");
+        img.src = actor.profilePhotoUrl; img.hidden = false;
+      }
+      document.getElementById("logout-btn").addEventListener("click", window.JUSmartIDAuth.logout);
+    })();
+  </script>
+</body>
+</html>

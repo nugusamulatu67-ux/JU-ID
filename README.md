@@ -76,6 +76,19 @@ status constraints, indexes, and partial unique indexes (one active OTP /
 replacement request / digital ID per student). See
 `database/migrations/0001_init.sql`.
 
+## Authentication (Phase 3)
+
+- Student portal: `/login.html` · Administrator portal: `/admin-login.html`
+  (separate portals — credentials are only accepted for their own role).
+- `POST /api/auth/login` verifies scrypt hashes, creates a DB-backed session
+  (`authentication_sessions`, hashed tokens only), and sets an HttpOnly
+  `ju_session` cookie (7-day expiry). `POST /api/auth/logout` revokes it
+  immediately; `GET /api/auth/me` returns the current actor or 401.
+- Backend guards `requireStudent` / `requireAdmin` (`api/_lib/auth.ts`)
+  enforce roles on the server for every protected route.
+- Demo logins: see `DEMO_CREDENTIALS.local.md` (local only) and
+  `npm run db:verify` for student IDs/emails. Tests: `npm run test:auth`.
+
 ### Troubleshooting: "localhost won't load" / dev server won't start (Windows)
 
 1. **Run from the project folder.** The server only starts inside `JU-ID` (where `package.json` is). From PowerShell:

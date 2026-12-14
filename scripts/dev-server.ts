@@ -1,14 +1,19 @@
 /**
- * Local development server (Phase 1).
- * Serves public/ statically and mounts api/health.ts at /api/health.
- * On Vercel, the platform serves public/ and api/* functions directly —
- * this file is only for local `npm run dev` convenience.
+ * Local development server.
+ * Serves public/ statically and mounts the TypeScript API handlers under
+ * /api/* (same paths Vercel uses). On Vercel the platform serves public/
+ * and api/* functions directly — this file is only for local `npm run dev`.
+ *
+ * Add new API routes to ROUTES below as phases land.
  */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import handler from "../api/health.js";
+import health from "../api/health.js";
+import login from "../api/auth/login.js";
+import logout from "../api/auth/logout.js";
+import me from "../api/auth/me.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -22,20 +27,61 @@ const types: Record<string, string> = {
   ".json": "application/json",
 };
 
+type Handler = (req: never, res: never) => Promise<void> | void;
+
+const ROUTES: Record<string, Handler> = {
+  "/api/health": health as Handler,
+  "/api/auth/login": login as Handler,
+  "/api/auth/logout": logout as Handler,
+  "/api/auth/me": me as Handler,
+};
+
+async function readBody(req: import("node:http").IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const raw = Buffer.concat(chunks).toString("utf-8");
+  if (!raw) return undefined;
+  const type = String(req.headers["content-type"] || "");
+  if (type.includes("application/json")) {
+    try { return JSON.parse(raw); } catch { return raw; }
+  }
+  return raw;
+}
+
+function adaptRes(res: import("node:http").ServerResponse) {
+  const adapted = Object.assign(res, {
+    status(code: number) { res.statusCode = code; return adapted; },
+    json(body: unknown) {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(body));
+      return adapted;
+    },
+  });
+  return adapted;
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://localhost:${port}`);
+  const handler = ROUTES[url.pathname];
 
-  if (url.pathname === "/api/health") {
-    const vercelReq = Object.assign(req, { query: {}, cookies: {}, body: undefined });
-    const vercelRes = Object.assign(res, {
-      status(code: number) { res.statusCode = code; return vercelRes; },
-      json(body: unknown) {
-        res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify(body));
-        return vercelRes;
-      },
-    });
-    await handler(vercelReq as never, vercelRes as never);
+  if (handler) {
+    try {
+      const body = req.method === "POST" || req.method === "PUT" || req.method === "PATCH"
+        ? await readBody(req)
+        : undefined;
+      const vercelReq = Object.assign(req, { query: {}, cookies: {}, body });
+      await handler(vercelReq as never, adaptRes(res) as never);
+    } catch (err) {
+      console.error("API handler error:", err);
+      if (!res.headersSent) { res.statusCode = 500; res.end(JSON.stringify({ ok: false, error: { code: "INTERNAL_ERROR", message: "Dev server error." } })); }
+    }
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/")) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: { code: "NOT_FOUND", message: `No API route for ${url.pathname}` } }));
     return;
   }
 

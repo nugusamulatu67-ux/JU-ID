@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Dashboard — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">JU</span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Administrator dashboard</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="admin">
+    <section class="card" aria-labelledby="admin-title">
+      <h1 id="admin-title" style="color:var(--ju-deep-blue); margin-top:0">Administrator session</h1>
+      <p id="admin-loading">Loading your administrator session…</p>
+      <div id="admin-body" hidden>
+        <dl class="profile-grid">
+          <dt>Full name</dt><dd id="a-name"></dd>
+          <dt>Email</dt><dd id="a-email"></dd>
+          <dt>Role</dt><dd id="a-role"></dd>
+          <dt>Account status</dt><dd><span class="badge done" id="a-status"></span></dd>
+        </dl>
+      </div>
+      <div class="alert info">
+        You are securely signed in with an administrator session. Students, replacement requests,
+        payment review, and live statistics arrive here in Phase 7 — all computed from the database,
+        never hardcoded.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University, Jimma Institute of Technology</span>
+      <span>Demonstration prototype &middot; Fictional sample data only</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script>
+    (async function () {
+      var actor = await window.JUSmartIDAuth.loadActor();
+      if (!actor) return;
+      document.getElementById("who-name").textContent = actor.fullName;
+      document.getElementById("admin-loading").hidden = true;
+      document.getElementById("admin-body").hidden = false;
+      document.getElementById("a-name").textContent = actor.fullName;
+      document.getElementById("a-email").textContent = actor.email;
+      document.getElementById("a-role").textContent = actor.role;
+      document.getElementById("a-status").textContent = actor.status;
+      document.getElementById("logout-btn").addEventListener("click", window.JUSmartIDAuth.logout);
+    })();
+  </script>
+</body>
+</html>
