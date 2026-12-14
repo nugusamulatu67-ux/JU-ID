@@ -354,6 +354,21 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 15 — Tinted ID card body + brighter header text
+
+**Objective:** User feedback on Phase 14: the solid-white center looked empty, and the header subtitle read grey. Tint the body in the header/footer navy family with gold accents while keeping all information high-contrast.
+
+**Implementation (CSS only, `public/css/main.css`):**
+- `.idc-main`: soft navy-blue gradient (`#d9eaf9 → #eef5fd → #d3e6f7`) matching the header/footer, a 3px gold top border echoing the header's gold curve, and two faint radial corner glows (royal blue top-right, gold bottom-left) behind the content — no image, nothing behind the text itself.
+- Field labels deepened to navy `#014083` uppercase; values dark navy `#0a2a52`; year sub-line `#33587a`; hairline dividers strengthened to `#9fc3e8`; divider next to the photo is now a gold→navy gradient; photo/initials and QR got soft navy shadows.
+- Header: subtitle changed from pale grey-blue `#bcd8f2` to bright white semibold with a subtle text shadow (university name also gains a soft shadow) so both lines read crisply on navy.
+
+**Files:** `public/css/main.css`, health 1.5.0/phase 15 (+ health/e2e expectations), docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -371,3 +386,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 12 | JU-only branding, RU<serial>/<EC year> student IDs, unified login, dept/year filters, bulk ID deactivation, dashboard card, EC card redesign | ✅ Complete |
 | 13 | Digital ID card reformatted to JU reference design (16:9 navy/gold, campus backdrop, footer metadata) | ✅ Complete |
 | 14 | Campus backdrop removed from ID card (clean white body) + professional README with live link | ✅ Complete |
+| 15 | Tinted navy-blue ID card body with gold accents + bright white header subtitle | ✅ Complete |
