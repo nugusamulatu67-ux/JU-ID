@@ -14,10 +14,44 @@
     expired: "This ID has expired and its QR code no longer verifies. Submit a replacement request to receive a new digital ID."
   };
 
+  var currentCard = null;
+
   document.addEventListener("DOMContentLoaded", async function () {
     var actor = await window.JUSmartIDAuth.loadActor();
     if (!actor) return;
     $("who-name").textContent = actor.fullName;
+
+    var dlBtn = $("dl-btn");
+    if (dlBtn) {
+      dlBtn.addEventListener("click", async function () {
+        if (!currentCard) return;
+        dlBtn.disabled = true;
+        var oldLabel = dlBtn.textContent;
+        dlBtn.textContent = "Preparing download…";
+        try {
+          if (typeof window.JUSmartIDCardDownload !== "function") throw new Error("The download feature could not be loaded. Please reload the page.");
+          await window.JUSmartIDCardDownload({
+            fullName: currentCard.profile.fullName,
+            studentId: currentCard.profile.studentId,
+            department: currentCard.profile.department,
+            academicYear: currentCard.profile.academicYear,
+            profilePhotoUrl: currentCard.profile.profilePhotoUrl,
+            publicId: currentCard.digitalId.publicId,
+            status: currentCard.digitalId.status,
+            issuedAt: currentCard.digitalId.issuedAt,
+            expiresAt: currentCard.digitalId.expiresAt,
+            qrDataUrl: currentCard.digitalId.qrDataUrl,
+          }, $("dl-format").value);
+        } catch (err) {
+          var b = $("page-alert");
+          b.textContent = err.message;
+          b.hidden = false;
+        } finally {
+          dlBtn.disabled = false;
+          dlBtn.textContent = oldLabel;
+        }
+      });
+    }
     try {
       var res = await fetch("/api/student/digital-id", { headers: { Accept: "application/json" } });
       var data = await res.json().catch(function () { return null; });
@@ -37,6 +71,7 @@
       }
 
       $("card-view").hidden = false;
+      currentCard = { profile: p, digitalId: d };
       $("c-name").textContent = p.fullName;
       $("c-student-id").textContent = p.studentId;
       $("c-department").textContent = p.department;

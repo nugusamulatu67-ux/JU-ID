@@ -76,6 +76,21 @@
         </div>
       </article>
 
+      <section class="card" style="margin-top:1rem" aria-labelledby="download-title">
+        <h2 id="download-title" style="color:var(--ju-deep-blue); margin-top:0">Download your ID card</h2>
+        <p style="color:var(--text-muted)">Save a high-resolution copy of the card above — at three times screen size, with the structure and quality preserved — to present offline or share as an image. Choose PNG for the sharpest result, or JPEG for a smaller file.</p>
+        <div class="id-download-row">
+          <div class="field">
+            <label for="dl-format">Format</label>
+            <select id="dl-format">
+              <option value="png" selected>PNG — best quality</option>
+              <option value="jpg">JPEG — smaller file</option>
+            </select>
+          </div>
+          <button class="btn" id="dl-btn" type="button">Download digital ID</button>
+        </div>
+      </section>
+
       <section class="card" style="margin-top:1rem" aria-labelledby="verify-link-title">
         <h2 id="verify-link-title" style="color:var(--ju-deep-blue); margin-top:0">Public verification link</h2>
         <p style="color:var(--text-muted)">Anyone scanning your QR code lands on this public page, which checks the code against the live database. Try it:</p>
@@ -108,6 +123,7 @@
     </div>
   </footer>
   <script src="/js/auth.js"></script>
+  <script src="/js/id-card-download.js"></script>
   <script src="/js/digital-id.js"></script>
 </body>
 </html>

@@ -158,7 +158,7 @@ try {
     return r;
   };
   res = await viaRouter("GET", "http://local/api/health");
-  check("router: GET /api/health -> 200 phase 16", res.statusCode === 200 && res.body?.phase === 16);
+  check("router: GET /api/health -> 200 phase 17", res.statusCode === 200 && res.body?.phase === 17);
   res = await viaRouter("GET", "http://local/api/nope");
   check("router: unknown route -> 404", res.statusCode === 404);
   res = await viaRouter("GET", "http://local/api/verify/JU-ID-2026-999999?t=x");

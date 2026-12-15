@@ -104,6 +104,16 @@
             </div>
           </div>
         </article>
+        <div class="id-download-row" style="margin-top:0.9rem">
+          <div class="field">
+            <label for="dc-dl-format">Download format</label>
+            <select id="dc-dl-format">
+              <option value="png" selected>PNG — best quality</option>
+              <option value="jpg">JPEG — smaller file</option>
+            </select>
+          </div>
+          <button class="btn" id="dc-dl-btn" type="button">Download digital ID</button>
+        </div>
         <p style="color:var(--text-muted); margin-bottom:0">Present this QR code for verification. <a href="/digital-id.html">Open the full digital ID page</a> for the verification link and card status details.</p>
       </section>
 
@@ -155,6 +165,7 @@
     </div>
   </footer>
   <script src="/js/auth.js"></script>
+  <script src="/js/id-card-download.js"></script>
   <script src="/js/dashboard.js"></script>
 </body>
 </html>

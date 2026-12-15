@@ -387,6 +387,21 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 17 — High-resolution digital ID download (PNG/JPEG)
+
+**Objective:** User request: students should be able to download their digital ID from the digital ID section, in a chosen format, with the card structure and quality perfectly preserved (not a screenshot).
+
+**Implementation:**
+- New shared renderer `public/js/id-card-download.js`: redraws the exact v3 card (navy/gold header with emblem + motto, tinted body with photo/initials, Name/Program/ID No fields, QR box, navy footer with status pill + JU-ID/Issued/Expires + www.ju.edu.et) on a 3× canvas (2940×1653) from the live card data, then exports via `canvas.toBlob`. PNG = lossless/best quality; JPEG = 0.92 quality/smaller. Student photos that cannot be CORS-loaded fall back to initials; QR is drawn unscaled-smoothed for crisp scanning.
+- **UI:** format selector + “Download digital ID” button added to `/digital-id.html` (download section under the card) and to the dashboard card section (`dc-dl-*` controls). Page scripts pass the already-loaded profile + digital-ID data to the shared renderer; errors surface in the existing alert boxes.
+- Health bumped to 1.7.0/phase 17 (+ health/e2e expectations).
+
+**Files:** `public/js/id-card-download.js` (new), `public/js/digital-id.js`, `public/js/dashboard.js`, `public/digital-id.html`, `public/dashboard.html`, `public/css/main.css`, health + docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -406,3 +421,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 14 | Campus backdrop removed from ID card (clean white body) + professional README with live link | ✅ Complete |
 | 15 | Tinted navy-blue ID card body with gold accents + bright white header subtitle | ✅ Complete |
 | 16 | Homepage public-verification entry, student photo on valid result, QR token v2 + rate limiting + audit log | ✅ Complete |
+| 17 | High-resolution digital ID download (PNG/JPEG) on digital ID page + dashboard | ✅ Complete |

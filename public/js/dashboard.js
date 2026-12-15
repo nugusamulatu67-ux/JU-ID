@@ -10,6 +10,8 @@
   function showError(box, message) { box.textContent = message; box.hidden = false; }
   function hide(box) { box.hidden = true; box.textContent = ""; }
 
+  var dashCard = null;
+
   function render(data) {
     var p = data.profile;
     $("who-name").textContent = p.fullName;
@@ -51,6 +53,7 @@
     var dc = data.activeDigitalId;
     var dcSection = $("dash-digital-section");
     if (dc && dc.qrDataUrl) {
+      dashCard = { profile: p, digitalId: dc };
       text("dc-name", p.fullName);
       text("dc-student-id", p.studentId);
       text("dc-department", p.department);
@@ -98,6 +101,35 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     load();
+    var dcDlBtn = $("dc-dl-btn");
+    if (dcDlBtn) {
+      dcDlBtn.addEventListener("click", async function () {
+        if (!dashCard) return;
+        dcDlBtn.disabled = true;
+        var oldLabel = dcDlBtn.textContent;
+        dcDlBtn.textContent = "Preparing download…";
+        try {
+          if (typeof window.JUSmartIDCardDownload !== "function") throw new Error("The download feature could not be loaded. Please reload the page.");
+          await window.JUSmartIDCardDownload({
+            fullName: dashCard.profile.fullName,
+            studentId: dashCard.profile.studentId,
+            department: dashCard.profile.department,
+            academicYear: dashCard.profile.academicYear,
+            profilePhotoUrl: dashCard.profile.profilePhotoUrl,
+            publicId: dashCard.digitalId.publicId,
+            status: dashCard.digitalId.status,
+            issuedAt: dashCard.digitalId.issuedAt,
+            expiresAt: dashCard.digitalId.expiresAt,
+            qrDataUrl: dashCard.digitalId.qrDataUrl,
+          }, $("dc-dl-format").value);
+        } catch (err) {
+          showError($("dash-alert"), err.message || "Could not download your digital ID.");
+        } finally {
+          dcDlBtn.disabled = false;
+          dcDlBtn.textContent = oldLabel;
+        }
+      });
+    }
     $("edit-form").addEventListener("submit", async function (event) {
       event.preventDefault();
       hide($("edit-alert")); hide($("edit-success"));
