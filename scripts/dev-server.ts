@@ -15,6 +15,7 @@ import login from "../api/_handlers/auth/login.js";
 import logout from "../api/_handlers/auth/logout.js";
 import me from "../api/_handlers/auth/me.js";
 import studentProfile from "../api/_handlers/student/profile.js";
+import studentProfilePhoto from "../api/_handlers/student/profile-photo.js";
 import studentDashboard from "../api/_handlers/student/dashboard.js";
 import requestOtp from "../api/_handlers/identity/request-otp.js";
 import verifyOtp from "../api/_handlers/identity/verify-otp.js";
@@ -66,6 +67,7 @@ const ROUTES: Record<string, Handler> = {
   "/api/auth/logout": logout as Handler,
   "/api/auth/me": me as Handler,
   "/api/student/profile": studentProfile as Handler,
+  "/api/student/profile-photo": studentProfilePhoto as Handler,
   "/api/student/dashboard": studentDashboard as Handler,
   "/api/identity/request-otp": requestOtp as Handler,
   "/api/identity/verify-otp": verifyOtp as Handler,

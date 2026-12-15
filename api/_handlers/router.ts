@@ -5,6 +5,7 @@ import login from "./auth/login.js";
 import logout from "./auth/logout.js";
 import me from "./auth/me.js";
 import studentProfile from "./student/profile.js";
+import studentProfilePhoto from "./student/profile-photo.js";
 import studentDashboard from "./student/dashboard.js";
 import studentDigitalId from "./student/digital-id.js";
 import studentNotifications from "./student/notifications.js";
@@ -65,6 +66,7 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/auth\/logout$/, handler: logout as Handler },
   { pattern: /^\/api\/auth\/me$/, handler: me as Handler },
   { pattern: /^\/api\/student\/profile$/, handler: studentProfile as Handler },
+  { pattern: /^\/api\/student\/profile-photo$/, handler: studentProfilePhoto as Handler },
   { pattern: /^\/api\/student\/dashboard$/, handler: studentDashboard as Handler },
   { pattern: /^\/api\/student\/digital-id$/, handler: studentDigitalId as Handler },
   { pattern: /^\/api\/student\/notifications$/, handler: studentNotifications as Handler },

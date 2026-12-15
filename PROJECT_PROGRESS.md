@@ -402,6 +402,21 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 18 — Profile photo embedded in downloads via same-origin proxy
+
+**Objective:** User report: the downloaded ID is perfect but the student's photo image is missing from it (initials shown instead).
+
+**Root cause:** Profile photos are external `https://` URLs. Drawing a cross-origin image onto `<canvas>` requires CORS permission headers from the photo host; most hosts send none, so the browser blocks it and the Phase 17 renderer fell back to initials. (The JU logo is same-origin, so it always embedded.)
+
+**Fix:**
+- New `GET /api/student/profile-photo` (`api/_handlers/student/profile-photo.ts`, student session required): fetches the student's **own stored** `profile_photo_url` server-side and re-serves the bytes same-origin. Guards: stored URL only (never from the query string — no open proxy/SSRF), https only, private/loopback/link-local and `.local`/`.internal` hosts blocked (re-checked after redirects), 8s timeout, image content-types only, 5 MB cap, private caching.
+- Renderer (`public/js/id-card-download.js`) now loads external photos through the proxy, so the photo embeds in PNG/JPEG downloads regardless of the photo host's CORS policy.
+- Router + dev-server routes added; tests cover 401/403/404/502 proxy paths; health 1.8.0/phase 18.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -422,3 +437,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 15 | Tinted navy-blue ID card body with gold accents + bright white header subtitle | ✅ Complete |
 | 16 | Homepage public-verification entry, student photo on valid result, QR token v2 + rate limiting + audit log | ✅ Complete |
 | 17 | High-resolution digital ID download (PNG/JPEG) on digital ID page + dashboard | ✅ Complete |
+| 18 | Profile photo embedded in downloads via same-origin photo proxy (CORS fix) | ✅ Complete |

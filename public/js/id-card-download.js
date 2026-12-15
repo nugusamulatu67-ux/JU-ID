@@ -79,7 +79,16 @@
     var ext = format === "jpg" ? "jpg" : "png";
 
     var logoImg = await loadImage("/img/ju-logo.jpg", true);
-    var photoImg = card.profilePhotoUrl ? await loadImage(card.profilePhotoUrl, true) : null;
+    // Student photos are external https URLs; most hosts send no CORS
+    // headers, so browsers refuse to draw them on canvas (the download
+    // would silently fall back to initials). Load the photo through the
+    // same-origin session-checked proxy (/api/student/profile-photo),
+    // which re-serves the student's own registered photo.
+    var photoSrc = null;
+    if (card.profilePhotoUrl) {
+      photoSrc = String(card.profilePhotoUrl).charAt(0) === "/" ? String(card.profilePhotoUrl) : "/api/student/profile-photo";
+    }
+    var photoImg = photoSrc ? await loadImage(photoSrc, true) : null;
     var qrImg = await loadImage(card.qrDataUrl, false);
     if (!qrImg) throw new Error("The QR code image could not be loaded for download. Please reload the page.");
 

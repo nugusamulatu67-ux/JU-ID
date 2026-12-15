@@ -14,6 +14,7 @@ import requestsCollection from "../dist/api/_handlers/requests.js";
 import requestPayment from "../dist/api/_handlers/requests/[id]/payment.js";
 import studentDashboard from "../dist/api/_handlers/student/dashboard.js";
 import studentDigitalId from "../dist/api/_handlers/student/digital-id.js";
+import profilePhoto from "../dist/api/_handlers/student/profile-photo.js";
 import adminDashboard from "../dist/api/_handlers/admin/dashboard.js";
 import adminStudentDetail from "../dist/api/_handlers/admin/students/[id].js";
 import adminRequestDetail from "../dist/api/_handlers/admin/requests/[id].js";
@@ -100,6 +101,10 @@ try {
   check("student digital-id without session -> 401", res.statusCode === 401);
   res = await call(studentDigitalId, { method: "GET", headers: ADM });
   check("admin session on student digital-id -> 403", res.statusCode === 403);
+  res = await call(profilePhoto, { method: "GET", headers: {} });
+  check("photo proxy without session -> 401", res.statusCode === 401);
+  res = await call(profilePhoto, { method: "GET", headers: ADM });
+  check("admin session on student photo proxy -> 403", res.statusCode === 403);
   res = await call(verifyDigitalId, { method: "GET", query: { publicId: "JU-ID-2026-999999", t: "whatever-token" } });
   check("public verify (no session) unknown id -> 200 not_found", res.statusCode === 200 && res.body?.valid === false && res.body?.reason === "not_found");
   res = await call(verifyDigitalId, { method: "GET", query: { publicId: "not-an-id", t: "x" } });
@@ -186,6 +191,8 @@ try {
   res = await verify(publicId1, token2);
   check("tampered token -> invalid_token", res.body?.valid === false && res.body?.reason === "invalid_token");
   check("invalid token response never includes photo", !JSON.stringify(res.body).includes("selam-photo.jpg"));
+  res = await call(profilePhoto, { method: "GET", headers: S });
+  check("photo proxy with non-image/unreachable upstream -> 502", res.statusCode === 502, `status=${res.statusCode}`);
   res = await verify(publicId1, "");
   check("missing token -> invalid_token", res.body?.valid === false && res.body?.reason === "invalid_token");
   res = await verify("JU-ID-2026-999999", token1);
@@ -290,6 +297,8 @@ const afterIds = (await db.execute({ sql: "SELECT COUNT(*) AS c FROM digital_ids
 check("cleanup: no digital IDs left for Selam", Number(afterIds.c) === 0);
 const afterReq = await call(requestsCollection, { method: "GET", headers: S });
 check("cleanup: student requests empty", afterReq.statusCode === 200 && afterReq.body.requests.length === 0);
+const proxyRes = await call(profilePhoto, { method: "GET", headers: S });
+check("photo proxy with no registered photo -> 404", proxyRes.statusCode === 404);
 check("cleanup: local receipt files removed", localFiles.every((f) => !existsSync(join(process.cwd(), "uploads", f))));
 const selamRow = (await db.execute({ sql: "SELECT status FROM students WHERE id = ?", args: [selamId] })).rows[0];
 check("cleanup: Selam restored to active", String(selamRow.status) === "active");
