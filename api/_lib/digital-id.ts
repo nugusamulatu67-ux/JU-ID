@@ -4,17 +4,31 @@ import { getEnv } from "./env.js";
 import { isoSeconds } from "./session.js";
 
 /**
- * Digital-ID issuance + QR verification tokens (Phase 8).
+ * Digital-ID issuance + QR verification tokens (Phase 8; hardened Phase 16).
  *
  * The QR payload is a public verify URL carrying the human-readable
- * public_id plus a secret token. Tokens are DERIVED deterministically:
- *   token = base64url(HMAC-SHA256(serverKey, "digital-id:" + publicId))[0..32]
- * so the server can re-render the owner's QR code on every page load,
- * while the database stores ONLY SHA-256(token). A leaked DB therefore
- * cannot mint valid QR codes (it would still need the server key), and
- * verification compares hashes in constant time. Rotating SESSION_SECRET
- * invalidates outstanding QR codes — acceptable for this demo and
- * documented in PROJECT_PROGRESS.md.
+ * public_id plus a secret token. Tokens are DERIVED deterministically
+ * (v2): a key is first derived from SESSION_SECRET with domain separation
+ * (HMAC "ju-smartid/qr-signing/v2"), then
+ *   token = base64url(HMAC-SHA256(derivedKey,
+ *             "ju-smartid/id-token/v2|<publicId>|<studentRef>|<issuedAt>"))[0..32]
+ * (192 bits of HMAC output — brute force is infeasible). Binding the token
+ * to the immutable card fields means it cannot be transplanted to another
+ * card, and tampering with the stored issue date invalidates it. The
+ * database stores ONLY SHA-256(token), so a leaked DB cannot mint valid
+ * QR codes (it would still need the server secret), and verification
+ * compares both the recomputed token and the stored hash in constant
+ * time. In production a missing SESSION_SECRET now FAILS CLOSED instead
+ * of silently using the local-development fallback key. Rotating
+ * SESSION_SECRET invalidates outstanding QR codes; existing cards are
+ * migrated to v2 by scripts/rotate-qr-tokens.ts.
+ *
+ * Honest limitation: an exact photograph/copy of a genuine QR code will
+ * always verify while the card is active — that is inherent to static
+ * QR codes. Mitigations: the verification result shows the registered
+ * student photo for human comparison, every attempt is audit-logged
+ * (id_verification_events + per-card counters), guessing is rate-limited,
+ * and a registrar can deactivate a compromised card instantly.
  */
 
 export type DigitalIdStatus = "active" | "deactivated" | "expired" | "replaced";
@@ -54,9 +68,31 @@ function toRecord(row: Record<string, unknown>): DigitalIdRecord {
 // Token derivation / hashing / verify URL
 // ---------------------------------------------------------------------------
 
-export function deriveVerificationToken(publicId: string): string {
-  const key = getEnv().sessionSecret || "ju-smartid-local-demo-signing-key";
-  return createHmac("sha256", key).update(`digital-id:${publicId}`).digest("base64url").slice(0, 32);
+/** Server signing secret. Fails closed in production when unset instead
+ * of falling back to a publicly known development key. */
+function signingSecret(): string {
+  const env = getEnv();
+  const secret = env.sessionSecret?.trim();
+  if (secret) return secret;
+  if (env.nodeEnv === "production") {
+    throw new Error("SESSION_SECRET is required in production to sign digital ID QR tokens");
+  }
+  return "ju-smartid-local-demo-signing-key";
+}
+
+function derivedSigningKey(): Buffer {
+  return createHmac("sha256", signingSecret()).update("ju-smartid/qr-signing/v2").digest();
+}
+
+export interface TokenSubject {
+  publicId: string;
+  studentRef: number;
+  issuedAt: string;
+}
+
+export function deriveVerificationToken(subject: TokenSubject): string {
+  const message = `ju-smartid/id-token/v2|${subject.publicId}|${subject.studentRef}|${subject.issuedAt}`;
+  return createHmac("sha256", derivedSigningKey()).update(message).digest("base64url").slice(0, 32);
 }
 
 export function hashVerificationToken(token: string): string {
@@ -69,12 +105,34 @@ export function tokenMatchesHash(token: string, expectedHashHex: string): boolea
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a, "utf8");
+  const bb = Buffer.from(b, "utf8");
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
+}
+
+/**
+ * Full v2 check for a presented token: it must equal the token recomputed
+ * from the card's immutable fields AND hash-match the stored hash. Both
+ * comparisons are constant-time. Fails closed if signing is unavailable.
+ */
+export function verifyTokenForRecord(token: string, record: TokenSubject, expectedHashHex: string): boolean {
+  try {
+    return timingSafeStringEqual(token, deriveVerificationToken(record)) && tokenMatchesHash(token, expectedHashHex);
+  } catch {
+    return false;
+  }
+}
+
 export function buildVerifyUrl(publicId: string, token: string): string {
   return `${getEnv().appUrl}/verify-id.html?id=${encodeURIComponent(publicId)}&t=${encodeURIComponent(token)}`;
 }
 
 export function qrPayloadFor(record: DigitalIdRecord): string {
-  return buildVerifyUrl(record.publicId, deriveVerificationToken(record.publicId));
+  return buildVerifyUrl(
+    record.publicId,
+    deriveVerificationToken({ publicId: record.publicId, studentRef: record.studentRef, issuedAt: record.issuedAt }),
+  );
 }
 
 /** 4-year validity from issuance (typical undergraduate programme length). */
@@ -164,7 +222,7 @@ export async function issueDigitalId(
     args: [input.studentRef],
   });
   const publicId = await nextPublicId(exec, now.getUTCFullYear());
-  const token = deriveVerificationToken(publicId);
+  const token = deriveVerificationToken({ publicId, studentRef: input.studentRef, issuedAt: nowIso });
   const inserted = await exec.execute({
     sql: `INSERT INTO digital_ids (student_ref, request_ref, public_id, verification_token_hash, status, issued_at, expires_at, created_at)
           VALUES (?, ?, ?, ?, 'active', ?, ?, ?)

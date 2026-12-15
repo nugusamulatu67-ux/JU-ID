@@ -214,6 +214,9 @@
       var tdSt = el("td"); tdSt.appendChild(badge(d.status)); tr.appendChild(tdSt);
       tr.appendChild(el("td", d.issuedAt));
       tr.appendChild(el("td", d.expiresAt || "—"));
+      var tdVer = el("td", String(d.verificationCount || 0) + (d.lastVerifiedAt ? " · last " + d.lastVerifiedAt : ""));
+      tdVer.title = "Successful public verifications of this card";
+      tr.appendChild(tdVer);
       tbody.appendChild(tr);
     });
     didUpdateCount();

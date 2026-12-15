@@ -59,7 +59,7 @@
 
 ### Public Verification
 
-Anyone can verify a digital ID without an account by scanning its QR code or entering the card number manually at [/verify-id.html](https://ju-smartid.vercel.app/verify-id.html). The public page checks the code against the live database and returns only minimal, privacy-safe data (name, student ID, department, year, status) — never email or phone numbers. Invalid, expired, replaced, or deactivated codes are reported with a clear reason.
+Anyone can verify a digital ID without an account — from the **“Verify a digital ID”** entry point on the [homepage](https://ju-smartid.vercel.app) or directly at [/verify-id.html](https://ju-smartid.vercel.app/verify-id.html) — by scanning the card’s QR code with a phone camera or entering the card number and token manually. The public page checks the code against the live database and, for a valid card, shows the student’s **registered photo** plus minimal, privacy-safe data (name, student ID, department, year, status) so a human verifier can confirm the presenter — never email or phone numbers, and never a photo for invalid codes. Invalid, expired, replaced, or deactivated codes are reported with a clear reason.
 
 ## How It Works
 
@@ -195,7 +195,8 @@ The production deployment runs on Vercel (frontend + serverless API), with Turso
 - **Passwords** are hashed with scrypt; only hashes are stored.
 - **Sessions** are database-backed with hashed tokens and HttpOnly cookies; logout and account suspension revoke sessions immediately.
 - **Role-based access control** is enforced in the backend (`requireStudent` / `requireAdmin`) on every protected route.
-- **QR tokens** are HMAC-derived server-side; the database stores only SHA-256(token) hashes, so a database leak cannot mint valid QR codes. Rotating `SESSION_SECRET` invalidates outstanding codes.
+- **QR tokens (v2)** are derived with a domain-separated HMAC key (`SESSION_SECRET` → derived signing key) and bound to the card’s immutable fields (public ID + student + issue date) — 192 bits of HMAC output, so a token cannot be forged, guessed, or transplanted to another card. The database stores only SHA-256(token); verification recomputes the token and compares both it and the stored hash in constant time, and production fails closed if `SESSION_SECRET` is unset. Rotating the secret invalidates outstanding codes; `npm run db:rotate-qr-tokens` re-derives stored hashes after an algorithm change.
+- **Anti-copy measures:** a valid result displays the registered student photo for human comparison; every verification attempt is audit-logged (`id_verification_events`, hashed IPs) with per-card counters visible in the admin registry; token guessing is rate-limited (429 after repeated failures); and a registrar can deactivate a compromised card instantly, after which its QR code no longer verifies. (An exact copy of a genuine QR inherently verifies while the card is active — the photo check, audit trail, and instant deactivation are the practical safeguards.)
 - **SQL injection protection** via prepared statements everywhere.
 - **Upload validation** by MIME type and magic bytes (≤ 3 MB), with in-browser compression.
 - **Security headers** (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Cache-Control: no-store`) on every API response.

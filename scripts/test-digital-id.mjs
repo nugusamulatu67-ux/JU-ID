@@ -76,6 +76,7 @@ async function cleanup() {
     args: [selamId],
   });
   await db.execute({ sql: "UPDATE students SET status = 'active' WHERE id IN (?, ?)", args: [selamId, abebeId] });
+  await db.execute({ sql: "UPDATE students SET profile_photo_url = NULL WHERE id = ?", args: [selamId] });
 }
 await cleanup();
 
@@ -164,6 +165,7 @@ try {
   check("token hash never exposed to student", !JSON.stringify(res.body).includes(String(hashRow.verification_token_hash)));
   const token1 = new URL(res.body.digitalId.qrPayload).searchParams.get("t");
   const token2 = token1.slice(0, -1) + (token1.endsWith("A") ? "B" : "A");
+  await db.execute({ sql: "UPDATE students SET profile_photo_url = ? WHERE id = ?", args: ["https://example.com/selam-photo.jpg", selamId] });
 
   res = await call(studentDashboard, { method: "GET", headers: S });
   check("student dashboard shows activeDigitalId", res.body?.activeDigitalId?.publicId === publicId1);
@@ -175,10 +177,15 @@ try {
   // --- Public verification outcomes ------------------------------------------
   const verify = (id2, t) => call(verifyDigitalId, { method: "GET", query: { publicId: id2, t } });
   res = await verify(publicId1, token1);
-  check("verify valid token -> valid + card fields", res.statusCode === 200 && res.body?.valid === true && res.body?.student?.studentId === "RU1729/16" && res.body?.student?.department, JSON.stringify(res.body?.student));
+  check("verify valid token -> valid + card fields + photo", res.statusCode === 200 && res.body?.valid === true && res.body?.student?.studentId === "RU1729/16" && res.body?.student?.department && res.body?.student?.profilePhotoUrl === "https://example.com/selam-photo.jpg", JSON.stringify(res.body?.student));
   check("verify response leaks no email/phone/hash", !JSON.stringify(res.body).includes(SELAM) && !JSON.stringify(res.body).includes(String(hashRow.verification_token_hash)) && !JSON.stringify(res.body).includes("911223344"));
+  const verRow = (await db.execute({ sql: "SELECT verification_count, last_verified_at FROM digital_ids WHERE id = ?", args: [digitalIdRowId] })).rows[0];
+  check("successful verify bumps counters", Number(verRow.verification_count) >= 1 && !!verRow.last_verified_at, JSON.stringify(verRow));
+  const evRow = (await db.execute({ sql: "SELECT COUNT(*) AS c FROM id_verification_events WHERE digital_id_ref = ? AND result = 'valid'", args: [digitalIdRowId] })).rows[0];
+  check("successful verify audit-logged", Number(evRow.c) >= 1, `count=${evRow.c}`);
   res = await verify(publicId1, token2);
   check("tampered token -> invalid_token", res.body?.valid === false && res.body?.reason === "invalid_token");
+  check("invalid token response never includes photo", !JSON.stringify(res.body).includes("selam-photo.jpg"));
   res = await verify(publicId1, "");
   check("missing token -> invalid_token", res.body?.valid === false && res.body?.reason === "invalid_token");
   res = await verify("JU-ID-2026-999999", token1);
@@ -257,6 +264,15 @@ try {
   check("bulk deactivate -> 1 deactivated + 1 skipped", res.statusCode === 200 && res.body?.deactivatedCount === 1 && res.body?.skippedCount === 1 && res.body?.deactivated?.[0]?.publicId === publicId3, JSON.stringify(res.body));
   res = await verify(publicId3, token3);
   check("bulk-deactivated ID verify -> deactivated", res.body?.valid === false && res.body?.reason === "deactivated");
+
+  // Rate limiting: repeated tampered attempts for one card -> 429.
+  const badToken3 = token3.slice(0, -1) + (token3.endsWith("A") ? "B" : "A");
+  let rateLimited = false;
+  for (let i = 0; i < 14 && !rateLimited; i += 1) {
+    const attempt = await verify(publicId3, badToken3);
+    if (attempt.statusCode === 429) rateLimited = true;
+  }
+  check("repeated tampered verifies -> 429 rate limited", rateLimited);
 
   const notif = (await db.execute({
     sql: "SELECT COUNT(*) AS c FROM notifications WHERE student_ref = ? AND type = 'id_ready'",

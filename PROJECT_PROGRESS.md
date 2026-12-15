@@ -369,6 +369,24 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 16 — Public verification entry, photo on result, QR token v2 hardening
+
+**Objective:** User requests: (1) public verification link on the homepage working without sign-in; (2) student photo shown when a valid ID is scanned; (3) stronger anti-forgery for the QR token so codes cannot be regenerated/manipulated, plus additional safeguards.
+
+**Implementation:**
+- **Homepage** (`public/index.html`): “Verify an ID” nav link, hero “Verify a digital ID” button, and a dedicated public-verification section — all linking to `/verify-id.html`, which needs no session.
+- **Photo on valid result:** `GET /api/verify/:publicId` now returns `student.profilePhotoUrl` **only for fully valid cards** (never on invalid/deactivated/etc.). `/verify-id.html` renders the photo (or initials fallback) above the result fields with a “confirm the presenter matches this photo” caption.
+- **QR token v2** (`api/_lib/digital-id.ts`): domain-separated derived signing key; token = 192-bit HMAC over `publicId|studentRef|issuedAt` (immutable card fields — transplant/tamper-proof; expiry remains a live DB check so registrar date changes still behave). Constant-time comparison of both recomputed token and stored hash; production fails closed without `SESSION_SECRET`. Existing cards migrated via `scripts/rotate-qr-tokens.ts` (`npm run db:rotate-qr-tokens`, run against production: 1 card).
+- **Rate limiting + audit** (migration `0002_qr_security.sql`): `id_verification_events` logs every attempt (result, hashed IP, UA); `digital_ids.verification_count/last_verified_at` surface in the admin Digital IDs registry; >10 failed attempts/min per IP+card (and >60/min per IP) → 429, rendered politely by the verify page.
+- Tests updated (photo only-when-valid, counters, audit row, 429 loop); health 1.6.0/phase 16.
+- **Honest limitation documented:** an exact copy of a genuine QR verifies while active (inherent to static QR). Safeguards: photo human-check, audit visibility, rate limiting, instant deactivation.
+
+**Files:** `public/index.html`, `public/verify-id.html`, `public/js/verify-id.js`, `public/css/main.css`, `public/admin.html`, `public/js/admin.js`, `api/_lib/digital-id.ts`, `api/_handlers/verify/[publicId].ts`, `api/_handlers/admin/digital-ids.ts`, `database/migrations/0002_qr_security.sql`, `scripts/rotate-qr-tokens.ts`, `package.json`, tests, health, docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -387,3 +405,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 13 | Digital ID card reformatted to JU reference design (16:9 navy/gold, campus backdrop, footer metadata) | ✅ Complete |
 | 14 | Campus backdrop removed from ID card (clean white body) + professional README with live link | ✅ Complete |
 | 15 | Tinted navy-blue ID card body with gold accents + bright white header subtitle | ✅ Complete |
+| 16 | Homepage public-verification entry, student photo on valid result, QR token v2 + rate limiting + audit log | ✅ Complete |

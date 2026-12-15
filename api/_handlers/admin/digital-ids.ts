@@ -45,6 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       db.execute({ sql: `SELECT COUNT(*) AS c ${joinSql}`, args }),
       db.execute({
         sql: `SELECT d.id, d.public_id, d.status, d.issued_at, d.expires_at, d.deactivated_at,
+                     d.verification_count, d.last_verified_at,
                      s.id AS student_ref, s.student_id, s.full_name, s.email, s.department, s.academic_year
               ${joinSql}
               ORDER BY d.id DESC LIMIT ? OFFSET ?`,
@@ -73,6 +74,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           issuedAt: String(r.issued_at),
           expiresAt: r.expires_at ? String(r.expires_at) : null,
           deactivatedAt: r.deactivated_at ? String(r.deactivated_at) : null,
+          verificationCount: Number(r.verification_count || 0),
+          lastVerifiedAt: r.last_verified_at ? String(r.last_verified_at) : null,
           student: {
             id: Number(r.student_ref),
             studentId: String(r.student_id),

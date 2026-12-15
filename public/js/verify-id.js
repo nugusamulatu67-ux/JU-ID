@@ -13,7 +13,8 @@
     deactivated: "This digital ID was deactivated by an administrator and no longer verifies.",
     expired: "This digital ID has expired and no longer verifies.",
     replaced: "This digital ID was replaced by a newer card. Ask the student to present the current ID.",
-    student_inactive: "The student's account is not currently active, so this ID does not verify."
+    student_inactive: "The student's account is not currently active, so this ID does not verify.",
+    rate_limited: "Too many verification attempts from this network. Please wait about a minute and try again — genuine cards are already registered and will still verify then."
   };
 
   function el(tag, text) {
@@ -22,9 +23,18 @@
     return n;
   }
 
+  function initialsOf(name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  }
+
   function render(data) {
     var box = $("result-box");
     var fields = $("result-fields");
+    var photoWrap = $("result-photo-wrap");
+    var photo = $("result-photo");
+    var initials = $("result-initials");
     fields.textContent = "";
     box.hidden = false;
     if (data && data.valid) {
@@ -33,6 +43,20 @@
       $("result-title").textContent = "Valid digital ID";
       $("result-text").textContent = REASONS.valid;
       var s = data.student || {};
+      // Show the registered student photo (or initials) so the verifier can
+      // confirm the person presenting the card. Only sent for valid IDs.
+      photoWrap.hidden = false;
+      initials.textContent = initialsOf(s.fullName);
+      if (s.profilePhotoUrl) {
+        photo.onerror = function () { photo.hidden = true; initials.hidden = false; };
+        photo.src = s.profilePhotoUrl;
+        photo.hidden = false;
+        initials.hidden = true;
+      } else {
+        photo.hidden = true;
+        photo.removeAttribute("src");
+        initials.hidden = false;
+      }
       var rows = [
         ["Name", s.fullName || "—"],
         ["Student ID", s.studentId || "—"],
@@ -49,6 +73,9 @@
       });
     } else {
       box.className = "card verify-result invalid";
+      photoWrap.hidden = true;
+      photo.hidden = true;
+      photo.removeAttribute("src");
       $("result-icon").textContent = "✕";
       $("result-title").textContent = "This ID does not verify";
       $("result-text").textContent = (data && REASONS[data.reason]) || "The code could not be verified.";
@@ -64,6 +91,10 @@
     var data = await res.json().catch(function () { return null; });
     if (res.status === 400) {
       render({ valid: false, reason: "not_found", publicId: publicId });
+      return;
+    }
+    if (res.status === 429) {
+      render({ valid: false, reason: "rate_limited", publicId: publicId });
       return;
     }
     if (!res.ok || !data || !data.ok) throw new Error(data && data.error ? data.error.message : "Verification request failed.");

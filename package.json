@@ -15,6 +15,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:verify": "tsx scripts/verify-db.ts",
+    "db:rotate-qr-tokens": "tsx scripts/rotate-qr-tokens.ts",
     "test:auth": "npm run build && node scripts/test-auth.mjs",
     "test:dashboard": "npm run build && node scripts/test-dashboard.mjs",
     "test:identity": "npm run build && node scripts/test-identity.mjs",
