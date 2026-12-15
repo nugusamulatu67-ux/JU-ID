@@ -45,7 +45,7 @@
 - **Strong identity verification** — email OTP followed by an in-browser liveness check (blink detection; video never leaves the device). Each successful verification authorizes exactly one replacement request.
 - **Replacement requests** — online submission for lost, stolen, or damaged IDs, with a server-fixed fee of **250 ETB** and in-browser receipt compression (JPEG/PNG/PDF, validated by type and magic bytes).
 - **Live tracking** — every request has a tracking number (e.g. `JUSID-2026-XXXXXX`), a full status history timeline, and step-by-step status badges.
-- **QR-verifiable digital ID** — a 16:9 Jimma University digital ID card (photo, name, program, ID number, QR code) issued automatically on completion, valid for 4 years, and downloadable in high resolution (PNG or JPEG, rendered at 3× screen size with the full card design preserved — including the profile photo, embedded via a same-origin session-checked proxy so external photo hosts without CORS still appear) from both the dashboard and the digital ID page.
+- **QR-verifiable digital ID** — a 16:9 Jimma University digital ID card (photo, name, program, ID number, QR code) issued automatically on completion, valid for 4 years, and downloadable in high resolution (PNG or JPEG, rendered at 3× screen size with the full card design preserved — including the profile photo and a circular Jimma University Office of the Registrar seal between the student details and QR code) from both the dashboard and the digital ID page. Cards carry a "DEMO — NOT VALID" demonstration label.
 - **Notifications** — in-app history of every status change and payment decision.
 
 ### For Administrators (Registrar)

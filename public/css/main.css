@@ -379,7 +379,9 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
 }
 .idc-qr img { width: 142px; height: 142px; display: block; }
 .idc-qr p { margin: 0.4rem 0 0; font-size: 0.72rem; font-weight: 600; color: #33587a; }
-.idc-foot { flex: 0 0 auto; background: linear-gradient(115deg, #012a5c, #014083); color: #fff; padding: 0.55rem 1.5rem 0.65rem; }
+.idc-seal-wrap { flex: 0 0 auto; margin-left: 0.9rem; display: flex; align-items: center; justify-content: center; }
+.idc-seal { width: 92px; height: 92px; display: block; }
+.idc-demo-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.9); margin-top: 0.45rem; text-align: center; }.idc-foot { flex: 0 0 auto; background: linear-gradient(115deg, #012a5c, #014083); color: #fff; padding: 0.55rem 1.5rem 0.65rem; }
 .idc-foot-row { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
 .idc-pill {
   display: inline-flex; align-items: center; gap: 0.45rem; background: #2e9e4f; color: #fff;

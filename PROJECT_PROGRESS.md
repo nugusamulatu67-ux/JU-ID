@@ -417,6 +417,22 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 19 — Registrar seal + demo label on the digital ID card
+
+**Objective:** User request: add a circular Jimma University Office of the Registrar seal between the student details and the QR code on the digital ID card, plus a demonstration label.
+
+**Implementation:**
+- New circular seal (dark purple-black #292033 per spec): two concentric circular outlines, curved "Jimma University" along the top arc of the outer band, centered "Office of the Registrar" inside the inner circle. No Ethiopian-script inscriptions (exact wording unavailable, so none invented). Placed between the student fields and the QR code on both `/digital-id.html` and the dashboard card. Small, circular, not stretched, does not overlap photo/details/QR.
+- Added "DEMO — NOT VALID" demonstration label on the card footer.
+- Seal also drawn in the high-resolution PNG/JPEG download renderer (`public/js/id-card-download.js`) using canvas arc text, so downloaded cards match the screen.
+- Health 1.9.0/phase 19 (+ health/e2e expectations).
+
+**Files:** `public/css/main.css`, `public/digital-id.html`, `public/dashboard.html`, `public/js/id-card-download.js`, health + docs.
+
+**Status:** ✅ Complete — regressions pass, deployed and pushed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -438,3 +454,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 16 | Homepage public-verification entry, student photo on valid result, QR token v2 + rate limiting + audit log | ✅ Complete |
 | 17 | High-resolution digital ID download (PNG/JPEG) on digital ID page + dashboard | ✅ Complete |
 | 18 | Profile photo embedded in downloads via same-origin photo proxy (CORS fix) | ✅ Complete |
+| 19 | Registrar seal + DEMO — NOT VALID label on digital ID card | ✅ Complete |
