@@ -100,6 +100,10 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    var sealImg = $("dc-seal-img");
+    if (sealImg && typeof window.JUSmartIDSeal !== "undefined") {
+      sealImg.src = window.JUSmartIDSeal.dataUri();
+    }
     load();
     var dcDlBtn = $("dc-dl-btn");
     if (dcDlBtn) {

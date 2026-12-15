@@ -68,32 +68,6 @@
     try { ctx.letterSpacing = value; } catch (err) { /* older browsers */ }
   }
 
-  /** Draw text following the upper arc of a circle (left -> right over the top). */
-  function drawArcText(ctx, text, cx, cy, radius, fontSize) {
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 ${fontSize}px Georgia,"Times New Roman",serif`;
-    ctx.fillStyle = "#292033";
-    var n = text.length;
-    if (n === 0) { ctx.restore(); return; }
-    var charW = fontSize * 0.55;
-    var sweep = (charW * n) / radius;
-    var step = sweep / n;
-    for (var i = 0; i < n; i += 1) {
-      var a = Math.PI - (i + 0.5) * step;
-      if (a < 0) break;
-      var x = cx + Math.cos(a) * radius;
-      var y = cy + Math.sin(a) * radius;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(a - Math.PI / 2);
-      ctx.fillText(text[i], 0, 0);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
   /**
    * card: { fullName, studentId, department, academicYear, profilePhotoUrl,
    *         publicId, status, issuedAt, expiresAt, qrDataUrl }
@@ -117,6 +91,10 @@
     var photoImg = photoSrc ? await loadImage(photoSrc, true) : null;
     var qrImg = await loadImage(card.qrDataUrl, false);
     if (!qrImg) throw new Error("The QR code image could not be loaded for download. Please reload the page.");
+    var sealImg = null;
+    if (typeof window.JUSmartIDSeal !== "undefined" && window.JUSmartIDSeal.dataUri) {
+      sealImg = await loadImage(window.JUSmartIDSeal.dataUri(), false);
+    }
 
     var canvas = document.createElement("canvas");
     canvas.width = W * SCALE;
@@ -324,35 +302,16 @@
       fieldY += block.height;
     });
 
-    // Registrar seal between student details and QR code.
+    // Registrar seal between student details and QR code (drawn from the
+    // same SVG source used on screen, so screen and download match exactly).
     var sealW = 92;
     var sealH = 92;
     var sealX = W - 28 - 158 - 18 - sealW;
     var sealY = headerH + Math.round((mainH - sealH) / 2);
-    var sealCx = sealX + sealW / 2;
-    var sealCy = sealY + sealH / 2;
-    // Outer circle.
-    ctx.beginPath();
-    ctx.arc(sealCx, sealCy, 46, 0, Math.PI * 2);
-    ctx.strokeStyle = "#292033";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    // Inner circle.
-    ctx.beginPath();
-    ctx.arc(sealCx, sealCy, 30, 0, Math.PI * 2);
-    ctx.strokeStyle = "#292033";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    // Curved "Jimma University" along top arc.
-    drawArcText(ctx, "Jimma University", sealCx, sealCy - 12, 32, 8.2);
-    // Centered "Office of the Registrar".
-    ctx.font = `700 9px Georgia,"Times New Roman",serif`;
-    ctx.fillStyle = "#292033";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Office of the", sealCx, sealCy - 4);
-    ctx.font = `700 10px Georgia,"Times New Roman",serif`;
-    ctx.fillText("Registrar", sealCx, sealCy + 6);
+    if (sealImg) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(sealImg, sealX, sealY, sealW, sealH);
+    }
 
     // QR box.
     var qrBoxW = 158;

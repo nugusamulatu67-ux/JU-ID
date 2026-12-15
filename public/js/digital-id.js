@@ -21,6 +21,11 @@
     if (!actor) return;
     $("who-name").textContent = actor.fullName;
 
+    var sealImg = $("did-seal-img");
+    if (sealImg && typeof window.JUSmartIDSeal !== "undefined") {
+      sealImg.src = window.JUSmartIDSeal.dataUri();
+    }
+
     var dlBtn = $("dl-btn");
     if (dlBtn) {
       dlBtn.addEventListener("click", async function () {
