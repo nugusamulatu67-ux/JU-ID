@@ -229,6 +229,23 @@ export interface ClearanceApproval {
   officerName?: string;
 }
 
+/** A pending approval enriched with the student + request context an officer needs to act on it. */
+export interface ClearanceApprovalWithStudent extends ClearanceApproval {
+  departmentName: string;
+  departmentDisplayName: string;
+  student: {
+    studentId: string;
+    fullName: string;
+    department: string;
+    academicYear: string;
+    profilePhotoUrl: string | null;
+  };
+  trackingNumber: string | null;
+  departureDate: string | null;
+  returnDate: string | null;
+  reason: string | null;
+}
+
 const APPROVAL_COLUMNS =
   "id, clearance_request_ref, department_ref, officer_ref, status, remarks, reviewed_at, created_at, updated_at";
 
@@ -263,7 +280,9 @@ export async function createApprovalRecordsForRequest(
 
 export async function getApprovalsForRequest(db: Client, clearanceRequestId: number): Promise<ClearanceApproval[]> {
   const r = await db.execute({
-    sql: `SELECT a.${APPROVAL_COLUMNS}, d.name as department_name, d.display_name as department_display_name,
+    // Fully qualified columns (joined tables share a `status` column).
+    sql: `SELECT a.id, a.clearance_request_ref, a.department_ref, a.officer_ref, a.status, a.remarks, a.reviewed_at, a.created_at, a.updated_at,
+                 d.name as department_name, d.display_name as department_display_name,
                  adm.full_name as officer_name
           FROM clearance_approvals a
           JOIN clearance_departments d ON d.id = a.department_ref
@@ -590,11 +609,14 @@ export async function getAllDepartmentsWithOfficers(db: Client): Promise<(Cleara
   return result;
 }
 
-export async function getPendingApprovalsForOfficer(db: Client, officerId: number): Promise<ClearanceApproval[]> {
+export async function getPendingApprovalsForOfficer(db: Client, officerId: number): Promise<ClearanceApprovalWithStudent[]> {
   const dept = await getDepartmentForOfficer(db, officerId);
   if (!dept) return [];
   const r = await db.execute({
-    sql: `SELECT a.${APPROVAL_COLUMNS}, d.name as department_name, d.display_name as department_display_name,
+    // Fully qualified columns: several joined tables share a `status` column,
+    // and unqualified names would collide (SQLITE_ERROR ambiguous column).
+    sql: `SELECT a.id, a.clearance_request_ref, a.department_ref, a.officer_ref, a.status, a.remarks, a.reviewed_at, a.created_at, a.updated_at,
+                 d.name as department_name, d.display_name as department_display_name,
                  cr.tracking_number, cr.departure_date, cr.return_date, cr.reason,
                  s.student_id, s.full_name, s.department as student_department, s.academic_year, s.profile_photo_url
           FROM clearance_approvals a
@@ -605,11 +627,26 @@ export async function getPendingApprovalsForOfficer(db: Client, officerId: numbe
           ORDER BY cr.created_at`,
     args: [dept.id],
   });
-  return r.rows.map((row) => ({
-    ...toClearanceApproval(row as Record<string, unknown>),
-    departmentName: String(row.department_name),
-    departmentDisplayName: String(row.department_display_name),
-  }));
+  return r.rows.map((row) => {
+    const approval = toClearanceApproval(row as Record<string, unknown>);
+    return {
+      ...approval,
+      departmentName: String(row.department_name),
+      departmentDisplayName: String(row.department_display_name),
+      // Student + request context the officer needs to act on the request
+      student: {
+        studentId: String(row.student_id),
+        fullName: String(row.full_name),
+        department: String(row.student_department),
+        academicYear: String(row.academic_year),
+        profilePhotoUrl: row.profile_photo_url ? String(row.profile_photo_url) : null,
+      },
+      trackingNumber: row.tracking_number ? String(row.tracking_number) : null,
+      departureDate: row.departure_date ? String(row.departure_date) : null,
+      returnDate: row.return_date ? String(row.return_date) : null,
+      reason: row.reason ? String(row.reason) : null,
+    };
+  });
 }
 
 export interface ClearanceRequestWithApprovals extends ClearanceRequest {

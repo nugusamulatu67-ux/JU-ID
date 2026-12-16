@@ -37,9 +37,10 @@
       $("pending-empty").hidden = pending.length !== 0;
 
       pending.forEach(function (a) {
+        var stu = a.student || {};
         var tr = document.createElement("tr");
-        tr.appendChild(td(a.clearanceRequestRef ? a.clearanceRequestRef : a.id));
-        tr.appendChild(td(a.fullName || null));
+        tr.appendChild(td(a.trackingNumber || null));
+        tr.appendChild(td(stu.fullName || null));
         tr.appendChild(td(a.departmentDisplayName || null));
         tr.appendChild(td(badgeText(a.status || "pending")));
         tr.appendChild(td(a.departureDate || null));
