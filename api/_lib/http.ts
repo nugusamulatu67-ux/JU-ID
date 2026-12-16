@@ -17,6 +17,10 @@ export function methodNotAllowed(res: VercelResponse, allowed: string[]): void {
   sendJson(res, 405, { ok: false, error: { code: "METHOD_NOT_ALLOWED", message: `Expected one of: ${allowed.join(", ")}` } });
 }
 
+export function badRequest(res: VercelResponse, message: string): void {
+  sendJson(res, 400, { ok: false, error: { code: "BAD_REQUEST", message } });
+}
+
 export function internalError(res: VercelResponse, req: VercelRequest): void {
   const requestId = (req.headers["x-request-id"] as string) || crypto.randomUUID();
   sendJson(res, 500, {

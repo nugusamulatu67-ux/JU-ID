@@ -31,6 +31,29 @@ import adminNotifications from "./admin/notifications.js";
 import adminRequeueNotification from "./admin/notifications/[id]/requeue.js";
 import processNotifications from "./notifications/process.js";
 import verifyDigitalId from "./verify/[publicId].js";
+import studentClearance from "./student/clearance.js";
+import studentClearanceRequest from "./student/clearance-request.js";
+import studentClearanceRequestDetail from "./student/clearance-request-detail.js";
+import studentClearanceRequestSubmit from "./student/clearance-request-submit.js";
+import officerClearancePending from "./officer/clearance-pending.js";
+import officerClearanceApprove from "./officer/clearance-approve.js";
+import securityClearanceVerify from "./security/clearance-verify.js";
+import adminClearance from "./admin/clearance.js";
+import adminClearanceDepartments from "./admin/clearance-departments.js";
+import adminClearanceDetail from "./admin/clearance-detail.js";
+import adminClearanceTransition from "./admin/clearance-transition.js";
+import adminClearanceSettings from "./admin/clearance-settings.js";
+import adminClearanceOfficers from "./admin/clearance-officers.js";
+import studentCostSharing from "./student/cost-sharing.js";
+import studentCostSharingForm from "./student/cost-sharing-form.js";
+import studentCostSharingFormDetail from "./student/cost-sharing-form-detail.js";
+import studentCostSharingFormSubmit from "./student/cost-sharing-form-submit.js";
+import studentCostSharingFormUpdate from "./student/cost-sharing-form-update.js";
+import adminCostSharing from "./admin/cost-sharing.js";
+import adminCostSharingDetail from "./admin/cost-sharing-detail.js";
+import adminCostSharingReview from "./admin/cost-sharing-review.js";
+import adminCostSharingSettings from "./admin/cost-sharing-settings.js";
+import { methodNotAllowed } from "../_lib/http.js";
 
 /**
  * Single-entry API router (Phase 10).
@@ -92,6 +115,39 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler, params: ["id"] },
   { pattern: /^\/api\/notifications\/process$/, handler: processNotifications as Handler },
   { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler, params: ["publicId"] },
+
+  // --- Clearance (Phase 2) ---
+  { pattern: /^\/api\/student\/clearance$/, handler: studentClearance as Handler },
+  { pattern: /^\/api\/student\/clearance\/request$/, handler: studentClearanceRequest as Handler },
+  { pattern: /^\/api\/student\/clearance\/request\/(\d+)$/, handler: studentClearanceRequestDetail as Handler, params: ["id"] },
+  { pattern: /^\/api\/student\/clearance\/request\/(\d+)\/submit$/, handler: studentClearanceRequestSubmit as Handler, params: ["id"] },
+  { pattern: /^\/api\/officer\/clearance\/pending$/, handler: officerClearancePending as Handler },
+  { pattern: /^\/api\/officer\/clearance\/approve$/, handler: officerClearanceApprove as Handler },
+  { pattern: /^\/api\/security\/clearance\/verify$/, handler: securityClearanceVerify as Handler },
+  { pattern: /^\/api\/admin\/clearance$/, handler: adminClearance as Handler },
+  { pattern: /^\/api\/admin\/clearance\/departments$/, handler: adminClearanceDepartments as Handler },
+  { pattern: /^\/api\/admin\/clearance\/officers$/, handler: adminClearanceOfficers as Handler },
+  { pattern: /^\/api\/admin\/clearance\/settings$/, handler: adminClearanceSettings as Handler },
+  { pattern: /^\/api\/admin\/clearance\/(\d+)$/, handler: adminClearanceDetail as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/clearance\/(\d+)\/transition$/, handler: adminClearanceTransition as Handler, params: ["id"] },
+
+  // --- Cost Sharing (Phase 2) ---
+  { pattern: /^\/api\/student\/cost-sharing$/, handler: studentCostSharing as Handler },
+  { pattern: /^\/api\/student\/cost-sharing\/form$/, handler: studentCostSharingForm as Handler },
+  {
+    pattern: /^\/api\/student\/cost-sharing\/form\/(\d+)$/,
+    handler: async (req, res) => {
+      if (req.method === "GET") return studentCostSharingFormDetail(req, res);
+      if (req.method === "PATCH") return studentCostSharingFormUpdate(req, res);
+      methodNotAllowed(res, ["GET", "PATCH"]);
+    },
+    params: ["id"],
+  },
+  { pattern: /^\/api\/student\/cost-sharing\/form\/(\d+)\/submit$/, handler: studentCostSharingFormSubmit as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/cost-sharing$/, handler: adminCostSharing as Handler },
+  { pattern: /^\/api\/admin\/cost-sharing\/settings$/, handler: adminCostSharingSettings as Handler },
+  { pattern: /^\/api\/admin\/cost-sharing\/(\d+)$/, handler: adminCostSharingDetail as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/cost-sharing\/(\d+)\/review$/, handler: adminCostSharingReview as Handler, params: ["id"] },
 ];
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
