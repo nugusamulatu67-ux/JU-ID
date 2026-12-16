@@ -3,7 +3,8 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 10;
-  var reqOffset = 0, stuOffset = 0, didOffset = 0, reqTotal = 0, stuTotal = 0, didTotal = 0;
+  var reqOffset = 0, stuOffset = 0, didOffset = 0, lapOffset = 0;
+  var reqTotal = 0, stuTotal = 0, didTotal = 0, lapTotal = 0;
 
   function el(tag, text, cls) {
     var n = document.createElement(tag);
@@ -222,6 +223,61 @@
     didUpdateCount();
   }
 
+  async function loadLaptops() {
+    if (!$("lap-rows")) return;
+    var params = new URLSearchParams({ limit: String(PAGE), offset: String(lapOffset) });
+    var q = $("lap-q").value.trim(), st = $("lap-status").value;
+    if (q) params.set("q", q);
+    if (st) params.set("status", st);
+    var data = await api("/api/admin/laptop-registrations?" + params.toString());
+    lapTotal = data.total;
+
+    var tbody = $("lap-rows");
+    tbody.textContent = "";
+    $("lap-box").hidden = data.laptops.length === 0;
+    $("lap-empty").hidden = data.laptops.length !== 0;
+    $("lap-page-label").textContent = pageLabel(lapOffset, lapTotal);
+    $("lap-prev").disabled = lapOffset <= 0;
+    $("lap-next").disabled = lapOffset + PAGE >= lapTotal;
+
+    data.laptops.forEach(function (l) {
+      var tr = el("tr");
+      tr.appendChild(el("td", l.serialNumber, "mono"));
+      tr.appendChild(el("td", l.brand));
+      tr.appendChild(el("td", l.model));
+      var tdOwner = el("td");
+      tdOwner.textContent = l.student.fullName + " (" + l.student.studentId + ")";
+      tr.appendChild(tdOwner);
+      tr.appendChild(el("td", l.student.department));
+      var tdSt = el("td"); tdSt.appendChild(badge(l.status)); tr.appendChild(tdSt);
+      tr.appendChild(el("td", l.createdAt ? l.createdAt.slice(0, 10) : "—"));
+      var tdA = el("td");
+      var wrap = el("div", null, "row-actions");
+      if (l.status === "pending") {
+        wrap.appendChild(actionBtn("Approve", async function () {
+          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/approve", { method: "POST" });
+          await loadLaptops();
+          await loadStats();
+        }));
+        wrap.appendChild(actionBtn("Deactivate", async function () {
+          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/deactivate", { method: "POST" });
+          await loadLaptops();
+          await loadStats();
+        }));
+      } else if (l.status === "approved") {
+        wrap.appendChild(actionBtn("Deactivate", async function () {
+          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/deactivate", { method: "POST" });
+          await loadLaptops();
+          await loadStats();
+        }));
+      } else {
+        wrap.appendChild(el("span", "—"));
+      }
+      tdA.appendChild(wrap); tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
   async function loadNotifications() {
     if (!$("notif-rows")) return;
     var data = await api("/api/admin/notifications?limit=20");
@@ -265,6 +321,7 @@
       await loadRequests();
       await loadStudents();
       await loadDigitalIds();
+      await loadLaptops();
       await loadNotifications();
     } catch (err) {
       $("admin-loading").hidden = true;
@@ -321,6 +378,14 @@
           didUpdateCount();
         }
       });
+    }
+    if ($("lap-filter-form")) {
+      $("lap-filter-form").addEventListener("submit", function (e) {
+        e.preventDefault(); lapOffset = 0;
+        loadLaptops().catch(function (err) { showError("lap-alert", err.message); });
+      });
+      $("lap-prev").addEventListener("click", function () { lapOffset = Math.max(0, lapOffset - PAGE); loadLaptops(); });
+      $("lap-next").addEventListener("click", function () { lapOffset += PAGE; loadLaptops(); });
     }
     if ($("notif-refresh-btn")) {
       $("notif-refresh-btn").addEventListener("click", function () {

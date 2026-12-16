@@ -158,6 +158,37 @@
         </div>
       </section>
 
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="laptop-title">
+        <h2 id="laptop-title">Registered laptops</h2>
+        <p style="color:var(--text-muted)">Laptop registrations linked to student Digital IDs. Approve pending registrations or deactivate approved/pending ones. Only approved, active laptops pass public verification.</p>
+        <form class="filter-row" id="lap-filter-form">
+          <div class="field"><label for="lap-q">Search (serial no., brand, model, name, student ID)</label><input id="lap-q" type="search" placeholder="e.g. SN123456 or Selam"></div>
+          <div class="field"><label for="lap-status">Status</label>
+            <select id="lap-status">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="deactivated">Deactivated</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <div class="alert error" id="lap-alert" role="alert" hidden></div>
+        <p id="lap-empty" style="color:var(--text-muted)" hidden>No laptops match these filters.</p>
+        <div class="table-wrap" id="lap-box" hidden>
+          <table>
+            <thead><tr><th>Serial no.</th><th>Brand</th><th>Model</th><th>Owner</th><th>Department</th><th>Status</th><th>Registered</th><th>Action</th></tr></thead>
+            <tbody id="lap-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn secondary small" id="lap-prev" type="button">Previous</button>
+          <span id="lap-page-label">Page 1</span>
+          <button class="btn secondary small" id="lap-next" type="button">Next</button>
+        </div>
+      </section>
+
       <section class="card" style="margin-top:1.25rem" aria-labelledby="notif-title">
         <h2 id="notif-title">Email notifications</h2>
         <p style="color:var(--text-muted)">Delivery queue: <strong id="notif-pending">–</strong> pending &middot; <strong id="notif-failed">–</strong> failed.

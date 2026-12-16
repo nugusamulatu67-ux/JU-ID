@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Laptop — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Public laptop verification</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn secondary" href="/">JU-SmartID home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Verify a laptop</h1>
+    <p style="color:var(--text-muted); max-width:65ch">This public page checks a laptop's serial number against the registered laptop database. No sign-in is required. Only <strong>approved and active</strong> registrations pass verification. No private student data (email, phone) is ever shown here.</p>
+
+    <section class="card verify-result valid" id="result-box" hidden aria-live="polite">
+      <p class="result-icon" id="result-icon" aria-hidden="true">?</p>
+      <h2 id="result-title" style="color:var(--ju-deep-blue); margin:0.4rem 0">Laptop verification result</h2>
+      <p id="result-text" style="color:var(--text-muted)"></p>
+      <div class="verify-id-photo" id="result-photo-wrap" hidden>
+        <div class="verify-id-initials" id="result-initials" aria-hidden="true">?</div>
+        <p class="verify-photo-caption">Registered owner — confirm the presenter matches these details.</p>
+      </div>
+      <dl class="profile-grid" id="result-fields" style="text-align:left; max-width:480px; margin:1rem auto 0"></dl>
+    </section>
+
+    <section class="card" style="margin-top:1rem" aria-labelledby="manual-title">
+      <h2 id="manual-title" style="color:var(--ju-deep-blue); margin-top:0">Check a serial number</h2>
+      <p style="color:var(--text-muted)">Enter the laptop's serial number (from the device or a registration sticker) to check ownership.</p>
+      <form id="manual-form">
+        <div class="field">
+          <label for="m-serial">Serial number</label>
+          <input id="m-serial" type="text" placeholder="SN12345678" autocomplete="off" required>
+        </div>
+        <button class="btn" id="manual-submit" type="submit">Verify laptop</button>
+      </form>
+
+      <div class="action-box">
+        <h3 style="color:var(--ju-deep-blue)">Or scan with your camera</h3>
+        <div class="scan-box" id="scan-box" hidden>
+          <video id="scan-video" playsinline muted></video>
+        </div>
+        <p id="scan-status" style="color:var(--text-muted)" role="status">Camera scanning is optional — entering the serial number directly works without it.</p>
+        <button class="btn secondary" id="scan-btn" type="button">Start camera scan</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
+      <span>Registrar &amp; Student Services</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="/js/verify-laptop.js"></script>
+</body>
+</html>

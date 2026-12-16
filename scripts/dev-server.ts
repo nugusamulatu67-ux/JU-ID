@@ -38,9 +38,16 @@ import adminBulkDeactivateDigitalIds from "../api/_handlers/admin/digital-ids/bu
 import studentDigitalId from "../api/_handlers/student/digital-id.js";
 import verifyDigitalId from "../api/_handlers/verify/[publicId].js";
 import studentNotifications from "../api/_handlers/student/notifications.js";
+import studentLaptopRegistration from "../api/_handlers/student/laptop-registration.js";
+import studentLaptopRegistrations from "../api/_handlers/student/laptop-registrations.js";
 import processNotifications from "../api/_handlers/notifications/process.js";
 import adminNotifications from "../api/_handlers/admin/notifications.js";
 import adminRequeueNotification from "../api/_handlers/admin/notifications/[id]/requeue.js";
+import adminLaptopRegistration from "../api/_handlers/admin/laptop-registration.js";
+import adminLaptopRegistrations from "../api/_handlers/admin/laptop-registrations.js";
+import adminLaptopApprove from "../api/_handlers/admin/laptop-registrations/[id]/approve.js";
+import adminLaptopDeactivate from "../api/_handlers/admin/laptop-registrations/[id]/deactivate.js";
+import verifyLaptop from "../api/_handlers/verify-laptop.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -79,6 +86,8 @@ const ROUTES: Record<string, Handler> = {
   "/api/admin/requests": adminRequests as Handler,
   "/api/student/digital-id": studentDigitalId as Handler,
   "/api/student/notifications": studentNotifications as Handler,
+  "/api/student/laptop-registration": studentLaptopRegistration as Handler,
+  "/api/student/laptop-registrations": studentLaptopRegistrations as Handler,
   "/api/notifications/process": processNotifications as Handler,
   "/api/admin/notifications": adminNotifications as Handler,
   "/api/admin/digital-ids": adminDigitalIds as Handler,
@@ -92,9 +101,14 @@ const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
   { pattern: /^\/api\/admin\/digital-ids\/deactivate$/, handler: adminBulkDeactivateDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler },
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler },
+  { pattern: /^\/api\/admin\/laptop-registration$/, handler: adminLaptopRegistration as Handler },
+  { pattern: /^\/api\/admin\/laptop-registrations$/, handler: adminLaptopRegistrations as Handler },
+  { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/approve$/, handler: adminLaptopApprove as Handler },
+  { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/deactivate$/, handler: adminLaptopDeactivate as Handler },
   { pattern: /^\/api\/admin\/requests\/(\d+)$/, handler: adminRequestDetail as Handler },
   { pattern: /^\/api\/admin\/students\/(\d+)$/, handler: adminStudentDetail as Handler },
   { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler },
+  { pattern: /^\/api\/verify-laptop$/, handler: verifyLaptop as Handler },
   { pattern: /^\/api\/requests\/(\d+)$/, handler: requestDetail as Handler },
   { pattern: /^\/api\/requests\/(\d+)\/payment$/, handler: requestPayment as Handler },
 ];

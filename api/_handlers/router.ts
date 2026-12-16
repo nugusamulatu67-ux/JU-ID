@@ -9,6 +9,8 @@ import studentProfilePhoto from "./student/profile-photo.js";
 import studentDashboard from "./student/dashboard.js";
 import studentDigitalId from "./student/digital-id.js";
 import studentNotifications from "./student/notifications.js";
+import studentLaptopRegistration from "./student/laptop-registration.js";
+import studentLaptopRegistrations from "./student/laptop-registrations.js";
 import requestOtp from "./identity/request-otp.js";
 import verifyOtp from "./identity/verify-otp.js";
 import completeLiveness from "./identity/complete-liveness.js";
@@ -29,8 +31,13 @@ import adminDigitalIds from "./admin/digital-ids.js";
 import adminBulkDeactivateDigitalIds from "./admin/digital-ids/bulk-deactivate.js";
 import adminNotifications from "./admin/notifications.js";
 import adminRequeueNotification from "./admin/notifications/[id]/requeue.js";
+import adminLaptopRegistration from "./admin/laptop-registration.js";
+import adminLaptopRegistrations from "./admin/laptop-registrations.js";
+import adminLaptopApprove from "./admin/laptop-registrations/[id]/approve.js";
+import adminLaptopDeactivate from "./admin/laptop-registrations/[id]/deactivate.js";
 import processNotifications from "./notifications/process.js";
 import verifyDigitalId from "./verify/[publicId].js";
+import verifyLaptop from "./verify-laptop.js";
 
 /**
  * Single-entry API router (Phase 10).
@@ -70,6 +77,8 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/student\/dashboard$/, handler: studentDashboard as Handler },
   { pattern: /^\/api\/student\/digital-id$/, handler: studentDigitalId as Handler },
   { pattern: /^\/api\/student\/notifications$/, handler: studentNotifications as Handler },
+  { pattern: /^\/api\/student\/laptop-registration$/, handler: studentLaptopRegistration as Handler },
+  { pattern: /^\/api\/student\/laptop-registrations$/, handler: studentLaptopRegistrations as Handler },
   { pattern: /^\/api\/identity\/request-otp$/, handler: requestOtp as Handler },
   { pattern: /^\/api\/identity\/verify-otp$/, handler: verifyOtp as Handler },
   { pattern: /^\/api\/identity\/complete-liveness$/, handler: completeLiveness as Handler },
@@ -88,10 +97,15 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/admin\/digital-ids$/, handler: adminDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/deactivate$/, handler: adminBulkDeactivateDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/laptop-registration$/, handler: adminLaptopRegistration as Handler },
+  { pattern: /^\/api\/admin\/laptop-registrations$/, handler: adminLaptopRegistrations as Handler },
+  { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/approve$/, handler: adminLaptopApprove as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/deactivate$/, handler: adminLaptopDeactivate as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/notifications$/, handler: adminNotifications as Handler },
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler, params: ["id"] },
   { pattern: /^\/api\/notifications\/process$/, handler: processNotifications as Handler },
   { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler, params: ["publicId"] },
+  { pattern: /^\/api\/verify-laptop$/, handler: verifyLaptop as Handler },
 ];
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
