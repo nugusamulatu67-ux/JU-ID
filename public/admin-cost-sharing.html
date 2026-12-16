@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin cost sharing — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Admin cost sharing review</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="admin">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Cost sharing management</h1>
+    <p style="color:var(--text-muted)">Review student cost sharing forms. Approve, reject, or request correction.</p>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+    <div class="alert info" id="page-success" role="status" hidden></div>
+
+    <div id="admin-cs-body" hidden>
+      <section class="card" id="stats-section" aria-labelledby="stats-title">
+        <h2 id="stats-title">Cost sharing statistics</h2>
+        <div class="stat-grid">
+          <article class="card stat-card"><p class="stat-label">Total forms</p><p class="stat-num" id="stat-total">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Draft</p><p class="stat-num" id="stat-draft">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Submitted</p><p class="stat-num" id="stat-submitted">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Under review</p><p class="stat-num" id="stat-under-review">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Approved</p><p class="stat-num" id="stat-approved">–</p></article>
+          <article class="card stat-card"><p class="stat-label">Rejected</p><p class="stat-num" id="stat-rejected">–</p></article>
+        </div>
+      </section>
+
+      <section class="card" id="list-section" aria-labelledby="list-title">
+        <h2 id="list-title">Cost sharing forms</h2>
+        <form class="filter-row" id="filter-form">
+          <div class="field"><label for="q">Search (tracking no., name, ID)</label><input id="q" type="search" placeholder="e.g. CSF or Selam"></div>
+          <div class="field"><label for="status">Status</label>
+            <select id="status">
+              <option value="">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="submitted">Submitted</option>
+              <option value="under_review">Under review</option>
+              <option value="requires_correction">Requires correction</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <p id="list-empty" style="color:var(--text-muted)" hidden>No cost sharing forms match these filters.</p>
+        <div class="table-wrap" id="list-box" hidden>
+          <table>
+            <thead><tr><th>Tracking no.</th><th>Student</th><th>Department</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead>
+            <tbody id="list-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn secondary small" id="prev-btn" type="button">Previous</button>
+          <span id="page-label">Page 1</span>
+          <button class="btn secondary small" id="next-btn" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="card" id="detail-section" hidden aria-labelledby="detail-title">
+        <h2 id="detail-title">Cost sharing form detail</h2>
+        <div class="profile-grid" id="detail-grid" style="margin-top:0.5rem">
+          <dt>Tracking no.</dt><dd id="detail-tracking">—</dd>
+          <dt>Student</dt><dd id="detail-student">—</dd>
+          <dt>Student ID</dt><dd id="detail-student-id">—</dd>
+          <dt>Department</dt><dd id="detail-department">—</dd>
+          <dt>Academic year</dt><dd id="detail-year">—</dd>
+          <dt>Email</dt><dd id="detail-email">—</dd>
+          <dt>Status</dt><dd id="detail-status">—</dd>
+          <dt>Created</dt><dd id="detail-created">—</dd>
+        </div>
+
+        <h3 style="color:var(--ju-deep-blue); margin-top:1rem">Admin review</h3>
+        <form id="review-form">
+          <div class="field">
+            <label for="review-action">Action</label>
+            <select id="review-action">
+              <option value="approve">Approve</option>
+              <option value="reject">Reject</option>
+              <option value="request_correction">Request correction</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="review-note">Note / reason <span style="color:var(--error)">*</span></label>
+            <input id="review-note" type="text" placeholder="Required for all actions">
+          </div>
+          <button class="btn" id="review-btn" type="button">Apply decision</button>
+          <button class="btn secondary" id="cs-back-btn" type="button">Back to list</button>
+        </form>
+
+        <h3 style="color:var(--ju-deep-blue); margin-top:1.5rem">Reviews</h3>
+        <div class="table-wrap" id="reviews-box">
+          <table>
+            <thead><tr><th>Action</th><th>Reviewer</th><th>Note</th><th>Created</th></tr></thead>
+            <tbody id="reviews-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
+      <span>Registrar &amp; Student Services</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin-cost-sharing.js"></script>
+</body>
+</html>

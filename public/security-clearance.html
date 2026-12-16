@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate verification — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Security gate verification</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="admin">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Gate clearance verification</h1>
+    <p style="color:var(--text-muted)">Scan or enter a student's clearance tracking number to verify they are authorized to depart.</p>
+    <div class="alert error" id="page-alert" role="alert" hidden></div>
+    <div class="alert info" id="page-success" role="status" hidden></div>
+
+    <div id="gate-body" hidden>
+      <section class="card" id="verify-section" aria-labelledby="verify-title">
+        <h2 id="verify-title">Verify clearance</h2>
+        <form id="verify-form">
+          <div class="field">
+            <label for="tracking-number">Clearance tracking number <span style="color:var(--error)">*</span></label>
+            <input id="tracking-number" type="text" placeholder="e.g. JUC-2026-ABCDEF" required>
+          </div>
+          <div class="field">
+            <label for="gate-location">Gate location</label>
+            <input id="gate-location" type="text" placeholder="Main gate / North gate">
+          </div>
+          <div class="field">
+            <label for="gate-notes">Notes (optional)</label>
+            <input id="gate-notes" type="text" placeholder="e.g. student presented valid ID">
+          </div>
+          <button class="btn" type="submit">Verify clearance</button>
+        </form>
+      </section>
+
+      <section class="card" id="result-section" hidden aria-labelledby="result-title">
+        <h2 id="result-title">Verification result</h2>
+        <div class="verify-result" id="verify-result-box">
+          <div class="result-icon" id="result-icon">?</div>
+          <h2 id="result-text" style="margin:0.5rem 0">—</h2>
+          <p id="result-message" style="color:var(--text-muted)"></p>
+        </div>
+        <div class="profile-grid" id="result-details" style="margin-top:1rem; display:none">
+          <dt>Tracking no.</dt><dd id="result-tracking">—</dd>
+          <dt>Student</dt><dd id="result-student">—</dd>
+          <dt>Student ID</dt><dd id="result-student-id">—</dd>
+          <dt>Department</dt><dd id="result-department">—</dd>
+          <dt>Departure</dt><dd id="result-departure">—</dd>
+          <dt>Return</dt><dd id="result-return">—</dd>
+          <dt>Gate officer</dt><dd id="result-officer">—</dd>
+          <dt>Verified at</dt><dd id="result-at">—</dd>
+        </div>
+        <div class="row-actions" style="margin-top:1rem">
+          <button class="btn secondary" id="verify-again" type="button">Verify another</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
+      <span>Registrar &amp; Student Services</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/security-clearance.js"></script>
+</body>
+</html>
