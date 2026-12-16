@@ -453,6 +453,26 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 21 — Phase 2 frontend pages + bug fixes
+
+**Objective:** Verify/finish the six Phase 2 frontend pages (student clearance, officer clearance, admin clearance, student cost-sharing, admin cost-sharing, security gate) and fix the bugs the thorough testing exposed.
+
+**Bugs found & fixed (via `scripts/test-phase2-pages.mjs`, 44/44):**
+1. `getReviewsForForm` selected `r.${REVIEW_COLUMNS}` where `created_at` collided with `administrators.created_at` → admin cost-sharing detail 500 (`ambiguous column name: created_at`). Rewritten with fully qualified/aliased columns.
+2. `submitCostSharingForm` inserted a `submitted_for_review` review with `reviewer_ref = studentRef`, but `cost_sharing_reviews.reviewer_ref` FKs to `administrators(id)` → submit 500. Removed the invalid insert (the submission is already in `cost_sharing_status_history`).
+3. Admin cost-sharing review couldn't act on a freshly `submitted` form (state machine needs `submitted → under_review` first). Review handler now starts the review before applying the decision.
+4. Admin clearance list returned bare `ClearanceRequest[]` (no `student`) → list showed "—" for student/department. `getClearanceRequestsForAdmin` now LEFT JOINs students and exposes a `student` object; also added `q` search (tracking/name/ID) to both admin lists (handlers + libs) so the search boxes work.
+5. Admin pages' stat cards read wrong keys (`totalRequests` vs `total`, `totalForms` vs `total`) → all dashes. JS now maps the real API keys.
+6. Security gate returned HTTP 404 for an invalid tracking number, but the page treats non-2xx as an error → generic error instead of the INVALID CLEARANCE result. Also the handler attempted to persist a `gate_verifications` row with `clearance_request_ref = 0` (NOT NULL FK) → 500. Now returns 200 with the invalid result and does not persist an orphan audit row.
+
+**Verification:** `scripts/test-phase2-pages.mjs` **44/44** (student clearance create/submit → 4 dept approvals → all officers approve → fully_approved → security authorized/already_used/invalid-200; admin clearance list w/ student+stats+search+detail+transition; student cost-sharing create/PATCH/submit → admin list/stats/search/detail/review-approve) · static check (JS syntax, ID wiring, pages 200 + JS/CSS/auth) all pass · full `test:e2e` 24/24 green · typecheck + build clean · dev and prod smoke clean · test data cleaned.
+
+**Files:** `api/_lib/cost-sharing.ts`, `api/_lib/clearance.ts`, `api/_handlers/admin/cost-sharing-review.ts`, `api/_handlers/admin/clearance.ts`, `api/_handlers/admin/cost-sharing.ts`, `api/_handlers/security/clearance-verify.ts`, `api/_handlers/health.ts` (v1.10.0/phase 20), `public/js/admin-clearance.js`, `public/js/admin-cost-sharing.js`, `scripts/test-phase2-pages.mjs`.
+
+**Status:** ✅ Complete — all six Phase 2 pages functional and verified; deployed.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -476,3 +496,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 18 | Profile photo embedded in downloads via same-origin photo proxy (CORS fix) | ✅ Complete |
 | 19 | Registrar seal + DEMO — NOT VALID label on digital ID card | ✅ Complete |
 | 20 | Fix clearance submit 500 (qualified approval columns + flexible notification FK) + clearance e2e | ✅ Complete |
+| 21 | Verify/finish 6 Phase 2 pages + fix reviews ambiguous column, cost-sharing submit FK, review start-gate, admin list/stats/search, security invalid-tracking 500 | ✅ Complete |

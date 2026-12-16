@@ -687,34 +687,50 @@ export async function getClearanceRequestWithApprovals(db: Client, id: number): 
 
 export async function getClearanceRequestsForAdmin(
   db: Client,
-  opts: { status?: ClearanceStatus; department?: string; limit?: number; offset?: number } = {}
-): Promise<{ requests: ClearanceRequest[]; total: number }> {
+  opts: { status?: ClearanceStatus; department?: string; q?: string; limit?: number; offset?: number } = {}
+): Promise<{ requests: (ClearanceRequest & { student: { fullName: string; studentId: string; department: string } })[]; total: number }> {
   const conditions: string[] = [];
   const args: (string | number | boolean | null)[] = [];
-
   if (opts.status) {
-    conditions.push("status = ?");
+    conditions.push("cr.status = ?");
     args.push(opts.status);
   }
   if (opts.department) {
-    // This would require joining; keeping simple for now
+    conditions.push("s.department = ?");
+    args.push(opts.department);
   }
-
+  if (opts.q && opts.q.trim()) {
+    const like = `%${opts.q.trim()}%`;
+    conditions.push("(cr.tracking_number LIKE ? OR s.full_name LIKE ? OR s.student_id LIKE ?)");
+    args.push(like, like, like);
+  }
   const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const limit = Math.min(100, Math.max(1, opts.limit ?? 20));
   const offset = Math.max(0, opts.offset ?? 0);
 
+  const fromClause = `FROM clearance_requests cr LEFT JOIN students s ON s.id = cr.student_ref ${whereClause}`;
+
   const [totalResult, rows] = await Promise.all([
-    db.execute({ sql: `SELECT COUNT(*) AS c FROM clearance_requests ${whereClause}`, args }),
+    db.execute({ sql: `SELECT COUNT(*) AS c ${fromClause}`, args }),
     db.execute({
-      sql: `SELECT ${CLEARANCE_COLUMNS} FROM clearance_requests ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+      sql: `SELECT cr.id, cr.tracking_number, cr.student_ref, cr.departure_date, cr.return_date, cr.reason, cr.status, cr.admin_note, cr.created_at, cr.updated_at, cr.submitted_at, cr.fully_approved_at, cr.expires_at,
+            s.full_name as student_full_name, s.student_id as student_student_id, s.department as student_department
+            ${fromClause}
+            ORDER BY cr.created_at DESC LIMIT ? OFFSET ?`,
       args: [...args, limit, offset],
     }),
   ]);
 
   return {
     total: Number(totalResult.rows[0].c),
-    requests: rows.rows.map((row) => toClearanceRequest(row as Record<string, unknown>)),
+    requests: rows.rows.map((row) => ({
+      ...toClearanceRequest(row as Record<string, unknown>),
+      student: {
+        fullName: String(row.student_full_name ?? ""),
+        studentId: String(row.student_student_id ?? ""),
+        department: String(row.student_department ?? ""),
+      },
+    })),
   };
 }
 

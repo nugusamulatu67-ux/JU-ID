@@ -52,12 +52,13 @@
 
   async function loadStats() {
     var data = await api("/api/admin/cost-sharing");
-    text("stat-total", data.stats && data.stats.totalForms != null ? data.stats.totalForms : "–");
-    text("stat-draft", data.stats && data.stats.draftForms != null ? data.stats.draftForms : "–");
-    text("stat-submitted", data.stats && data.stats.submittedForms != null ? data.stats.submittedForms : "–");
-    text("stat-under-review", data.stats && data.stats.underReviewForms != null ? data.stats.underReviewForms : "–");
-    text("stat-approved", data.stats && data.stats.approvedForms != null ? data.stats.approvedForms : "–");
-    text("stat-rejected", data.stats && data.stats.rejectedForms != null ? data.stats.rejectedForms : "–");
+    var s = data.stats || {};
+    text("stat-total", s.total != null ? s.total : "–");
+    text("stat-draft", s.draft != null ? s.draft : "–");
+    text("stat-submitted", s.submitted != null ? s.submitted : "–");
+    text("stat-under-review", (s.underReview || 0) + (s.requiresCorrection || 0));
+    text("stat-approved", s.approved != null ? s.approved : "–");
+    text("stat-rejected", s.rejected != null ? s.rejected : "–");
     return data;
   }
 

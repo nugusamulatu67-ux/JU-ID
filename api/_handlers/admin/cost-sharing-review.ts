@@ -43,6 +43,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     }
 
+    // A freshly submitted form must move to under_review before a decision.
+    if (form.status === "submitted") {
+      const start = await transitionCostSharingForm(db, id, "under_review", "admin", actor.id, "Moved to review");
+      if (!start.ok) {
+        badRequest(res, start.message || "Could not start review.");
+        return;
+      }
+    }
+
     // Map action to status
     let toStatus: CostSharingStatus;
     let notificationType: string;

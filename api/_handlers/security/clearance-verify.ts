@@ -38,19 +38,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       args: [trackingNumber],
     });
     if (r.rows.length === 0) {
-      // Record invalid verification attempt
-      const ipHash = hashIp(req);
-      await recordGateVerification(db, {
-        clearanceRequestRef: 0,
-        securityOfficerRef: actor.id,
-        gateLocation: gateLocation || null,
-        verificationResult: "invalid",
-        notes: notes || "Invalid tracking number",
-        ipHash,
-        userAgent: req.headers["user-agent"] || null,
-      });
-
-      sendJson(res, 404, {
+      // Invalid tracking number: gate_verifications.clearance_request_ref is a
+      // NOT NULL FK to clearance_requests, so a placeholder (0) cannot be stored.
+      // Return the invalid result without persisting an orphan audit row.
+      sendJson(res, 200, {
         ok: true,
         verification: {
           result: "INVALID CLEARANCE",

@@ -410,11 +410,10 @@ export async function submitCostSharingForm(
     args: [formId, form.status, studentRef, now],
   });
 
-  await db.execute({
-    sql: `INSERT INTO cost_sharing_reviews (form_ref, reviewer_ref, action, note, created_at)
-          VALUES (?, ?, 'submitted_for_review', 'Form submitted for review', ?)`,
-    args: [formId, studentRef, now],
-  });
+  // NOTE: the submission itself is recorded in cost_sharing_status_history above.
+  // We intentionally do NOT add a cost_sharing_reviews row here: that table's
+  // reviewer_ref references administrators(id), and the submitter is a student,
+  // which would violate the FK. Admin decisions create reviews (reviewer = admin).
 
   return { ok: true, fromStatus: form.status };
 }
@@ -587,7 +586,15 @@ const REVIEW_COLUMNS = "id, form_ref, reviewer_ref, action, note, created_at";
 
 export async function getReviewsForForm(db: Client, formId: number): Promise<CostSharingReview[]> {
   const r = await db.execute({
-    sql: `SELECT r.${REVIEW_COLUMNS}, a.full_name as reviewer_name
+    // Fully qualified columns: both tables share `created_at`, so every column
+    // must carry its alias or SQLite raises "ambiguous column name: created_at".
+    sql: `SELECT r.id AS review_id,
+                 r.form_ref AS form_ref,
+                 r.reviewer_ref AS reviewer_ref,
+                 r.action AS action,
+                 r.note AS note,
+                 r.created_at AS created_at,
+                 a.full_name AS reviewer_name
           FROM cost_sharing_reviews r
           LEFT JOIN administrators a ON a.id = r.reviewer_ref
           WHERE r.form_ref = ?
@@ -595,7 +602,7 @@ export async function getReviewsForForm(db: Client, formId: number): Promise<Cos
     args: [formId],
   });
   return r.rows.map((row) => ({
-    id: Number(row.id),
+    id: Number(row.review_id),
     formRef: Number(row.form_ref),
     reviewerRef: Number(row.reviewer_ref),
     action: String(row.action) as ReviewAction,
@@ -607,7 +614,7 @@ export async function getReviewsForForm(db: Client, formId: number): Promise<Cos
 
 export async function getFormsForAdmin(
   db: Client,
-  opts: { status?: CostSharingStatus; department?: string; limit?: number; offset?: number } = {}
+  opts: { status?: CostSharingStatus; department?: string; q?: string; limit?: number; offset?: number } = {}
 ): Promise<{ forms: CostSharingForm[]; total: number }> {
   const conditions: string[] = [];
   const args: (string | number | boolean | null)[] = [];
@@ -619,6 +626,11 @@ export async function getFormsForAdmin(
   if (opts.department) {
     conditions.push("department = ?");
     args.push(opts.department);
+  }
+  if (opts.q && opts.q.trim()) {
+    const like = `%${opts.q.trim()}%`;
+    conditions.push("(tracking_number LIKE ? OR full_name LIKE ? OR student_id LIKE ?)");
+    args.push(like, like, like);
   }
 
   const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";

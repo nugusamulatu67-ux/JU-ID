@@ -52,12 +52,14 @@
 
   async function loadStats() {
     var data = await api("/api/admin/clearance");
-    text("stat-total", data.stats && data.stats.totalRequests != null ? data.stats.totalRequests : "–");
-    text("stat-draft", data.stats && data.stats.draftRequests != null ? data.stats.draftRequests : "–");
-    text("stat-submitted", data.stats && data.stats.submittedRequests != null ? data.stats.submittedRequests : "–");
-    text("stat-fully-approved", data.stats && data.stats.fullyApprovedRequests != null ? data.stats.fullyApprovedRequests : "–");
-    text("stat-rejected", data.stats && data.stats.rejectedRequests != null ? data.stats.rejectedRequests : "–");
-    text("stat-used", data.stats && data.stats.usedRequests != null ? data.stats.usedRequests : "–");
+    var s = data.stats || {};
+    text("stat-total", s.total != null ? s.total : "–");
+    text("stat-draft", s.draft != null ? s.draft : "–");
+    // "Submitted" = submitted and currently being reviewed (under review + partially approved)
+    text("stat-submitted", (s.underReview || 0) + (s.partiallyApproved || 0));
+    text("stat-fully-approved", s.fullyApproved != null ? s.fullyApproved : "–");
+    text("stat-rejected", s.rejected != null ? s.rejected : "–");
+    text("stat-used", s.used != null ? s.used : "–");
     return data;
   }
 
@@ -82,7 +84,7 @@
       var tdStu = document.createElement("td");
       tdStu.textContent = (r.student && r.student.fullName ? r.student.fullName + " (" + r.student.studentId + ")" : "—");
       tr.appendChild(tdStu);
-      tr.appendChild(td(r.studentDepartment || null));
+      tr.appendChild(td(r.student ? r.student.department : null));
       tr.appendChild(badgeText(r.status));
       tr.appendChild(td(r.departureDate || null));
       tr.appendChild(td(r.createdAt || null));
