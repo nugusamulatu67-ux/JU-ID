@@ -487,11 +487,11 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 - Added `database/migrations/0006_remove_clearance_costsharing.sql`, dropping all phase-2 tables (`clearance_*`, `gate_verifications`, `department_officers`, `cost_sharing_*`), and applied it to remote Turso. Core tables untouched.
 - Remote data cleanup: deleted the 5 demo officer administrator accounts (and their 46 sessions) plus 75 phase-2 notifications; only `registrar-admin@ju.edu.et` remains. 12 students, replacement requests, and digital IDs untouched.
 
-**Verification:** typecheck + build clean · core `test:e2e` 25/25 green (incl. router health phase 22) · removed API routes and pages return 404 on the dev server · phase-2 tables absent from the Turso table list · health 1.11.0/phase 22.
+**Verification:** typecheck + build clean · core `test:e2e` 25/25 green (incl. router health phase 22) · removed API routes and pages return 404 on the dev server · phase-2 tables absent from the Turso table list · health 1.11.0/phase 22 · production deployed (`dpl_2aL8cEwJyRuwJidPdYcSowK8mas9`): prod health 1.11.0/phase 22 and all removed routes/pages 404.
 
 **Files:** deletions across `api/_handlers/{admin,officer,security,student}`, `api/_lib`, `public` (pages + `js/`), `scripts` (dev-server, seed, test scripts), `api/_handlers/router.ts`, `api/_handlers/health.ts`, new `database/migrations/0006_remove_clearance_costsharing.sql`, `PROJECT_PROGRESS.md`.
 
-**Status:** ✅ Complete — code and data removal verified locally; deployment/prod verification follows.
+**Status:** ✅ Complete — deployed and production-verified.
 
 ---
 
