@@ -416,3 +416,20 @@ th { border-bottom: 3px solid var(--ju-shakespeare-blue); }
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* --- User workspace nav buttons in header (Phase 20) --- */
+.user-nav {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-left: 1rem;
+}
+.user-nav-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; border: 0; cursor: pointer;
+  border-radius: 10px; padding: 0.45rem 0.9rem; font: inherit; font-weight: 700; font-size: 0.85rem;
+  text-decoration: none; color: #fff; background: var(--ju-science-blue);
+}
+.user-nav-btn:hover { background: var(--ju-deep-blue); }
+.user-nav-btn.secondary { background: var(--ju-crete-green); }
+.user-nav-btn.secondary:hover { background: #4d6a2a; }
+.user-nav-btn[disabled] { opacity: 0.65; cursor: wait; }
