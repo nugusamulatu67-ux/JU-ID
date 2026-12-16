@@ -433,6 +433,26 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 20 — Clearance submit 500 fix (backend)
+
+**Objective:** Fix the clearance submit 500 exposed by the Phase 2 end-to-end flow (`scripts/test-clearance-flow.mjs`) and harden the shared queries that caused it.
+
+**Root causes (two, both blocking submit):**
+1. `getApprovalsForRequest` selected `a.${APPROVAL_COLUMNS}` alongside joined `clearance_departments`/`administrators`; the interpolated `status` collided with an unqualified column → `SQLITE_ERROR: ambiguous column name: status` → 500. Same latent bug in `getPendingApprovalsForOfficer`.
+2. `notifications.related_request_ref` had a hard FK to `replacement_requests(id)`, but clearance/cost-sharing notifications reference clearance/cost-sharing IDs → `SQLITE_CONSTRAINT: FOREIGN KEY constraint failed` on the first officer notification.
+
+**Fix:**
+- `api/_lib/clearance.ts` — both queries now use fully qualified explicit columns (`a.status`, etc.); added the `ClearanceApprovalWithStudent` interface (nested `student` context + `trackingNumber`/`departureDate`/`returnDate`/`reason`) that `getPendingApprovalsForOfficer` returns and `public/js/officer-clearance.js` consumes.
+- New migration `0005_notifications_flex_ref.sql` — recreates `notifications` dropping the over-narrow `related_request_ref → replacement_requests` FK (now a plain polymorphic integer), keeping the expanded type list from `0004`. Applied to remote Turso.
+
+**Verification:** typecheck clean (removed throwaway `scripts/debug-*.ts` scratch that broke `tsc`); `scripts/test-clearance-flow.mjs` 6/6 (login, create 201, submit 200, 4 approvals created, officer sees in pending, officer approve 200) · full `test:e2e` 19/19 still green · production smoke: create 201 → submit 200 → 4 approvals → officer pending → approve 200 · deployed (`e67ea6c`) and test data cleaned.
+
+**Files:** `api/_lib/clearance.ts`, `public/js/officer-clearance.js`, `database/migrations/0004_notifications_types.sql`, `database/migrations/0005_notifications_flex_ref.sql`, `scripts/test-clearance-flow.mjs`.
+
+**Status:** ✅ Complete — clearance submit/approve path working locally and in production.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -455,3 +475,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 17 | High-resolution digital ID download (PNG/JPEG) on digital ID page + dashboard | ✅ Complete |
 | 18 | Profile photo embedded in downloads via same-origin photo proxy (CORS fix) | ✅ Complete |
 | 19 | Registrar seal + DEMO — NOT VALID label on digital ID card | ✅ Complete |
+| 20 | Fix clearance submit 500 (qualified approval columns + flexible notification FK) + clearance e2e | ✅ Complete |
