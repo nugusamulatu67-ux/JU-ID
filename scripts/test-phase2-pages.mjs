@@ -6,7 +6,7 @@
    - student cost sharing (create/PATCH/submit) -> admin list/detail/review approve
    - admin cost-sharing search
    Exit non-zero on any failure. */
-const BASE = "http://localhost:3000";
+const BASE = process.env.BASE || "http://localhost:3000";
 const results = [];
 const check = (n, ok, x = "") => { results.push(!!ok); console.log((ok ? "PASS" : "FAIL") + "  " + n + (x ? "  — " + x : "")); };
 
