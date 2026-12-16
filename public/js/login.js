@@ -1,8 +1,7 @@
 /* JU-SmartID — general sign-in page logic.
    One login for everyone: the form sends only email + password; the API
    identifies the account type (student/administrator) and the returned
-   actorType decides where the user lands. Department officers are routed
-   to the officer clearance review page instead of the admin dashboard. */
+   actorType decides where the user lands. */
 (function () {
   "use strict";
   var form = document.getElementById("login-form");
@@ -11,13 +10,7 @@
   if (!form || !alertBox || !submitBtn) return;
 
   async function homeFor(actorType, actor) {
-    if (actorType === "admin") {
-      try {
-        var res = await fetch("/api/officer/clearance/pending", { headers: { Accept: "application/json" } });
-        if (res.ok) return "/officer-clearance.html";
-      } catch { /* not a department officer — falls through to admin dashboard */ }
-      return "/admin.html";
-    }
+    if (actorType === "admin") return "/admin.html";
     return "/dashboard.html";
   }
   function showError(message) {

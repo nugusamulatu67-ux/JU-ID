@@ -41,28 +41,6 @@ import studentNotifications from "../api/_handlers/student/notifications.js";
 import processNotifications from "../api/_handlers/notifications/process.js";
 import adminNotifications from "../api/_handlers/admin/notifications.js";
 import adminRequeueNotification from "../api/_handlers/admin/notifications/[id]/requeue.js";
-import studentClearance from "../api/_handlers/student/clearance.js";
-import studentClearanceRequest from "../api/_handlers/student/clearance-request.js";
-import studentClearanceRequestDetail from "../api/_handlers/student/clearance-request-detail.js";
-import studentClearanceRequestSubmit from "../api/_handlers/student/clearance-request-submit.js";
-import officerClearancePending from "../api/_handlers/officer/clearance-pending.js";
-import officerClearanceApprove from "../api/_handlers/officer/clearance-approve.js";
-import securityClearanceVerify from "../api/_handlers/security/clearance-verify.js";
-import adminClearance from "../api/_handlers/admin/clearance.js";
-import adminClearanceDepartments from "../api/_handlers/admin/clearance-departments.js";
-import adminClearanceDetail from "../api/_handlers/admin/clearance-detail.js";
-import adminClearanceTransition from "../api/_handlers/admin/clearance-transition.js";
-import adminClearanceSettings from "../api/_handlers/admin/clearance-settings.js";
-import adminClearanceOfficers from "../api/_handlers/admin/clearance-officers.js";
-import studentCostSharing from "../api/_handlers/student/cost-sharing.js";
-import studentCostSharingForm from "../api/_handlers/student/cost-sharing-form.js";
-import studentCostSharingFormDetail from "../api/_handlers/student/cost-sharing-form-detail.js";
-import studentCostSharingFormSubmit from "../api/_handlers/student/cost-sharing-form-submit.js";
-import studentCostSharingFormUpdate from "../api/_handlers/student/cost-sharing-form-update.js";
-import adminCostSharing from "../api/_handlers/admin/cost-sharing.js";
-import adminCostSharingDetail from "../api/_handlers/admin/cost-sharing-detail.js";
-import adminCostSharingReview from "../api/_handlers/admin/cost-sharing-review.js";
-import adminCostSharingSettings from "../api/_handlers/admin/cost-sharing-settings.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const publicDir = join(root, "public");
@@ -104,19 +82,6 @@ const ROUTES: Record<string, Handler> = {
   "/api/notifications/process": processNotifications as Handler,
   "/api/admin/notifications": adminNotifications as Handler,
   "/api/admin/digital-ids": adminDigitalIds as Handler,
-  "/api/student/clearance": studentClearance as Handler,
-  "/api/student/clearance/request": studentClearanceRequest as Handler,
-  "/api/officer/clearance/pending": officerClearancePending as Handler,
-  "/api/officer/clearance/approve": officerClearanceApprove as Handler,
-  "/api/security/clearance/verify": securityClearanceVerify as Handler,
-  "/api/admin/clearance": adminClearance as Handler,
-  "/api/admin/clearance/departments": adminClearanceDepartments as Handler,
-  "/api/admin/clearance/officers": adminClearanceOfficers as Handler,
-  "/api/admin/clearance/settings": adminClearanceSettings as Handler,
-  "/api/student/cost-sharing": studentCostSharing as Handler,
-  "/api/student/cost-sharing/form": studentCostSharingForm as Handler,
-  "/api/admin/cost-sharing": adminCostSharing as Handler,
-  "/api/admin/cost-sharing/settings": adminCostSharingSettings as Handler,
 };
 
 // Dynamic routes (Vercel populates req.query.id from the [id] segment).
@@ -132,27 +97,6 @@ const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
   { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler },
   { pattern: /^\/api\/requests\/(\d+)$/, handler: requestDetail as Handler },
   { pattern: /^\/api\/requests\/(\d+)\/payment$/, handler: requestPayment as Handler },
-
-  // --- Clearance (Phase 2) ---
-  { pattern: /^\/api\/student\/clearance\/request\/(\d+)$/, handler: studentClearanceRequestDetail as Handler },
-  { pattern: /^\/api\/student\/clearance\/request\/(\d+)\/submit$/, handler: studentClearanceRequestSubmit as Handler },
-  { pattern: /^\/api\/admin\/clearance\/(\d+)$/, handler: adminClearanceDetail as Handler },
-  { pattern: /^\/api\/admin\/clearance\/(\d+)\/transition$/, handler: adminClearanceTransition as Handler },
-
-  // --- Cost Sharing (Phase 2) ---
-  {
-    pattern: /^\/api\/student\/cost-sharing\/form\/(\d+)$/,
-    handler: async (req, res) => {
-      const r = req as unknown as { method: string };
-      const adapted = res as unknown as { status: (code: number) => { json: (body: unknown) => void } };
-      if (r.method === "GET") return studentCostSharingFormDetail(req as never, res as never);
-      if (r.method === "PATCH") return studentCostSharingFormUpdate(req as never, res as never);
-      adapted.status(405).json({ ok: false, error: { code: "METHOD_NOT_ALLOWED", message: "Use GET or PATCH." } });
-    },
-  },
-  { pattern: /^\/api\/student\/cost-sharing\/form\/(\d+)\/submit$/, handler: studentCostSharingFormSubmit as Handler },
-  { pattern: /^\/api\/admin\/cost-sharing\/(\d+)$/, handler: adminCostSharingDetail as Handler },
-  { pattern: /^\/api\/admin\/cost-sharing\/(\d+)\/review$/, handler: adminCostSharingReview as Handler },
 ];
 
 async function readBody(req: import("node:http").IncomingMessage): Promise<unknown> {

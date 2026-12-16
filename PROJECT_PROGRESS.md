@@ -473,6 +473,28 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 
 ---
 
+## PHASE 22 — Remove Campus Clearance and Digital Cost Sharing
+
+**Objective:** User request: completely remove the clearance and cost-sharing features added in Phases 20-21 from the system — API, frontend, seed data, navigation, and database schema.
+
+**Removal:**
+- Deleted 22 handler/lib modules: 10 admin, 2 officer, 1 security, and 9 student handlers, plus `api/_lib/clearance.ts` and `api/_lib/cost-sharing.ts`.
+- Deleted 12 frontend files: six pages (`admin-clearance.html`, `admin-cost-sharing.html`, `clearance.html`, `cost-sharing.html`, `officer-clearance.html`, `security-clearance.html`) and their six JS bundles.
+- Deleted the phase-2 e2e scripts (`test-clearance-flow.mjs`, `test-phase2-pages.mjs`); updated the core router health assertion in `test-e2e.mjs` (phase 19 → 22).
+- Stripped all route registrations and imports from `api/_handlers/router.ts` (31 routes remain) and `scripts/dev-server.ts`.
+- Removed the officer redirect in `public/js/login.js` (admins now always land on `/admin.html`) and the clearance/cost-sharing nav links and dashboard guide items from `admin.html`/`dashboard.html`.
+- Removed `DEPARTMENT_OFFICERS` and the `department_officers` upsert from `scripts/seed.ts`; the registrar admin is retained.
+- Added `database/migrations/0006_remove_clearance_costsharing.sql`, dropping all phase-2 tables (`clearance_*`, `gate_verifications`, `department_officers`, `cost_sharing_*`), and applied it to remote Turso. Core tables untouched.
+- Remote data cleanup: deleted the 5 demo officer administrator accounts (and their 46 sessions) plus 75 phase-2 notifications; only `registrar-admin@ju.edu.et` remains. 12 students, replacement requests, and digital IDs untouched.
+
+**Verification:** typecheck + build clean · core `test:e2e` 25/25 green (incl. router health phase 22) · removed API routes and pages return 404 on the dev server · phase-2 tables absent from the Turso table list · health 1.11.0/phase 22.
+
+**Files:** deletions across `api/_handlers/{admin,officer,security,student}`, `api/_lib`, `public` (pages + `js/`), `scripts` (dev-server, seed, test scripts), `api/_handlers/router.ts`, `api/_handlers/health.ts`, new `database/migrations/0006_remove_clearance_costsharing.sql`, `PROJECT_PROGRESS.md`.
+
+**Status:** ✅ Complete — code and data removal verified locally; deployment/prod verification follows.
+
+---
+
 ## Upcoming phases (not started)
 
 | Phase | Scope | Status |
@@ -497,3 +519,4 @@ Brand tokens (in `public/css/main.css`): Science Blue `#0067B8`, Crete Green `#6
 | 19 | Registrar seal + DEMO — NOT VALID label on digital ID card | ✅ Complete |
 | 20 | Fix clearance submit 500 (qualified approval columns + flexible notification FK) + clearance e2e | ✅ Complete |
 | 21 | Verify/finish 6 Phase 2 pages + fix reviews ambiguous column, cost-sharing submit FK, review start-gate, admin list/stats/search, security invalid-tracking 500 | ✅ Complete |
+| 22 | Completely remove clearance and cost-sharing features (handlers/libs, pages/JS, routes, seed officers, nav links, phase-2 tables via 0006, demo accounts/notifications) | ✅ Complete |

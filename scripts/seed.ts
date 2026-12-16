@@ -80,16 +80,6 @@ const ADMIN = {
   email: "registrar-admin@ju.edu.et",
 };
 
-// Department officer demo accounts (linked to departments via department_officers).
-// One officer per clearance/cost-sharing department. Preserves the existing admin account.
-const DEPARTMENT_OFFICERS = [
-  { fullName: "Cafeteria Office Officer", email: "cafeteria.officer@ju.edu.et", department: "cafeteria", role: "officer" },
-  { fullName: "Dormitory Office Officer", email: "dormitory.officer@ju.edu.et", department: "dormitory", role: "officer" },
-  { fullName: "Library Office Officer", email: "library.officer@ju.edu.et", department: "library", role: "officer" },
-  { fullName: "Registrar Office Officer", email: "registrar.officer@ju.edu.et", department: "registrar", role: "officer" },
-  { fullName: "Security Gate Officer", email: "security.officer@ju.edu.et", department: "security", role: "officer" },
-];
-
 async function main(): Promise<void> {
   const db = getDb();
   await enableForeignKeys(db);
@@ -123,45 +113,6 @@ async function main(): Promise<void> {
     await tx.commit();
   } catch (err) {
     await tx.rollback();
-    throw err;
-  }
-
-  // Seed department officers (idempotent: upsert by email, then link via department_officers).
-  const deptByName = new Map<String, number>();
-  const deptRows = await db.execute("SELECT id, name FROM clearance_departments");
-  for (const d of deptRows.rows) {
-    deptByName.set(String(d.name), Number(d.id));
-  }
-
-  const officerTx = await db.transaction("write");
-  try {
-    for (const o of DEPARTMENT_OFFICERS) {
-      await officerTx.execute({
-        sql: `INSERT INTO administrators (full_name, email, password_hash, role, status)
-              VALUES (?, ?, ?, 'admin', 'active')
-              ON CONFLICT(email) DO UPDATE SET
-                full_name=excluded.full_name, password_hash=excluded.password_hash,
-                status='active', updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
-        args: [o.fullName, o.email, adminHash],
-      });
-      const inserted = await officerTx.execute({
-        sql: "SELECT id FROM administrators WHERE email = ?",
-        args: [o.email],
-      });
-      const officerId = Number(inserted.rows[0].id);
-      const deptId = deptByName.get(o.department);
-      if (deptId == null) throw new Error(`Unknown department: ${o.department}`);
-      await officerTx.execute({
-        sql: `INSERT INTO department_officers (department_ref, admin_ref, role, status)
-              VALUES (?, ?, 'officer', 'active')
-              ON CONFLICT(department_ref, admin_ref) DO UPDATE SET
-                role=excluded.role, status='active', updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
-        args: [deptId, officerId],
-      });
-    }
-    await officerTx.commit();
-  } catch (err) {
-    await officerTx.rollback();
     throw err;
   }
 

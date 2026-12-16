@@ -5,8 +5,8 @@ import { internalError, methodNotAllowed, sendJson } from "../_lib/http.js";
 
 /**
  * GET /api/health
- * Liveness check: serverless API, env plumbing, and (Phase 2) a database
- * ping. Reports booleans/status only — never secret values.
+ * Liveness check: serverless API, env plumbing, and a database ping.
+ * Reports booleans/status only — never secret values.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   try {
@@ -20,8 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       ok: true,
       app: "JU-SmartID",
       institution: "Jimma University",
-      version: "1.10.0",
-      phase: 20,
+      version: "1.11.0",
+      phase: 22,
       timestamp: new Date().toISOString(),
       database,
       env: {
