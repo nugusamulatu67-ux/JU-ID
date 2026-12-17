@@ -160,7 +160,7 @@
 
       <section class="card" style="margin-top:1.25rem" aria-labelledby="laptop-title">
         <h2 id="laptop-title">Registered laptops</h2>
-        <p style="color:var(--text-muted)">Laptop registrations linked to student Digital IDs. Approve pending registrations or deactivate approved/pending ones. Only approved, active laptops pass public verification.</p>
+        <p style="color:var(--text-muted)">List of all laptop registrations linked to student Digital IDs. This is a read-only register — registrations are created by gate security officers and remain pending until approved through the administrative workflow.</p>
         <form class="filter-row" id="lap-filter-form">
           <div class="field"><label for="lap-q">Search (serial no., brand, model, name, student ID)</label><input id="lap-q" type="search" placeholder="e.g. SN123456 or Selam"></div>
           <div class="field"><label for="lap-status">Status</label>
@@ -178,7 +178,7 @@
         <p id="lap-empty" style="color:var(--text-muted)" hidden>No laptops match these filters.</p>
         <div class="table-wrap" id="lap-box" hidden>
           <table>
-            <thead><tr><th>Serial no.</th><th>Brand</th><th>Model</th><th>Owner</th><th>Department</th><th>Status</th><th>Registered</th><th>Action</th></tr></thead>
+            <thead><tr><th>Serial no.</th><th>Brand</th><th>Model</th><th>Owner</th><th>Department</th><th>Status</th><th>Registered</th></tr></thead>
             <tbody id="lap-rows"></tbody>
           </table>
         </div>

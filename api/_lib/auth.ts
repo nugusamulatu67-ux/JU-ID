@@ -72,8 +72,9 @@ export async function authenticate(
 
   const db = getDb();
   const table = actorType === "student" ? "students" : "administrators";
+  const roleFilter = actorType === "security_officer" ? " AND role = 'security_officer'" : "";
   const found = await db.execute({
-    sql: `SELECT id, password_hash, status FROM ${table} WHERE email = ?`,
+    sql: `SELECT id, password_hash, status FROM ${table} WHERE email = ?${roleFilter}`,
     args: [email],
   });
 
@@ -123,3 +124,4 @@ export async function requireRole(
 
 export const requireStudent = (req: VercelRequest, res: VercelResponse) => requireRole(req, res, "student");
 export const requireAdmin = (req: VercelRequest, res: VercelResponse) => requireRole(req, res, "admin");
+export const requireSecurityOfficer = (req: VercelRequest, res: VercelResponse) => requireRole(req, res, "security_officer");

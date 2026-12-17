@@ -1,7 +1,8 @@
 /* JU-SmartID — general sign-in page logic.
-   One login for everyone: the form sends only email + password; the API
-   identifies the account type (student/administrator) and the returned
-   actorType decides where the user lands. */
+   One login for everyone: the form sends email + password (+ optional role);
+   the API identifies the account type and the returned actorType decides
+   where the user lands. Security officers land ONLY on the laptop
+   registration page — never the administrator dashboard. */
 (function () {
   "use strict";
   var form = document.getElementById("login-form");
@@ -9,7 +10,8 @@
   var submitBtn = document.getElementById("login-submit");
   if (!form || !alertBox || !submitBtn) return;
 
-  async function homeFor(actorType, actor) {
+  function homeFor(actorType, actor) {
+    if (actorType === "security_officer") return "/register-laptop.html";
     if (actorType === "admin") return "/admin.html";
     return "/dashboard.html";
   }
@@ -39,15 +41,19 @@
     hideError();
     var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
+    var roleEl = form.querySelector('input[name="role"]:checked');
+    var role = roleEl ? roleEl.value : "auto";
     if (!email || !password) { showError("Enter your email and password."); return; }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Signing in…";
     try {
+      var payload = { email: email, password: password };
+      if (role !== "auto") payload.role = role;
       var res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email: email, password: password }),
+        body: JSON.stringify(payload),
       });
       var data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || data.ok !== true) {

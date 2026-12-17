@@ -31,8 +31,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const email = typeof body.email === "string" ? body.email : "";
     const password = typeof body.password === "string" ? body.password : "";
 
-    if (role !== undefined && role !== "student" && role !== "admin") {
-      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student' or 'admin' when provided." } });
+    if (role !== undefined && role !== "student" && role !== "admin" && role !== "security_officer") {
+      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student', 'admin', or 'security_officer' when provided." } });
       return;
     }
     if (!isValidEmail(email.trim())) {
@@ -45,11 +45,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
 
     // Identify the account type from the credentials when no role is given:
-    // students first, then administrators. A correct password on a
-    // non-active account surfaces immediately (403) instead of falling through.
-    let actorType: "student" | "admin";
+    // students first, then administrators (including security officers).
+    let actorType: "student" | "admin" | "security_officer";
     let result: Awaited<ReturnType<typeof authenticate>>;
-    if (role === "student" || role === "admin") {
+    if (role === "student" || role === "admin" || role === "security_officer") {
       actorType = role;
       result = await authenticate(req, role, email, password);
     } else {
@@ -59,11 +58,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         result = asStudent;
       } else {
         const asAdmin = await authenticate(req, "admin", email, password);
-        actorType = "admin";
-        // Prefer a lockout signal from either table over a plain mismatch.
+        const asSecOfficer = await authenticate(req, "security_officer", email, password);
+        actorType = asAdmin.ok ? "admin" : asSecOfficer.ok ? "security_officer" : "admin";
         result = asAdmin.ok || asAdmin.reason !== "invalid_credentials" || asStudent.reason !== "locked_out"
           ? asAdmin
-          : asStudent;
+          : asSecOfficer.ok || asSecOfficer.reason !== "invalid_credentials" || asStudent.reason !== "locked_out"
+            ? asSecOfficer
+            : asStudent;
       }
     }
     if (!result.ok) {

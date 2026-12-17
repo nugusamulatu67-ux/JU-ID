@@ -1,12 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { requireAdmin } from "../../_lib/auth.js";
+import { requireAuth } from "../../_lib/auth.js";
 import { getDb } from "../../_lib/db.js";
 import { registerLaptop } from "../../_lib/laptop.js";
 import { getStudentByStudentId } from "../../_lib/laptop.js";
 import { badRequest, internalError, methodNotAllowed, sendJson } from "../../_lib/http.js";
 
 /**
- * POST /api/admin/laptop-registration (admin session required)
+ * POST /api/admin/laptop-registration (admin or security_officer session required)
  * Gate security / administrator registers a laptop on behalf of a student.
  * Body: { studentId, serialNumber, brand, model, description? }
  * Creates a 'pending' registration awaiting approval.
@@ -17,8 +17,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       methodNotAllowed(res, ["POST"]);
       return;
     }
-    const actor = await requireAdmin(req, res);
+    const actor = await requireAuth(req, res);
     if (!actor) return;
+    if (actor.actorType !== "admin" && actor.actorType !== "security_officer") {
+      sendJson(res, 403, { ok: false, error: { code: "FORBIDDEN", message: "This action requires an administrator or security officer account." } });
+      return;
+    }
     const db = getDb();
 
     const body = (req as VercelRequest & { body?: unknown }).body as Record<string, unknown> | undefined;

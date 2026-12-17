@@ -252,28 +252,8 @@
       var tdSt = el("td"); tdSt.appendChild(badge(l.status)); tr.appendChild(tdSt);
       tr.appendChild(el("td", l.createdAt ? l.createdAt.slice(0, 10) : "—"));
       var tdA = el("td");
-      var wrap = el("div", null, "row-actions");
-      if (l.status === "pending") {
-        wrap.appendChild(actionBtn("Approve", async function () {
-          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/approve", { method: "POST" });
-          await loadLaptops();
-          await loadStats();
-        }));
-        wrap.appendChild(actionBtn("Deactivate", async function () {
-          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/deactivate", { method: "POST" });
-          await loadLaptops();
-          await loadStats();
-        }));
-      } else if (l.status === "approved") {
-        wrap.appendChild(actionBtn("Deactivate", async function () {
-          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/deactivate", { method: "POST" });
-          await loadLaptops();
-          await loadStats();
-        }));
-      } else {
-        wrap.appendChild(el("span", "—"));
-      }
-      tdA.appendChild(wrap); tr.appendChild(tdA);
+      tdA.appendChild(el("span", "—"));
+      tr.appendChild(tdA);
       tbody.appendChild(tr);
     });
   }
