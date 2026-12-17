@@ -43,22 +43,23 @@
       photoWrap.hidden = false;
 
       var owner = data.laptop && data.laptop.owner;
-      var initials = owner && owner.fullName ? initialsOf(owner.fullName) : "?";
+      var initialsText = owner && owner.fullName ? initialsOf(owner.fullName) : "?";
+      var initialsEl = $("result-initials");
       var photoImg = $("result-photo-img");
 
       if (owner && owner.profilePhotoUrl) {
-        initials.hidden = true;
+        initialsEl.hidden = true;
         photoImg.hidden = false;
         photoImg.src = owner.profilePhotoUrl;
         photoImg.onerror = function () {
           photoImg.hidden = true;
-          initials.hidden = false;
-          initials.textContent = initials;
+          initialsEl.hidden = false;
+          initialsEl.textContent = initialsText;
         };
       } else {
         photoImg.hidden = true;
-        initials.hidden = false;
-        initials.textContent = initials;
+        initialsEl.hidden = false;
+        initialsEl.textContent = initialsText;
       }
 
       var rows = [

@@ -56,7 +56,7 @@
         showAlert(data && data.error ? data.error.message : "Registration failed.");
         return;
       }
-      showSuccess("Laptop registered successfully — status: pending. An administrator must approve it before it verifies publicly.");
+      showSuccess("Laptop registered and approved immediately — it passes public verification right away.");
       serialInput.value = "";
       brandInput.value = "";
       modelInput.value = "";
