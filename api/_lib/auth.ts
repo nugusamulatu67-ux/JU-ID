@@ -72,7 +72,7 @@ export async function authenticate(
 
   const db = getDb();
   const table = actorType === "student" ? "students" : "administrators";
-  const roleFilter = actorType === "security_officer" ? " AND role = 'security_officer'" : "";
+  const roleFilter = actorType === "security_officer" ? " AND role = 'security_officer'" : actorType === "admin" ? " AND role != 'security_officer'" : "";
   const found = await db.execute({
     sql: `SELECT id, password_hash, status FROM ${table} WHERE email = ?${roleFilter}`,
     args: [email],
