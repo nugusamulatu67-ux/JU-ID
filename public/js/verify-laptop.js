@@ -41,8 +41,25 @@
       $("result-title").textContent = "Laptop verified";
       $("result-text").textContent = REASONS.valid;
       photoWrap.hidden = false;
-      initials.textContent = initialsOf((data.laptop && data.laptop.owner && data.laptop.owner.fullName) || "");
-      initials.hidden = false;
+
+      var owner = data.laptop && data.laptop.owner;
+      var initials = owner && owner.fullName ? initialsOf(owner.fullName) : "?";
+      var photoImg = $("result-photo-img");
+
+      if (owner && owner.profilePhotoUrl) {
+        initials.hidden = true;
+        photoImg.hidden = false;
+        photoImg.src = owner.profilePhotoUrl;
+        photoImg.onerror = function () {
+          photoImg.hidden = true;
+          initials.hidden = false;
+          initials.textContent = initials;
+        };
+      } else {
+        photoImg.hidden = true;
+        initials.hidden = false;
+        initials.textContent = initials;
+      }
 
       var rows = [
         ["Serial number", data.serial || "—"],

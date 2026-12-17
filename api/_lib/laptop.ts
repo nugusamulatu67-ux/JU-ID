@@ -57,7 +57,7 @@ export function toLaptopSummary(record: LaptopRecord) {
 }
 
 /** Public-safe summary for verification (no email, no internal ids beyond serial). */
-export function toLaptopVerificationSummary(record: LaptopRecord, owner: { studentId: string; fullName: string; department: string; academicYear: string }) {
+export function toLaptopVerificationSummary(record: LaptopRecord, owner: { studentId: string; fullName: string; department: string; academicYear: string; profilePhotoUrl: string | null }) {
   return {
     serialNumber: record.serialNumber,
     brand: record.brand,
@@ -68,6 +68,7 @@ export function toLaptopVerificationSummary(record: LaptopRecord, owner: { stude
       fullName: owner.fullName,
       department: owner.department,
       academicYear: owner.academicYear,
+      profilePhotoUrl: owner.profilePhotoUrl,
     },
   };
 }
@@ -304,7 +305,7 @@ export async function verifyLaptopBySerial(
   }
 
   const owner = await db.execute({
-    sql: `SELECT student_id, full_name, department, academic_year, status FROM students WHERE id = ?`,
+    sql: `SELECT student_id, full_name, department, academic_year, status, profile_photo_url FROM students WHERE id = ?`,
     args: [record.studentRef],
   });
   if (owner.rows.length === 0) return { ok: true, valid: false, reason: "not_found" };
@@ -320,6 +321,7 @@ export async function verifyLaptopBySerial(
       fullName: String(s.full_name),
       department: String(s.department),
       academicYear: String(s.academic_year),
+      profilePhotoUrl: s.profile_photo_url ? String(s.profile_photo_url) : null,
     }),
   };
 }
