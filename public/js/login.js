@@ -12,6 +12,7 @@
 
   function homeFor(actorType, actor) {
     if (actorType === "security_officer") return "/register-laptop.html";
+    if (actorType === "clearance_officer") return "/officer-clearance.html";
     if (actorType === "admin") return "/admin.html";
     return "/dashboard.html";
   }

@@ -17,6 +17,7 @@ import me from "../api/_handlers/auth/me.js";
 import studentProfile from "../api/_handlers/student/profile.js";
 import studentProfilePhoto from "../api/_handlers/student/profile-photo.js";
 import studentDashboard from "../api/_handlers/student/dashboard.js";
+import studentClearance from "../api/_handlers/student/clearance.js";
 import requestOtp from "../api/_handlers/identity/request-otp.js";
 import verifyOtp from "../api/_handlers/identity/verify-otp.js";
 import completeLiveness from "../api/_handlers/identity/complete-liveness.js";
@@ -37,9 +38,11 @@ import adminDigitalIds from "../api/_handlers/admin/digital-ids.js";
 import adminBulkDeactivateDigitalIds from "../api/_handlers/admin/digital-ids/bulk-deactivate.js";
 import studentDigitalId from "../api/_handlers/student/digital-id.js";
 import verifyDigitalId from "../api/_handlers/verify/[publicId].js";
+import verifyClearance from "../api/_handlers/verify-clearance.js";
 import studentNotifications from "../api/_handlers/student/notifications.js";
 import studentLaptopRegistration from "../api/_handlers/student/laptop-registration.js";
 import studentLaptopRegistrations from "../api/_handlers/student/laptop-registrations.js";
+import officerClearance from "../api/_handlers/officer/clearance.js";
 import processNotifications from "../api/_handlers/notifications/process.js";
 import adminNotifications from "../api/_handlers/admin/notifications.js";
 import adminRequeueNotification from "../api/_handlers/admin/notifications/[id]/requeue.js";
@@ -76,6 +79,10 @@ const ROUTES: Record<string, Handler> = {
   "/api/student/profile": studentProfile as Handler,
   "/api/student/profile-photo": studentProfilePhoto as Handler,
   "/api/student/dashboard": studentDashboard as Handler,
+  "/api/student/clearance": studentClearance as Handler,
+  "/api/officer/clearance/pending": officerClearance as Handler,
+  "/api/officer/clearance/approve": officerClearance as Handler,
+  "/api/verify-clearance": verifyClearance as Handler,
   "/api/identity/request-otp": requestOtp as Handler,
   "/api/identity/verify-otp": verifyOtp as Handler,
   "/api/identity/complete-liveness": completeLiveness as Handler,

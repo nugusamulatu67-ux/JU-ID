@@ -37,16 +37,17 @@ function loadDemoPasswords(): DemoPasswords {
   writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2) + "\n", "utf-8");
   writeFileSync(
     CREDS_PATH,
-    [
-      "# JU-SmartID — DEMO CREDENTIALS (LOCAL ONLY, gitignored — never commit or share in production)",
-      "",
-      "Fictional demonstration accounts only. Created by `npm run db:seed`.",
-      "",
-      `- Administrator: registrar-admin@ju.edu.et / \`${admin}\``,
-      `- All seeded students (list via: npm run db:verify): password \`${student}\``,
-      "- Student IDs/emails are printed by `npm run db:verify` (passwords are not).",
-      "",
-    ].join("\n"),
+      [
+        "# JU-SmartID — DEMO CREDENTIALS (LOCAL ONLY, gitignored — never commit or share in production)",
+        "",
+        "Fictional demonstration accounts only. Created by `npm run db:seed`.",
+        "",
+        `- Administrator: registrar-admin@ju.edu.et / \`${admin}\``,
+        `- All seeded students (list via: npm run db:verify): password \`${student}\``,
+        `- Clearance officer (shared password with the administrator account): clearance.officer@ju.edu.et / \`${admin}\``,
+        "- Student IDs/emails are printed by `npm run db:verify` (passwords are not).",
+        "",
+      ].join("\n"),
     "utf-8",
   );
   console.log("Generated demo passwords -> DEMO_CREDENTIALS.local.md (local only, gitignored)");
@@ -83,6 +84,11 @@ const ADMIN = {
 const SECURITY_OFFICER = {
   fullName: "Gate Security Officer",
   email: "security.officer@ju.edu.et",
+};
+
+const CLEARANCE_OFFICER = {
+  fullName: "Clearance Officer",
+  email: "clearance.officer@ju.edu.et",
 };
 
 async function main(): Promise<void> {
@@ -123,6 +129,15 @@ async function main(): Promise<void> {
               role='security_officer', status='active',
               updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
       args: [SECURITY_OFFICER.fullName, SECURITY_OFFICER.email, adminHash],
+    });
+    await tx.execute({
+      sql: `INSERT INTO administrators (full_name, email, password_hash, role, status)
+            VALUES (?, ?, ?, 'clearance_officer', 'active')
+            ON CONFLICT(email) DO UPDATE SET
+              full_name=excluded.full_name, password_hash=excluded.password_hash,
+              role='clearance_officer', status='active',
+              updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
+      args: [CLEARANCE_OFFICER.fullName, CLEARANCE_OFFICER.email, adminHash],
     });
     await tx.commit();
   } catch (err) {

@@ -31,8 +31,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const email = typeof body.email === "string" ? body.email : "";
     const password = typeof body.password === "string" ? body.password : "";
 
-    if (role !== undefined && role !== "student" && role !== "admin" && role !== "security_officer") {
-      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student', 'admin', or 'security_officer' when provided." } });
+    if (role !== undefined && role !== "student" && role !== "admin" && role !== "security_officer" && role !== "clearance_officer") {
+      sendJson(res, 400, { ok: false, error: { code: "VALIDATION_ERROR", message: "role must be 'student', 'admin', 'security_officer', or 'clearance_officer' when provided." } });
       return;
     }
     if (!isValidEmail(email.trim())) {
@@ -45,10 +45,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
 
     // Identify the account type from the credentials when no role is given:
-    // students first, then administrators (including security officers).
-    let actorType: "student" | "admin" | "security_officer";
+    // students first, then administrators (admin/super_admin), then clearance
+    // officers and security officers (both live in the administrators table).
+    let actorType: "student" | "admin" | "security_officer" | "clearance_officer";
     let result: Awaited<ReturnType<typeof authenticate>>;
-    if (role === "student" || role === "admin" || role === "security_officer") {
+    if (role === "student" || role === "admin" || role === "security_officer" || role === "clearance_officer") {
       actorType = role;
       result = await authenticate(req, role, email, password);
     } else {
@@ -58,18 +59,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         result = asStudent;
       } else {
         const asAdmin = await authenticate(req, "admin", email, password);
+        const asClearanceOfficer = await authenticate(req, "clearance_officer", email, password);
         const asSecOfficer = await authenticate(req, "security_officer", email, password);
         if (asAdmin.ok) {
           actorType = "admin";
           result = asAdmin;
+        } else if (asClearanceOfficer.ok) {
+          actorType = "clearance_officer";
+          result = asClearanceOfficer;
         } else if (asSecOfficer.ok) {
           actorType = "security_officer";
           result = asSecOfficer;
         } else {
-          // Both failed; surface the more informative failure (inactive > locked_out > invalid_credentials)
+          // Both failed; surface the most informative failure.
           const rank = (r: { reason: string }) => r.reason === "inactive" ? 3 : r.reason === "locked_out" ? 2 : 1;
-          result = rank(asAdmin) >= rank(asSecOfficer) ? asAdmin : asSecOfficer;
-          actorType = result === asAdmin ? "admin" : "security_officer";
+          const best = [asAdmin, asClearanceOfficer, asSecOfficer].reduce((a, b) => rank(b) >= rank(a) ? b : a, asAdmin);
+          actorType = best === asAdmin ? "admin" : best === asClearanceOfficer ? "clearance_officer" : "security_officer";
+          result = best;
         }
       }
     }

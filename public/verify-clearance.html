@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Clearance QR — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Clearance QR verification</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn secondary" href="/">JU-SmartID home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Verify an exit clearance</h1>
+    <p style="color:var(--text-muted); max-width:65ch">
+      This public page checks a student's exit clearance QR code against the live database. No sign-in is required.
+      Scan the QR code on the student's clearance, or enter the clearance ID and token manually.
+    </p>
+
+    <section class="card verify-result" id="result-box" hidden aria-live="polite">
+      <p class="result-icon" id="result-icon" aria-hidden="true">?</p>
+      <h2 id="result-title" style="color:var(--ju-deep-blue); margin:0.4rem 0">Clearance result</h2>
+      <p id="result-text" style="color:var(--text-muted)"></p>
+      <dl class="profile-grid" id="result-fields" style="text-align:left; max-width:480px; margin:1rem auto 0"></dl>
+    </section>
+
+    <section class="card" style="margin-top:1rem" aria-labelledby="manual-title">
+      <h2 id="manual-title" style="color:var(--ju-deep-blue); margin-top:0">Check a clearance manually</h2>
+      <p style="color:var(--text-muted)">Scanning a QR code opens this page with the values pre-filled. You can also paste the clearance ID and token from a clearance document.</p>
+      <form id="manual-form">
+        <div class="field">
+          <label for="m-public-id">Clearance ID (e.g. CLR-ID-2026-A7K9M2)</label>
+          <input id="m-public-id" type="text" placeholder="CLR-ID-2026-A7K9M2" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="m-token">Verification token (from the QR code)</label>
+          <input id="m-token" type="text" placeholder="token from the QR link" autocomplete="off" required>
+        </div>
+        <button class="btn" id="manual-submit" type="submit">Verify clearance</button>
+      </form>
+
+      <div class="action-box">
+        <h3 style="color:var(--ju-deep-blue)">Or scan with your camera</h3>
+        <div class="scan-box" id="scan-box" hidden>
+          <video id="scan-video" playsinline muted></video>
+        </div>
+        <p id="scan-status" style="color:var(--text-muted)" role="status">Camera scanning is optional — opening the QR link directly works without it.</p>
+        <button class="btn secondary" id="scan-btn" type="button">Start camera scan</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
+      <span>Registrar &amp; Student Services</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="/js/verify-clearance.js"></script>
+</body>
+</html>

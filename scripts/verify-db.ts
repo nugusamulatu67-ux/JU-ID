@@ -22,6 +22,8 @@ const TABLES = [
   "students", "administrators", "authentication_sessions", "otp_verifications",
   "identity_verifications", "replacement_requests", "payment_records",
   "request_status_history", "digital_ids", "notifications",
+  "clearance_departments", "clearance_requests", "clearance_approvals",
+  "clearance_status_history", "clearance_verification_events",
 ] as const;
 
 async function expectConstraintFail(
@@ -62,7 +64,7 @@ async function main(): Promise<void> {
   const admins = await db.execute("SELECT email, role, status FROM administrators");
   console.log("\n== Seeded administrators ==");
   for (const a of admins.rows) console.log(`  ${a.email} | role=${a.role} | status=${a.status}`);
-  check("exactly 1 administrator seeded", admins.rows.length === 1);
+  check("at least 1 administrator seeded", admins.rows.length >= 1, `${admins.rows.length} row(s)`);
 
   console.log("\n== Integrity ==");
   const fk = await db.execute("PRAGMA foreign_key_check");

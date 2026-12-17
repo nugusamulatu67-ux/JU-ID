@@ -7,10 +7,12 @@ import me from "./auth/me.js";
 import studentProfile from "./student/profile.js";
 import studentProfilePhoto from "./student/profile-photo.js";
 import studentDashboard from "./student/dashboard.js";
+import studentClearance from "./student/clearance.js";
 import studentDigitalId from "./student/digital-id.js";
 import studentNotifications from "./student/notifications.js";
 import studentLaptopRegistration from "./student/laptop-registration.js";
 import studentLaptopRegistrations from "./student/laptop-registrations.js";
+import officerClearance from "./officer/clearance.js";
 import requestOtp from "./identity/request-otp.js";
 import verifyOtp from "./identity/verify-otp.js";
 import completeLiveness from "./identity/complete-liveness.js";
@@ -37,6 +39,7 @@ import adminLaptopApprove from "./admin/laptop-registrations/[id]/approve.js";
 import adminLaptopDeactivate from "./admin/laptop-registrations/[id]/deactivate.js";
 import processNotifications from "./notifications/process.js";
 import verifyDigitalId from "./verify/[publicId].js";
+import verifyClearance from "./verify-clearance.js";
 import verifyLaptop from "./verify-laptop.js";
 
 /**
@@ -75,6 +78,7 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/student\/profile$/, handler: studentProfile as Handler },
   { pattern: /^\/api\/student\/profile-photo$/, handler: studentProfilePhoto as Handler },
   { pattern: /^\/api\/student\/dashboard$/, handler: studentDashboard as Handler },
+  { pattern: /^\/api\/student\/clearance$/, handler: studentClearance as Handler },
   { pattern: /^\/api\/student\/digital-id$/, handler: studentDigitalId as Handler },
   { pattern: /^\/api\/student\/notifications$/, handler: studentNotifications as Handler },
   { pattern: /^\/api\/student\/laptop-registration$/, handler: studentLaptopRegistration as Handler },
@@ -101,10 +105,12 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/admin\/laptop-registrations$/, handler: adminLaptopRegistrations as Handler },
   { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/approve$/, handler: adminLaptopApprove as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/deactivate$/, handler: adminLaptopDeactivate as Handler, params: ["id"] },
+  { pattern: /^\/api\/officer\/clearance\/(pending|approve)$/, handler: officerClearance as Handler },
   { pattern: /^\/api\/admin\/notifications$/, handler: adminNotifications as Handler },
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler, params: ["id"] },
   { pattern: /^\/api\/notifications\/process$/, handler: processNotifications as Handler },
   { pattern: /^\/api\/verify\/([^/]+)$/, handler: verifyDigitalId as Handler, params: ["publicId"] },
+  { pattern: /^\/api\/verify-clearance$/, handler: verifyClearance as Handler },
   { pattern: /^\/api\/verify-laptop$/, handler: verifyLaptop as Handler },
 ];
 

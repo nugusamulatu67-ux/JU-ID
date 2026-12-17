@@ -15,7 +15,7 @@ import { getEnv } from "./env.js";
 export const SESSION_COOKIE = "ju_session";
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
-export type ActorType = "student" | "admin" | "security_officer";
+export type ActorType = "student" | "admin" | "security_officer" | "clearance_officer";
 
 export interface StudentActor {
   actorType: "student";
@@ -47,7 +47,16 @@ export interface SecurityOfficerActor {
   status: string;
 }
 
-export type Actor = StudentActor | AdminActor | SecurityOfficerActor;
+export interface ClearanceOfficerActor {
+  actorType: "clearance_officer";
+  id: number;
+  fullName: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export type Actor = StudentActor | AdminActor | SecurityOfficerActor | ClearanceOfficerActor;
 
 /** ISO-8601 UTC without milliseconds — matches the DB default timestamp format. */
 export function isoSeconds(date: Date): string {
@@ -104,9 +113,9 @@ export async function createSession(
     sql: "INSERT INTO authentication_sessions (id, actor_type, student_ref, admin_ref, expires_at) VALUES (?, ?, ?, ?, ?)",
     args: [
       hashToken(token),
-      actorType === "security_officer" ? "admin" : actorType,
+      actorType === "security_officer" || actorType === "clearance_officer" ? "admin" : actorType,
       actorType === "student" ? actorId : null,
-      actorType === "admin" || actorType === "security_officer" ? actorId : null,
+      actorType === "admin" || actorType === "security_officer" || actorType === "clearance_officer" ? actorId : null,
       expiresAt,
     ],
   });
@@ -189,7 +198,7 @@ export async function getActor(req: VercelRequest): Promise<Actor | null> {
       return null;
     }
     return {
-    actorType: String(a.role) === "security_officer" ? "security_officer" : "admin",
+    actorType: String(a.role) === "security_officer" ? "security_officer" : String(a.role) === "clearance_officer" ? "clearance_officer" : "admin",
     id: Number(a.id),
     fullName: String(a.full_name),
     email: String(a.email),
@@ -231,6 +240,47 @@ export async function getSecurityOfficerActor(req: VercelRequest): Promise<Secur
   }
   return {
     actorType: "security_officer",
+    id: Number(a.id),
+    fullName: String(a.full_name),
+    email: String(a.email),
+    role: String(a.role),
+    status: String(a.status),
+  };
+}
+
+export async function getClearanceOfficerActor(req: VercelRequest): Promise<ClearanceOfficerActor | null> {
+  const token = readSessionToken(req);
+  if (!token) return null;
+  const db = getDb();
+  await enableForeignKeys(db);
+  const hash = hashToken(token);
+
+  const session = await db.execute({
+    sql: "SELECT actor_type, admin_ref, expires_at FROM authentication_sessions WHERE id = ?",
+    args: [hash],
+  });
+  if (session.rows.length === 0) return null;
+  const row = session.rows[0];
+  if (String(row.actor_type) !== "admin") return null;
+  const now = isoSeconds(new Date());
+  if (String(row.expires_at) <= now) {
+    await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
+    return null;
+  }
+  const adminRef = row.admin_ref;
+  if (!adminRef) return null;
+  const r = await db.execute({
+    sql: `SELECT ${ADMIN_COLUMNS} FROM authentication_sessions sess JOIN administrators a ON a.id = sess.admin_ref WHERE sess.id = ? AND a.role = 'clearance_officer'`,
+    args: [hash],
+  });
+  if (r.rows.length === 0) return null;
+  const a = r.rows[0];
+  if (String(a.status) !== "active") {
+    await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
+    return null;
+  }
+  return {
+    actorType: "clearance_officer",
     id: Number(a.id),
     fullName: String(a.full_name),
     email: String(a.email),

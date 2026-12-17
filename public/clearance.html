@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exit Clearance — JU-SmartID</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo-wrap"><span class="brand-mark" aria-hidden="true">JU</span><img class="brand-logo" src="/img/ju-logo.jpg" alt="Jimma University logo" onerror="this.remove()"></span>
+        <span><span class="brand-name">JU-SmartID</span><br><span class="brand-sub">Exit clearance</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="who-name" aria-live="polite"></span>
+        <nav class="user-nav">
+          <a class="user-nav-btn" href="/dashboard.html">Dashboard</a>
+          <a class="user-nav-btn secondary" href="/notifications.html">Notifications</a>
+        </nav>
+        <button class="btn secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" data-required-role="student">
+    <h1 style="color:var(--ju-deep-blue); margin-top:0">Exit clearance</h1>
+    <p style="color:var(--text-muted); max-width:62ch">
+      Request an exit clearance for leaving campus during the academic break. Your name, student ID,
+      department and year are provided by the system — you only fill in the reason and dates. Every
+      required office must approve before the clearance is ready and receives a scannable QR code.
+    </p>
+    <div class="alert error" id="clearance-alert" role="alert" hidden></div>
+    <div class="alert info" id="clearance-success" role="status" hidden></div>
+
+    <section class="card" id="clearance-form-section" aria-labelledby="form-title">
+      <h2 id="form-title" style="color:var(--ju-deep-blue); margin-top:0">Student Exit Clearance Form</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem">Fields marked <strong>system</strong> are filled in automatically and cannot be changed here.</p>
+      <form id="clearance-form" novalidate>
+        <dl class="profile-grid" style="margin-bottom:1rem">
+          <dt>Full Name <span class="badge" style="background:#eef4fa;color:var(--ju-deep-blue)">system</span></dt><dd id="cf-name">—</dd>
+          <dt>Student ID <span class="badge" style="background:#eef4fa;color:var(--ju-deep-blue)">system</span></dt><dd id="cf-student-id">—</dd>
+          <dt>Department <span class="badge" style="background:#eef4fa;color:var(--ju-deep-blue)">system</span></dt><dd id="cf-department">—</dd>
+          <dt>Year / Class <span class="badge" style="background:#eef4fa;color:var(--ju-deep-blue)">system</span></dt><dd id="cf-year">—</dd>
+        </dl>
+        <div class="field">
+          <label for="cf-reason">Reason for Leaving <span style="color:var(--error)">*</span></label>
+          <textarea id="cf-reason" name="reason" rows="3" required placeholder="e.g. End of academic year — traveling home for the break"></textarea>
+        </div>
+        <div class="field">
+          <label for="cf-departure">Date of Departure <span style="color:var(--error)">*</span></label>
+          <input id="cf-departure" name="departureDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="cf-return">Expected Return Date</label>
+          <input id="cf-return" name="returnDate" type="date">
+          <p style="color:var(--text-muted); font-size:0.85rem; margin:0.25rem 0 0">Optional — when you expect to be back on campus.</p>
+        </div>
+        <p class="note" style="color:var(--text-muted); font-size:0.85rem">One active clearance per student. Submitting sends your request to every required office for approval.</p>
+        <button class="btn" id="cf-submit" type="submit">Submit Clearance Request</button>
+      </form>
+    </section>
+
+    <section class="card" id="clearance-status-section" style="margin-top:1rem" aria-labelledby="status-title">
+      <h2 id="status-title" style="color:var(--ju-deep-blue); margin-top:0">Clearance status</h2>
+      <p id="cf-loading">Loading your clearance…</p>
+      <div class="alert error" id="cf-status-alert" role="alert" hidden></div>
+      <div id="cf-status-body" hidden>
+        <dl class="profile-grid">
+          <dt>Tracking no.</dt><dd class="mono" id="cf-tracking">—</dd>
+          <dt>Status</dt><dd id="cf-status">—</dd>
+          <dt>Date of departure</dt><dd id="cf-departure-show">—</dd>
+          <dt>Expected return</dt><dd id="cf-return-show">—</dd>
+          <dt>Submitted</dt><dd id="cf-created">—</dd>
+        </dl>
+        <h3 style="color:var(--ju-deep-blue); margin-top:1rem">Office approvals</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem">Each required office reviews and approves (or rejects) your clearance.</p>
+        <table id="cf-approvals-table" hidden>
+          <thead><tr><th>Office</th><th>Status</th><th>Reviewed by</th><th>Remarks</th><th>Reviewed at</th></tr></thead>
+          <tbody id="cf-approvals-rows"></tbody>
+        </table>
+        <div id="cf-ready-note" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section class="card" id="clearance-ready-section" style="margin-top:1rem" hidden aria-labelledby="ready-title">
+      <h2 id="ready-title" style="color:var(--ju-deep-blue); margin-top:0">Clearance ready</h2>
+      <p style="color:var(--text-muted)">All required offices have approved your exit clearance. Present the QR code below for verification at the campus gate before departure.</p>
+      <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap">
+        <div class="qr-wrap" style="border:1px solid var(--border); border-radius:10px; padding:0.5rem; background:#fff">
+          <img id="cf-qr" alt="Exit clearance QR code" style="display:block; width:260px; height:260px; image-rendering:pixelated;">
+        </div>
+        <div>
+          <p style="color:var(--text-muted); margin:0 0 0.4rem"><strong>Clearance ID:</strong> <span class="mono" id="cf-qr-public-id">—</span></p>
+          <p style="color:var(--text-muted); margin:0"><strong>Verify:</strong> <a id="cf-verify-url" target="_blank" rel="noopener">Public verification page</a></p>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.5rem">Valid for 30 days from full approval. A gate officer can scan this QR code to confirm your clearance.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>JU-SmartID</strong> — Jimma University</span>
+      <span>Registrar &amp; Student Services</span>
+    </div>
+  </footer>
+  <script src="/js/auth.js"></script>
+  <script src="/js/clearance.js"></script>
+</body>
+</html>
