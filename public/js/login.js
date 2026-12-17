@@ -29,9 +29,8 @@
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (data) {
       if (data && data.actor) {
-        homeFor(data.actor.actorType, data.actor).then(function (url) {
-          window.location.replace(url);
-        });
+        var url = homeFor(data.actor.actorType, data.actor);
+        window.location.replace(url);
       }
     })
     .catch(function () { /* stay on the login page */ });
@@ -41,28 +40,23 @@
     hideError();
     var email = document.getElementById("email").value.trim();
     var password = document.getElementById("password").value;
-    var roleEl = form.querySelector('input[name="role"]:checked');
-    var role = roleEl ? roleEl.value : "auto";
     if (!email || !password) { showError("Enter your email and password."); return; }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Signing in…";
     try {
-      var payload = { email: email, password: password };
-      if (role !== "auto") payload.role = role;
       var res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ email: email, password: password }),
       });
       var data = await res.json().catch(function () { return null; });
       if (!res.ok || !data || data.ok !== true) {
         var msg = data && data.error ? data.error.message : "Sign-in failed. Please try again.";
         throw new Error(msg);
       }
-      homeFor(data.actor && data.actor.actorType, data.actor).then(function (url) {
-        window.location.href = url;
-      });
+      var url = homeFor(data.actor && data.actor.actorType, data.actor);
+      window.location.href = url;
     } catch (err) {
       showError(err.message || "Sign-in failed. Please try again.");
       submitBtn.disabled = false;

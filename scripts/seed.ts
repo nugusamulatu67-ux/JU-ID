@@ -80,6 +80,11 @@ const ADMIN = {
   email: "registrar-admin@ju.edu.et",
 };
 
+const SECURITY_OFFICER = {
+  fullName: "Gate Security Officer",
+  email: "security.officer@ju.edu.et",
+};
+
 async function main(): Promise<void> {
   const db = getDb();
   await enableForeignKeys(db);
@@ -109,6 +114,15 @@ async function main(): Promise<void> {
               full_name=excluded.full_name, password_hash=excluded.password_hash,
               status='active', updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
       args: [ADMIN.fullName, ADMIN.email, adminHash],
+    });
+    await tx.execute({
+      sql: `INSERT INTO administrators (full_name, email, password_hash, role, status)
+            VALUES (?, ?, ?, 'security_officer', 'active')
+            ON CONFLICT(email) DO UPDATE SET
+              full_name=excluded.full_name, password_hash=excluded.password_hash,
+              role='security_officer', status='active',
+              updated_at=strftime('%Y-%m-%dT%H:%M:%SZ','now')`,
+      args: [SECURITY_OFFICER.fullName, SECURITY_OFFICER.email, adminHash],
     });
     await tx.commit();
   } catch (err) {
