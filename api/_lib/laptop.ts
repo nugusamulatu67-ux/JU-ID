@@ -190,10 +190,14 @@ export async function registerLaptop(
 ): Promise<LaptopRecord> {
   const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const inserted = await exec.execute({
-    sql: `INSERT INTO laptop_registrations (student_ref, serial_number, brand, model, description, status, registered_by, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)
+    sql: `INSERT INTO laptop_registrations (student_ref, serial_number, brand, model, description, status, registered_by, approved_at, approved_by, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?)
           RETURNING ${COLUMNS}`,
-    args: [input.studentRef, input.serialNumber, input.brand, input.model, input.description ?? null, input.registeredBy ?? null, now, now],
+    args: [
+      input.studentRef, input.serialNumber, input.brand, input.model,
+      input.description ?? null, input.registeredBy ?? null, now,
+      input.registeredBy ?? null, now, now,
+    ],
   });
   return toRecord(inserted.rows[0] as Record<string, unknown>);
 }

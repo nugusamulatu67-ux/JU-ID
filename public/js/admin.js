@@ -252,8 +252,18 @@
       var tdSt = el("td"); tdSt.appendChild(badge(l.status)); tr.appendChild(tdSt);
       tr.appendChild(el("td", l.createdAt ? l.createdAt.slice(0, 10) : "—"));
       var tdA = el("td");
-      tdA.appendChild(el("span", "—"));
-      tr.appendChild(tdA);
+      var wrap = el("div", null, "row-actions");
+      if (l.status === "approved") {
+        wrap.appendChild(actionBtn("Deactivate", async function () {
+          if (!window.confirm("Deactivate laptop " + l.serialNumber + "? It will no longer pass public verification.")) return;
+          await api("/api/admin/laptop-registrations/" + encodeURIComponent(l.id) + "/deactivate", { method: "POST" });
+          await loadLaptops();
+          await loadStats();
+        }));
+      } else {
+        wrap.appendChild(el("span", "—"));
+      }
+      tdA.appendChild(wrap); tr.appendChild(tdA);
       tbody.appendChild(tr);
     });
   }

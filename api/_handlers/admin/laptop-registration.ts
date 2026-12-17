@@ -9,7 +9,8 @@ import { badRequest, internalError, methodNotAllowed, sendJson } from "../../_li
  * POST /api/admin/laptop-registration (admin or security_officer session required)
  * Gate security / administrator registers a laptop on behalf of a student.
  * Body: { studentId, serialNumber, brand, model, description? }
- * Creates a 'pending' registration awaiting approval.
+ * Laptop is approved immediately upon registration; only an administrator can
+ * later deactivate it.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   try {
@@ -44,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
 
     const record = await registerLaptop(db, { studentRef: student.id, serialNumber, brand, model, description, registeredBy: actor.id });
-    sendJson(res, 201, { ok: true, laptop: { ...record, status: "pending", student: { studentId: student.studentId, fullName: student.fullName, department: student.department } } });
+    sendJson(res, 201, { ok: true, laptop: { ...record, status: "approved", student: { studentId: student.studentId, fullName: student.fullName, department: student.department } } });
   } catch {
     internalError(res, req);
   }
