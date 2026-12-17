@@ -175,27 +175,9 @@ export async function getActor(req: VercelRequest): Promise<Actor | null> {
     };
   }
 
-  if (row.actor_type === "security_officer") {
-    const r = await db.execute({
-      sql: `SELECT ${ADMIN_COLUMNS} FROM authentication_sessions sess JOIN administrators a ON a.id = sess.admin_ref WHERE sess.id = ? AND a.role = 'security_officer'`,
-      args: [hash],
-    });
-    if (r.rows.length === 0) return null;
-    const a = r.rows[0];
-    if (String(a.status) !== "active") {
-      await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
-      return null;
-    }
-    return {
-      actorType: "security_officer",
-      id: Number(a.id),
-      fullName: String(a.full_name),
-      email: String(a.email),
-      role: String(a.role),
-      status: String(a.status),
-    };
-  }
-
+  // Both 'admin' and 'security_officer' actor types live in the administrators
+  // table (admin_ref). The actorType is derived from the role column so that
+  // security officers are correctly identified without a separate code path.
   const r = await db.execute({
     sql: `SELECT ${ADMIN_COLUMNS} FROM authentication_sessions sess JOIN administrators a ON a.id = sess.admin_ref WHERE sess.id = ?`,
     args: [hash],
@@ -207,7 +189,7 @@ export async function getActor(req: VercelRequest): Promise<Actor | null> {
       return null;
     }
     return {
-    actorType: "admin",
+    actorType: String(a.role) === "security_officer" ? "security_officer" : "admin",
     id: Number(a.id),
     fullName: String(a.full_name),
     email: String(a.email),
