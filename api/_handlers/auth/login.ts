@@ -59,12 +59,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       } else {
         const asAdmin = await authenticate(req, "admin", email, password);
         const asSecOfficer = await authenticate(req, "security_officer", email, password);
-        actorType = asAdmin.ok ? "admin" : asSecOfficer.ok ? "security_officer" : "admin";
-        result = asAdmin.ok || asAdmin.reason !== "invalid_credentials" || asStudent.reason !== "locked_out"
-          ? asAdmin
-          : asSecOfficer.ok || asSecOfficer.reason !== "invalid_credentials" || asStudent.reason !== "locked_out"
-            ? asSecOfficer
-            : asStudent;
+        if (asAdmin.ok) {
+          actorType = "admin";
+          result = asAdmin;
+        } else if (asSecOfficer.ok) {
+          actorType = "security_officer";
+          result = asSecOfficer;
+        } else {
+          // Both failed; surface the more informative failure (inactive > locked_out > invalid_credentials)
+          const rank = (r: { reason: string }) => r.reason === "inactive" ? 3 : r.reason === "locked_out" ? 2 : 1;
+          result = rank(asAdmin) >= rank(asSecOfficer) ? asAdmin : asSecOfficer;
+          actorType = result === asAdmin ? "admin" : "security_officer";
+        }
       }
     }
     if (!result.ok) {
