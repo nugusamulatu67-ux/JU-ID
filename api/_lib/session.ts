@@ -104,7 +104,7 @@ export async function createSession(
     sql: "INSERT INTO authentication_sessions (id, actor_type, student_ref, admin_ref, expires_at) VALUES (?, ?, ?, ?, ?)",
     args: [
       hashToken(token),
-      actorType,
+      actorType === "security_officer" ? "admin" : actorType,
       actorType === "student" ? actorId : null,
       actorType === "admin" || actorType === "security_officer" ? actorId : null,
       expiresAt,
@@ -211,7 +211,7 @@ export async function getSecurityOfficerActor(req: VercelRequest): Promise<Secur
   });
   if (session.rows.length === 0) return null;
   const row = session.rows[0];
-  if (String(row.actor_type) !== "security_officer") return null;
+  if (String(row.actor_type) !== "admin") return null;
   const now = isoSeconds(new Date());
   if (String(row.expires_at) <= now) {
     await db.execute({ sql: "DELETE FROM authentication_sessions WHERE id = ?", args: [hash] });
