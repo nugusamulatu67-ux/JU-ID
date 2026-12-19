@@ -32,6 +32,18 @@
     <div class="alert info" id="page-success" role="status" hidden></div>
 
     <div id="admin-body" hidden>
+      <div id="view-controls" style="margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center">
+        <span style="color:var(--text-muted); font-size:0.9rem; margin-right:0.4rem">Show:</span>
+        <button class="btn small" data-section="all" type="button">All sections</button>
+        <button class="btn secondary small" data-section="none" type="button">None</button>
+        <button class="btn secondary small" data-section="students" type="button">Students</button>
+        <button class="btn secondary small" data-section="requests" type="button">Requests</button>
+        <button class="btn secondary small" data-section="digital-ids" type="button">Digital IDs</button>
+        <button class="btn secondary small" data-section="laptops" type="button">Laptops</button>
+        <button class="btn secondary small" data-section="notifications" type="button">Notifications</button>
+        <span id="view-hint" style="color:var(--text-muted); font-size:0.85rem; margin-left:auto">Pick the information you want to see.</span>
+      </div>
+
       <section aria-labelledby="stats-title">
         <h2 class="section-title" id="stats-title" style="margin-top:0.5rem">Live statistics</h2>
         <p style="color:var(--text-muted); margin-top:0">Every number below is computed from the database on each load — nothing is hardcoded.</p>
@@ -47,7 +59,7 @@
         <p style="color:var(--text-muted); font-size:0.9rem">Rejected requests: <span id="stat-rejected">–</span> &middot; Digital IDs issued all-time: <span id="stat-digital-total">–</span></p>
       </section>
 
-      <section class="card" style="margin-top:1.25rem" aria-labelledby="requests-title">
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="requests-title" data-section="requests" hidden>
         <h2 id="requests-title">Replacement requests</h2>
         <form class="filter-row" id="req-filter-form">
           <div class="field"><label for="req-q">Search (tracking no., name, ID, email)</label><input id="req-q" type="search" placeholder="e.g. JUSID or Selam"></div>
@@ -91,7 +103,7 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top:1.25rem" aria-labelledby="students-title">
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="students-title" data-section="students" hidden>
         <h2 id="students-title">Students</h2>
         <form class="filter-row" id="stu-filter-form">
           <div class="field"><label for="stu-q">Search (name, email, student ID)</label><input id="stu-q" type="search" placeholder="e.g. Selam or RU1729"></div>
@@ -122,7 +134,7 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top:1.25rem" aria-labelledby="digital-title">
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="digital-title" data-section="digital-ids" hidden>
         <h2 id="digital-title">Digital IDs</h2>
         <p style="color:var(--text-muted)">Every issued digital ID. Tick any number of active cards and deactivate them together — deactivation is immediate, the QR code stops verifying, and each student is notified.</p>
         <form class="filter-row" id="did-filter-form">
@@ -147,7 +159,7 @@
         <p id="did-empty" style="color:var(--text-muted)" hidden>No digital IDs match these filters.</p>
         <div class="table-wrap" id="did-box" hidden>
           <table>
-            <thead><tr><th><input type="checkbox" id="did-select-all" aria-label="Select all active digital IDs on this page"></th><th>Card no.</th><th>Student</th><th>Department</th><th>Year</th><th>Status</th><th>Issued</th><th>Expires</th><th>Verifications</th></tr></thead>
+            <thead><tr><th><input type="checkbox" id="did-select-all" aria-label="Select all digital IDs on this page"></th><th>Card no.</th><th>Student</th><th>Department</th><th>Year</th><th>Status</th><th>Appearance</th><th>Issued</th><th>Expires</th><th>Verifications</th><th>Action</th></tr></thead>
             <tbody id="did-rows"></tbody>
           </table>
         </div>
@@ -158,7 +170,7 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top:1.25rem" aria-labelledby="laptop-title">
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="laptop-title" data-section="laptops" hidden>
         <h2 id="laptop-title">Registered laptops</h2>
         <p style="color:var(--text-muted)">List of all laptop registrations linked to student Digital IDs. Laptops are approved immediately upon registration by gate security. Administrators can deactivate any registered laptop here.</p>
         <form class="filter-row" id="lap-filter-form">
@@ -187,7 +199,7 @@
         </div>
       </section>
 
-      <section class="card" style="margin-top:1.25rem" aria-labelledby="notif-title">
+      <section class="card" style="margin-top:1.25rem" aria-labelledby="notif-title" data-section="notifications" hidden>
         <h2 id="notif-title">Email notifications</h2>
         <p style="color:var(--text-muted)">Delivery queue: <strong id="notif-pending">–</strong> pending &middot; <strong id="notif-failed">–</strong> failed.
         A background job processes the queue regularly; you can also run it now.</p>

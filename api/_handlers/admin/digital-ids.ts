@@ -44,7 +44,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const [totalRow, rows, deptRows, yearRows] = await Promise.all([
       db.execute({ sql: `SELECT COUNT(*) AS c ${joinSql}`, args }),
       db.execute({
-        sql: `SELECT d.id, d.public_id, d.status, d.issued_at, d.expires_at, d.deactivated_at,
+        sql: `SELECT d.id, d.public_id, d.status, d.appearance_enabled, d.issued_at, d.expires_at, d.deactivated_at,
                      d.verification_count, d.last_verified_at,
                      s.id AS student_ref, s.student_id, s.full_name, s.email, s.department, s.academic_year
               ${joinSql}
@@ -71,6 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           id: Number(r.id),
           publicId: String(r.public_id),
           status: effectiveStatus,
+          appearanceEnabled: Number(r.appearance_enabled ?? 1),
           issuedAt: String(r.issued_at),
           expiresAt: r.expires_at ? String(r.expires_at) : null,
           deactivatedAt: r.deactivated_at ? String(r.deactivated_at) : null,

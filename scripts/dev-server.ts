@@ -34,6 +34,8 @@ import adminPaymentReview from "../api/_handlers/admin/requests/[id]/payment-rev
 import adminTransition from "../api/_handlers/admin/requests/[id]/transition.js";
 import adminIssueDigitalId from "../api/_handlers/admin/requests/[id]/issue-digital-id.js";
 import adminDeactivateDigitalId from "../api/_handlers/admin/digital-ids/[id]/deactivate.js";
+import adminDigitalIdAppearance from "../api/_handlers/admin/digital-ids/[id]/appearance.js";
+import adminDigitalIdDelete from "../api/_handlers/admin/digital-ids/[id].js";
 import adminDigitalIds from "../api/_handlers/admin/digital-ids.js";
 import adminBulkDeactivateDigitalIds from "../api/_handlers/admin/digital-ids/bulk-deactivate.js";
 import studentDigitalId from "../api/_handlers/student/digital-id.js";
@@ -107,6 +109,8 @@ const PATTERN_ROUTES: Array<{ pattern: RegExp; handler: Handler }> = [
   { pattern: /^\/api\/admin\/requests\/(\d+)\/issue-digital-id$/, handler: adminIssueDigitalId as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/deactivate$/, handler: adminBulkDeactivateDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler },
+  { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/appearance$/, handler: adminDigitalIdAppearance as Handler },
+  { pattern: /^\/api\/admin\/digital-ids\/(\d+)$/, handler: adminDigitalIdDelete as Handler },
   { pattern: /^\/api\/admin\/notifications\/(\d+)\/requeue$/, handler: adminRequeueNotification as Handler },
   { pattern: /^\/api\/admin\/laptop-registration$/, handler: adminLaptopRegistration as Handler },
   { pattern: /^\/api\/admin\/laptop-registrations$/, handler: adminLaptopRegistrations as Handler },

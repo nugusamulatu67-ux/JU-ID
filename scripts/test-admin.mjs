@@ -19,6 +19,10 @@ import adminRequests from "../dist/api/_handlers/admin/requests.js";
 import adminRequestDetail from "../dist/api/_handlers/admin/requests/[id].js";
 import adminPaymentReview from "../dist/api/_handlers/admin/requests/[id]/payment-review.js";
 import adminTransition from "../dist/api/_handlers/admin/requests/[id]/transition.js";
+import adminDigitalIds from "../dist/api/_handlers/admin/digital-ids.js";
+import adminDigitalIdAppearance from "../dist/api/_handlers/admin/digital-ids/[id]/appearance.js";
+import adminDigitalIdDelete from "../dist/api/_handlers/admin/digital-ids/[id].js";
+import studentDigitalId from "../dist/api/_handlers/student/digital-id.js";
 
 const SELAM = "selam.tesfaye@stu.ju.edu.et";
 const ABEBE = "abebe.tadesse@stu.ju.edu.et";
@@ -248,6 +252,49 @@ try {
 
   res = await call(adminDashboard, { method: "GET", headers: ADM });
   check("stats: completedReplacements = baseline + 1", res.body.stats.completedReplacements === base.completedReplacements + 1);
+
+  // --- Digital ID appearance + delete (registrar control over the card) ---
+  const didRow = (await db.execute({
+    sql: "SELECT id, public_id, appearance_enabled FROM digital_ids WHERE student_ref = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+    args: [selamId],
+  })).rows[0];
+  check("completed request issued an active digital ID", !!didRow);
+  if (didRow) {
+    const didId = Number(didRow.id);
+
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: S, query: { id: String(didId) }, body: { enabled: false } });
+    check("student cannot change appearance -> 403", res.statusCode === 403);
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: {}, query: { id: String(didId) }, body: { enabled: false } });
+    check("no session -> appearance 401", res.statusCode === 401);
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: ADM, query: { id: "999999" }, body: { enabled: false } });
+    check("appearance missing digital ID -> 404", res.statusCode === 404);
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: ADM, query: { id: String(didId) } });
+    check("appearance missing enabled body -> 400", res.statusCode === 400);
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: ADM, query: { id: String(didId) }, body: { enabled: false } });
+    check("admin hides digital ID -> 200 appearanceEnabled 0", res.statusCode === 200 && res.body?.digitalId?.appearanceEnabled === 0, JSON.stringify(res.body));
+
+    res = await call(studentDigitalId, { method: "GET", headers: S });
+    check("student card hidden when appearance disabled -> digitalId null", res.statusCode === 200 && res.body?.digitalId === null && res.body?.active === false, JSON.stringify(res.body));
+
+    res = await call(adminDigitalIds, { method: "GET", headers: ADM, query: { q: didRow.public_id } });
+    check("admin list reports appearanceEnabled 0", res.statusCode === 200 && res.body.digitalIds.some((d) => d.id === didId && d.appearanceEnabled === 0));
+
+    res = await call(adminDigitalIdAppearance, { method: "POST", headers: ADM, query: { id: String(didId) }, body: { enabled: true } });
+    check("admin shows digital ID again -> 200 appearanceEnabled 1", res.statusCode === 200 && res.body?.digitalId?.appearanceEnabled === 1);
+
+    res = await call(adminDigitalIdDelete, { method: "DELETE", headers: S, query: { id: String(didId) } });
+    check("student cannot delete -> 403", res.statusCode === 403);
+    res = await call(adminDigitalIdDelete, { method: "DELETE", headers: {}, query: { id: String(didId) } });
+    check("no session -> delete 401", res.statusCode === 401);
+    res = await call(adminDigitalIdDelete, { method: "DELETE", headers: ADM, query: { id: "999999" } });
+    check("delete missing -> 404", res.statusCode === 404);
+    res = await call(adminDigitalIdDelete, { method: "DELETE", headers: ADM, query: { id: String(didId) } });
+    check("admin deletes digital ID -> 200", res.statusCode === 200 && res.body?.digitalId?.publicId === didRow.public_id);
+    res = await call(studentDigitalId, { method: "GET", headers: S });
+    check("student card gone after delete -> digitalId null", res.statusCode === 200 && res.body?.digitalId === null);
+    const gone = (await db.execute({ sql: "SELECT COUNT(*) AS c FROM digital_ids WHERE id = ?", args: [didId] })).rows[0];
+    check("digital ID row removed from DB", Number(gone.c) === 0);
+  }
 
   // --- New request allowed after completion; reject path -------------------
   // The verification that authorized request #1 is consumed: creating another

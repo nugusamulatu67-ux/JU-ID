@@ -29,6 +29,8 @@ import adminPaymentReview from "./admin/requests/[id]/payment-review.js";
 import adminTransition from "./admin/requests/[id]/transition.js";
 import adminIssueDigitalId from "./admin/requests/[id]/issue-digital-id.js";
 import adminDeactivateDigitalId from "./admin/digital-ids/[id]/deactivate.js";
+import adminDigitalIdAppearance from "./admin/digital-ids/[id]/appearance.js";
+import adminDigitalIdDelete from "./admin/digital-ids/[id].js";
 import adminDigitalIds from "./admin/digital-ids.js";
 import adminBulkDeactivateDigitalIds from "./admin/digital-ids/bulk-deactivate.js";
 import adminNotifications from "./admin/notifications.js";
@@ -101,6 +103,8 @@ const ROUTES: Route[] = [
   { pattern: /^\/api\/admin\/digital-ids$/, handler: adminDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/deactivate$/, handler: adminBulkDeactivateDigitalIds as Handler },
   { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/deactivate$/, handler: adminDeactivateDigitalId as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/digital-ids\/(\d+)\/appearance$/, handler: adminDigitalIdAppearance as Handler, params: ["id"] },
+  { pattern: /^\/api\/admin\/digital-ids\/(\d+)$/, handler: adminDigitalIdDelete as Handler, params: ["id"] },
   { pattern: /^\/api\/admin\/laptop-registration$/, handler: adminLaptopRegistration as Handler },
   { pattern: /^\/api\/admin\/laptop-registrations$/, handler: adminLaptopRegistrations as Handler },
   { pattern: /^\/api\/admin\/laptop-registrations\/(\d+)\/approve$/, handler: adminLaptopApprove as Handler, params: ["id"] },

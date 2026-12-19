@@ -63,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         };
 
     let activeDigitalId: Record<string, unknown> | null = null;
-    if (digitalIdRecord && !isExpired(digitalIdRecord)) {
+    if (digitalIdRecord && digitalIdRecord.appearanceEnabled !== 0 && !isExpired(digitalIdRecord)) {
       const qrPayload = qrPayloadFor(digitalIdRecord);
       const qrDataUrl = await QRCode.toDataURL(qrPayload, {
         margin: 2,

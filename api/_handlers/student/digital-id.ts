@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       getLatestDigitalId(db, actor.id),
     ]);
     const record = active ?? latest;
-    if (!record) {
+    if (!record || record.appearanceEnabled === 0) {
       sendJson(res, 200, { ok: true, profile, digitalId: null, active: false });
       return;
     }

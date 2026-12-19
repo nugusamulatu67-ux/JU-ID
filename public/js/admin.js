@@ -5,6 +5,8 @@
   var PAGE = 10;
   var reqOffset = 0, stuOffset = 0, didOffset = 0, lapOffset = 0;
   var reqTotal = 0, stuTotal = 0, didTotal = 0, lapTotal = 0;
+  var SECTIONS = ["students", "requests", "digital-ids", "laptops", "notifications"];
+  var sectionLoaded = { students: false, requests: false, "digital-ids": false, laptops: false, notifications: false };
 
   function el(tag, text, cls) {
     var n = document.createElement(tag);
@@ -19,6 +21,38 @@
   }
   function showError(id, msg) { var b = $(id); b.textContent = msg; b.hidden = false; }
   function hide(id) { $(id).hidden = true; }
+  function show(id) { $(id).hidden = false; }
+
+  function setView(section) {
+    document.querySelectorAll("#admin-body section[data-section]").forEach(function (p) { p.hidden = true; });
+    if (section === "all") {
+      document.querySelectorAll("#admin-body section[data-section]").forEach(function (p) { p.hidden = false; });
+    } else if (section !== "none") {
+      var panel = document.querySelector("[data-section=\"" + section + "\"]");
+      if (panel) panel.hidden = false;
+    }
+    document.querySelectorAll("#view-controls button").forEach(function (b) {
+      b.className = "btn " + (b.dataset.section === section ? "" : "secondary ") + "small";
+    });
+    var hint = $("view-hint");
+    if (hint) hint.textContent = section === "none"
+      ? "All sections hidden — tap a button above to show one."
+      : section === "all"
+        ? "All sections visible."
+        : "Showing only this section — tap “All sections” to see everything.";
+    if (section === "all" || section === "none" || !section) return;
+    if (!sectionLoaded[section]) {
+      sectionLoaded[section] = true;
+      var load = {
+        students: loadStudents,
+        requests: loadRequests,
+        "digital-ids": loadDigitalIds,
+        laptops: loadLaptops,
+        notifications: loadNotifications,
+      }[section];
+      if (load) load().catch(function (err) { showError("page-alert", err.message); });
+    }
+  }
   function pageLabel(offset, total) {
     var page = Math.floor(offset / PAGE) + 1;
     var pages = Math.max(1, Math.ceil(total / PAGE));
@@ -213,11 +247,57 @@
       tr.appendChild(el("td", d.student.department));
       tr.appendChild(el("td", d.student.academicYear));
       var tdSt = el("td"); tdSt.appendChild(badge(d.status)); tr.appendChild(tdSt);
+      var tdAp = el("td"); tdAp.appendChild(el("span", d.appearanceEnabled ? "Shown" : "Hidden", "badge " + (d.appearanceEnabled ? "done" : "next"))); tr.appendChild(tdAp);
       tr.appendChild(el("td", d.issuedAt));
       tr.appendChild(el("td", d.expiresAt || "—"));
       var tdVer = el("td", String(d.verificationCount || 0) + (d.lastVerifiedAt ? " · last " + d.lastVerifiedAt : ""));
       tdVer.title = "Successful public verifications of this card";
       tr.appendChild(tdVer);
+      var tdAc = el("td");
+      var wrap = el("div", null, "row-actions");
+      wrap.appendChild(el("button", d.appearanceEnabled ? "Hide" : "Show", "btn secondary small"));
+      wrap.lastChild.addEventListener("click", async function () {
+        var btn = this;
+        btn.disabled = true;
+        hide("did-alert");
+        try {
+          var data = await api("/api/admin/digital-ids/" + d.id + "/appearance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ enabled: !d.appearanceEnabled }),
+          });
+          var ok = $("page-success");
+          ok.textContent = "Digital ID " + data.digitalId.publicId + " is now " + (data.digitalId.appearanceEnabled ? "shown" : "hidden") + " to its student.";
+          ok.hidden = false;
+          await loadDigitalIds();
+          await loadStats();
+        } catch (err) {
+          showError("did-alert", err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      wrap.appendChild(el("button", "Delete", "btn danger small"));
+      wrap.lastChild.addEventListener("click", async function () {
+        if (!window.confirm("Delete digital ID " + d.publicId + "? This cannot be undone and the student will be notified.")) return;
+        var btn = this;
+        btn.disabled = true;
+        hide("did-alert");
+        try {
+          await api("/api/admin/digital-ids/" + d.id, { method: "DELETE", headers: { Accept: "application/json" } });
+          var ok = $("page-success");
+          ok.textContent = "Digital ID " + d.publicId + " deleted.";
+          ok.hidden = false;
+          await loadDigitalIds();
+          await loadStats();
+          didUpdateCount();
+        } catch (err) {
+          showError("did-alert", err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      tdAc.appendChild(wrap); tr.appendChild(tdAc);
       tbody.appendChild(tr);
     });
     didUpdateCount();
@@ -308,15 +388,15 @@
       await loadStats();
       $("admin-loading").hidden = true;
       $("admin-body").hidden = false;
-      await loadRequests();
-      await loadStudents();
-      await loadDigitalIds();
-      await loadLaptops();
-      await loadNotifications();
+      setView("none");
     } catch (err) {
       $("admin-loading").hidden = true;
       showError("page-alert", err.message);
     }
+
+    document.querySelectorAll("#view-controls button").forEach(function (b) {
+      b.addEventListener("click", function () { setView(this.dataset.section); });
+    });
 
     $("req-filter-form").addEventListener("submit", function (e) {
       e.preventDefault(); reqOffset = 0;

@@ -43,10 +43,11 @@ export interface DigitalIdRecord {
   expiresAt: string | null;
   deactivatedAt: string | null;
   deactivatedBy: number | null;
+  appearanceEnabled: number;
 }
 
 const COLUMNS =
-  "id, student_ref, request_ref, public_id, status, issued_at, expires_at, deactivated_at, deactivated_by";
+  "id, student_ref, request_ref, public_id, status, issued_at, expires_at, deactivated_at, deactivated_by, appearance_enabled";
 
 type Executor = Pick<Client, "execute">;
 
@@ -61,6 +62,7 @@ function toRecord(row: Record<string, unknown>): DigitalIdRecord {
     expiresAt: row.expires_at ? String(row.expires_at) : null,
     deactivatedAt: row.deactivated_at ? String(row.deactivated_at) : null,
     deactivatedBy: row.deactivated_by ? Number(row.deactivated_by) : null,
+    appearanceEnabled: Number(row.appearance_enabled),
   };
 }
 
@@ -337,6 +339,108 @@ export async function deactivateDigitalId(
   }
 }
 
+// ---------------------------------------------------------------------------
+// Appearance (hide/show card for its owner)
+// ---------------------------------------------------------------------------
+
+export interface AppearanceResult {
+  ok: boolean;
+  errorCode?: "NOT_FOUND";
+  record?: DigitalIdRecord;
+}
+
+/** Show or hide a digital ID from its owning student. The record stays intact
+ * (QR still verifies publicly); only the student-facing appearance changes.
+ * Notifies the student either way. */
+export async function setDigitalIdAppearance(
+  db: Client,
+  digitalIdId: number,
+  adminRef: number,
+  enabled: boolean,
+): Promise<AppearanceResult> {
+  const tx = await db.transaction("write");
+  try {
+    const found = await tx.execute({
+      sql: `SELECT ${COLUMNS} FROM digital_ids WHERE id = ?`,
+      args: [digitalIdId],
+    });
+    if (found.rows.length === 0) {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_FOUND" };
+    }
+    const before = toRecord(found.rows[0] as Record<string, unknown>);
+    const now = isoSeconds(new Date());
+    const updated = await tx.execute({
+      sql: `UPDATE digital_ids SET appearance_enabled = ?, appearance_changed_at = ?, appearance_changed_by = ?
+            WHERE id = ? RETURNING ${COLUMNS}`,
+      args: [enabled ? 1 : 0, now, adminRef, digitalIdId],
+    });
+    if (updated.rows.length === 0) {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_FOUND" };
+    }
+    await tx.execute({
+      sql: `INSERT INTO notifications (student_ref, channel, type, title, body, related_request_ref, status)
+            VALUES (?, 'email', 'status_changed', 'Digital ID visibility changed', ?, ?, 'pending')`,
+      args: [
+        before.studentRef,
+        `Your digital ID ${before.publicId} was ${enabled ? "shown again to you" : "hidden from your digital ID page"} by an administrator. The card itself is unchanged.`,
+        before.requestRef,
+      ],
+    });
+    await tx.commit();
+    return { ok: true, record: toRecord(updated.rows[0] as Record<string, unknown>) };
+  } catch (err) {
+    await tx.rollback().catch(() => undefined);
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Deletion
+// ---------------------------------------------------------------------------
+
+export interface DeleteResult {
+  ok: boolean;
+  errorCode?: "NOT_FOUND";
+  record?: DigitalIdRecord;
+}
+
+/** Hard-delete a digital ID record (registrar action). The student is notified
+ * and the card no longer appears anywhere. Irreversible. */
+export async function deleteDigitalId(
+  db: Client,
+  digitalIdId: number,
+): Promise<DeleteResult> {
+  const tx = await db.transaction("write");
+  try {
+    const found = await tx.execute({
+      sql: `SELECT ${COLUMNS} FROM digital_ids WHERE id = ?`,
+      args: [digitalIdId],
+    });
+    if (found.rows.length === 0) {
+      await tx.rollback();
+      return { ok: false, errorCode: "NOT_FOUND" };
+    }
+    const before = toRecord(found.rows[0] as Record<string, unknown>);
+    await tx.execute({ sql: `DELETE FROM digital_ids WHERE id = ?`, args: [digitalIdId] });
+    await tx.execute({
+      sql: `INSERT INTO notifications (student_ref, channel, type, title, body, related_request_ref, status)
+            VALUES (?, 'email', 'status_changed', 'Digital ID removed', ?, ?, 'pending')`,
+      args: [
+        before.studentRef,
+        `Your digital ID ${before.publicId} was removed by an administrator. It no longer appears on your digital ID page and its QR code no longer verifies.`,
+        before.requestRef,
+      ],
+    });
+    await tx.commit();
+    return { ok: true, record: before };
+  } catch (err) {
+    await tx.rollback().catch(() => undefined);
+    throw err;
+  }
+}
+
 /** Public summary safe to serialize (never includes token/hash). */
 export function toDigitalIdSummary(record: DigitalIdRecord) {
   return {
@@ -346,5 +450,6 @@ export function toDigitalIdSummary(record: DigitalIdRecord) {
     issuedAt: record.issuedAt,
     expiresAt: record.expiresAt,
     requestRef: record.requestRef,
+    appearanceEnabled: record.appearanceEnabled,
   };
 }
