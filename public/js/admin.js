@@ -28,7 +28,7 @@
     if (section === "all") {
       document.querySelectorAll("#admin-body section[data-section]").forEach(function (p) { p.hidden = false; });
     } else if (section !== "none") {
-      var panel = document.querySelector("[data-section=\"" + section + "\"]");
+      var panel = document.querySelector("#admin-body section[data-section=\"" + section + "\"]");
       if (panel) panel.hidden = false;
     }
     document.querySelectorAll("#view-controls button").forEach(function (b) {
